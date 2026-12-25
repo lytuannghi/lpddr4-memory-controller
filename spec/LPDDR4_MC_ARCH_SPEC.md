@@ -138,10 +138,9 @@
   - `COMMIT`: For writes, DRAM commit occurs at `WR cmd_fire` + `WL` + 8 data beats; for reads, data capture completes at `RD cmd_fire` + `RL` + 8 data beats.
   - `RETIRE`: Write retires on `BVALID && BREADY`; Read retires on final `RVALID && RREADY && RLAST`. Core slot is released after cooldown (`max(W2R, tWR)` for WR; `max(R2W, tRTP)` for RD) and `rsp_ready`.
 - **Warm Reset Mid-Flight (`warm_rst_n`):**
-  - In-flight AXI/DFI transactions are aborted and controller FSMs reset cleanly.
+  - In-flight AXI/DFI transactions are aborted and controller FSMs reset cleanly. In the G1 behavioral model, writes are **staged atomically across all 8 beats and committed strictly on beat 7**, so a warm reset occurring mid-WDATA (e.g., after 3 beats) discards the entire uncommitted write with zero partial line corruption.
   - **If `CTRL.lock == 1`**, `CTRL.lock`, `ADDR_MAP_CFG`, `TIMING_CFG_*`, `REF_CFG` are preserved.
-  - Upon release from `warm_rst_n`, the controller **automatically issues `PREA` (`ST_WARM_PREA`) and waits `tRP`** before accepting its next DRAM request, closing any row left open prior to warm reset so accessing a different row never violates DRAM row state. *(In G2a, refresh-across-warm-reset behavior and multi-slot descriptor/credit lifetime from `ACCEPT` to `RETIRE` are expanded for 8-bank `POOL_LINES`.)*
-- **Valid Timing Configuration Domain:**
-  - `tRP, tRCD, tRAS, tRC, RL, WL, tWR, tRTP, R2W, W2R, tRRD, tFAW, tCCD >= 1`.
-  - G1 default `LPDDR4-2133` logic profile fits comfortably within 8-bit fields; G2a `timing_guard` uses **10-bit** arithmetic for derived `WL + 8 + tWR` checks to prevent 8-bit overflow.
-  - `tREFI >= tRFCab + max_quiesce_cycles` (enforced formally and by checker in G2a `refresh_ctrl`).
+  - Upon release from `warm_rst_n`, the controller **automatically issues `PREA` (`ST_WARM_PREA`) and waits `tRP`** before accepting its next DRAM request. *(Honest abstraction note: the G1 behavioral DRAM responder also flushes its transient pipeline/bank state on `warm_rst_n` while keeping committed memory; physical-DRAM cross-reset `PREA` safety is NOT claimed solely from a monitor whose history resets on `warm_rst_n`.)*
+- **Valid Timing Configuration Domain (G1 Qualification Scope):**
+  - **G1 qualifies strictly the default Phase-0 `CK` profile** (`tRP=20, tRCD=20, tRAS=45, tRC=65, RL=20, WL=10, tWR=20, tRTP=8, R2W=25, W2R=30, tRRD=11, tFAW=43, tCCD=8, tREFI=4164, tRFCab=192`).
+  - Arbitrary non-default CSR timing values (including `WL < 3` and dynamic `RL != 20`, since `lpddr4_dram_model` fixes `RL_CFG=20`) are **outside G1 qualification** and tracked for G2a `timing_guard` (which uses 10-bit arithmetic for `WL + 8 + tWR` and enforces `tREFI >= tRFCab + max_quiesce_cycles`).

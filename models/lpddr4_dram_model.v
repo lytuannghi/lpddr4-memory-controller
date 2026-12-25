@@ -29,13 +29,15 @@ module lpddr4_dram_model #(
     reg [23:0]  line_tag   [0:MAX_LINES-1];
     reg [511:0] line_data  [0:MAX_LINES-1];
 
-    // Pending WR key FIFO (exact beat alignment with dfi_wrdata_en, works for any WL)
-    reg [23:0] wr_key_fifo [0:15];
-    reg [3:0]  wr_head, wr_tail;
-    reg [4:0]  wr_count;
-    reg        wr_burst_active;
-    reg [2:0]  wr_beat_q;
-    reg [23:0] wr_cur_key;
+    // Pending WR key FIFO + ATOMIC 8-beat staging buffer (commits ONLY on beat 7)
+    reg [23:0]  wr_key_fifo [0:15];
+    reg [3:0]   wr_head, wr_tail;
+    reg [4:0]   wr_count;
+    reg         wr_burst_active;
+    reg [2:0]   wr_beat_q;
+    reg [23:0]  wr_cur_key;
+    reg [511:0] wr_stage_data;
+    reg [63:0]  wr_stage_strb;
 
     // Pending RD latency queue
     reg [7:0]  rd_delay_q [0:15];
@@ -94,6 +96,8 @@ module lpddr4_dram_model #(
             wr_burst_active  <= 1'b0;
             wr_beat_q        <= 3'd0;
             wr_cur_key       <= 24'd0;
+            wr_stage_data    <= 512'd0;
+            wr_stage_strb    <= 64'd0;
             rd_pend_q        <= 16'd0;
             rd_burst_active  <= 1'b0;
             rd_beat_q        <= 3'd0;
@@ -102,7 +106,7 @@ module lpddr4_dram_model #(
             dfi_rddata       <= 64'd0;
             proto_err_cnt    <= 32'd0;
         end else if (!warm_rst_n) begin
-            // Flush transient WR/RD pipelines & open bank state; preserve committed line array
+            // Flush transient WR/RD pipelines, staging buffer & open bank state; preserve committed array
             bank_open        <= 8'd0;
             for (i = 0; i < 8; i = i + 1) bank_row[i] <= 15'd0;
             wr_head          <= 4'd0;
@@ -111,6 +115,8 @@ module lpddr4_dram_model #(
             wr_burst_active  <= 1'b0;
             wr_beat_q        <= 3'd0;
             wr_cur_key       <= 24'd0;
+            wr_stage_data    <= 512'd0;
+            wr_stage_strb    <= 64'd0;
             rd_pend_q        <= 16'd0;
             rd_burst_active  <= 1'b0;
             rd_beat_q        <= 3'd0;
@@ -159,7 +165,7 @@ module lpddr4_dram_model #(
                 endcase
             end
 
-            // Accept masked write data beats using exact FIFO key
+            // Accept masked write data beats into staging buffer; commit ATOMICALLY on beat 7
             if (dfi_wrdata_en) begin
                 if (!wr_burst_active) begin
                     if (wr_count == 5'd0) begin
@@ -171,25 +177,37 @@ module lpddr4_dram_model #(
                         wr_head    <= wr_head + 4'd1;
                         wr_count   <= wr_count - 5'd1;
                     end
-                    wr_burst_active <= 1'b1;
-                    wr_beat_q       <= 3'd1;
-                    b_idx = alloc_line(active_key);
-                    if (b_idx != -1) begin
-                        for (b_lane = 0; b_lane < 8; b_lane = b_lane + 1)
-                            if (dfi_wrdata_strb[b_lane])
-                                line_data[b_idx][b_lane*8 +: 8] <= dfi_wrdata[b_lane*8 +: 8];
-                    end
+                    wr_burst_active      <= 1'b1;
+                    wr_beat_q            <= 3'd1;
+                    wr_stage_data[63:0]  <= dfi_wrdata;
+                    wr_stage_strb[7:0]   <= dfi_wrdata_strb;
                 end else begin
-                    b_idx = alloc_line(wr_cur_key);
-                    if (b_idx != -1) begin
-                        for (b_lane = 0; b_lane < 8; b_lane = b_lane + 1)
-                            if (dfi_wrdata_strb[b_lane])
-                                line_data[b_idx][(wr_beat_q*64) + (b_lane*8) +: 8] <=
-                                    dfi_wrdata[b_lane*8 +: 8];
-                    end
+                    wr_stage_data[{wr_beat_q, 6'b0} +: 64] <= dfi_wrdata;
+                    wr_stage_strb[{wr_beat_q, 3'b0} +:  8] <= dfi_wrdata_strb;
                     if (wr_beat_q == 3'd7) begin
+                        // Atomic commit of all 8 beats using staged strobes (plus beat 7 live)
+                        b_idx = alloc_line(wr_cur_key);
+                        if (b_idx != -1) begin
+                            for (i = 0; i < 7; i = i + 1) begin
+                                for (b_lane = 0; b_lane < 8; b_lane = b_lane + 1) begin
+                                    if (wr_stage_strb[i*8 + b_lane]) begin
+                                        line_data[b_idx][(i*64) + (b_lane*8) +: 8] <=
+                                            wr_stage_data[(i*64) + (b_lane*8) +: 8];
+                                    end
+                                end
+                            end
+                            for (b_lane = 0; b_lane < 8; b_lane = b_lane + 1) begin
+                                if (dfi_wrdata_strb[b_lane]) begin
+                                    line_data[b_idx][(7*64) + (b_lane*8) +: 8] <=
+                                        dfi_wrdata[b_lane*8 +: 8];
+                                end
+                            end
+                        end else begin
+                            proto_err_cnt <= proto_err_cnt + 32'd1;
+                        end
                         wr_burst_active <= 1'b0;
                         wr_beat_q       <= 3'd0;
+                        wr_stage_strb   <= 64'd0;
                     end else begin
                         wr_beat_q <= wr_beat_q + 3'd1;
                     end

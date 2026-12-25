@@ -367,30 +367,45 @@ async def test_per_lane_byte_enable(dut):
     _, bresp = await axi_write(dut, addr, base, [0xFF] * 8)
     assert bresp == 0
 
-    # Walk every single byte lane 0..7 across all 8 beats (64 independent byte lanes!)
+    # 1. Verify WSTRB=0x00 changes ZERO bytes
+    zero_ov = [0xFFFFFFFFFFFFFFFF] * 8
+    _, bresp = await axi_write(dut, addr, zero_ov, [0x00] * 8)
+    assert bresp == 0
+    _, rd_z, rres_z = await axi_read(dut, addr, 8)
+    assert all(r == 0 for r in rres_z)
+    assert bytearray(b"".join(x.to_bytes(8, "little") for x in rd_z)) == bytearray(b"".join(x.to_bytes(8, "little") for x in base))
+
+    # 2. Eight rotated one-hot rounds covering ALL 64 independent byte lanes (beat, lane),
+    #    reading back and checking ALL 64 bytes (selected + 56 unselected) IMMEDIATELY after EACH round!
     exp_bytes = bytearray(b"".join(x.to_bytes(8, "little") for x in base))
-    for step, strb_pat in enumerate([0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80, 0x55, 0xAA, 0x00]):
+    covered = set()
+    for rnd in range(8):
         ov = []
         st = []
         for beat in range(8):
+            active_lane = (beat + rnd) % 8
+            covered.add((beat, active_lane))
+            s = 1 << active_lane
             w = 0
-            s = strb_pat if beat == (step % 8) or strb_pat in (0x55, 0xAA, 0x00) else 0
             for lane in range(8):
-                val = ((step * 17 + beat * 13 + lane * 7) ^ 0x3C) & 0xFF
+                val = ((rnd * 29 + beat * 17 + lane * 7) ^ 0x5A) & 0xFF
+                if val == exp_bytes[beat * 8 + lane]:
+                    val ^= 0xFF
                 w |= val << (lane * 8)
-                if (s >> lane) & 1:
+                if lane == active_lane:
                     exp_bytes[beat * 8 + lane] = val
             ov.append(w)
             st.append(s)
         _, bresp = await axi_write(dut, addr, ov, st)
         assert bresp == 0
+        _, rd_beats, rres = await axi_read(dut, addr, 8)
+        assert all(r == 0 for r in rres)
+        got_bytes = bytearray(b"".join(x.to_bytes(8, "little") for x in rd_beats))
+        assert got_bytes == exp_bytes, f"Byte-lane mismatch round={rnd}!\ngot={got_bytes.hex()}\nexp={exp_bytes.hex()}"
 
-    _, rd_beats, rres = await axi_read(dut, addr, 8)
-    assert all(r == 0 for r in rres)
-    got_bytes = bytearray(b"".join(x.to_bytes(8, "little") for x in rd_beats))
-    assert got_bytes == exp_bytes, f"Byte-lane mismatch!\ngot={got_bytes.hex()}\nexp={exp_bytes.hex()}"
+    assert len(covered) == 64, f"Expected 64 independent lanes covered, got {len(covered)}"
     assert int(dut.obs_dram_proto_err.value) == 0
-    dut._log.info("PASS test_per_lane_byte_enable (64/64 byte lanes verified)")
+    dut._log.info("PASS test_per_lane_byte_enable (64/64 independent lanes verified across 8 rounds)")
 
 
 @cocotb.test()
@@ -425,11 +440,14 @@ async def test_all_4_mapper_modes_e2e(dut):
             _, rd, rres = await axi_read(dut, a, 8, arid=idx)
             assert rd == pats[a] and all(r == 0 for r in rres), f"Alias/data error mode={mode} addr=0x{a:x}"
 
-        # Verify pre-ACT hit/miss/empty counters sum == total DRAM requests (8)
+        # Verify EXACT pre-ACT (hit, miss, empty) tuple against independent reference model
+        exp_tuples = [(1, 5, 2), (2, 5, 1), (2, 3, 3), (0, 6, 2)]
         hits = await apb_read(dut, CSR_PERF_ROW_HIT)
         miss = await apb_read(dut, CSR_PERF_ROW_MISS)
         empty = await apb_read(dut, CSR_PERF_ROW_EMPTY)
-        assert hits + miss + empty == 8, f"mode={mode}: hit({hits})+miss({miss})+empty({empty}) != 8"
+        assert (hits, miss, empty) == exp_tuples[mode], (
+            f"mode={mode}: got {(hits, miss, empty)} != expected {exp_tuples[mode]}"
+        )
         dut._log.info(f"PASS mapper mode={mode}: hit={hits} miss={miss} empty={empty} WL={mon.wr_en_starts[-1]} RL={mon.rd_en_starts[-1]}")
 
     assert int(dut.obs_dram_proto_err.value) == 0
@@ -578,7 +596,7 @@ async def test_warm_reset_mid_flight_and_perf_retire_stall(dut):
     wr_after = await apb_read(dut, CSR_PERF_WR_CNT)
     assert wr_after == 1, f"PERF_WR_CNT did not increment after B handshake! got={wr_after}"
 
-    # 3. Warm reset mid-WR (right after DFI WR command, before dfi_wrdata_en)
+    # 3. Warm reset mid-WDATA (EXACTLY AFTER 3 beats of dfi_wrdata_en of a poison write!)
     dut.s_axi_awaddr.value = 0x0000_0000
     dut.s_axi_awvalid.value = 1
     for _ in range(50):
@@ -587,25 +605,71 @@ async def test_warm_reset_mid_flight_and_perf_retire_stall(dut):
             break
     dut.s_axi_awvalid.value = 0
     for i in range(8):
-        dut.s_axi_wdata.value = 0xDEADDEADDEADDEAD  # poison must NOT commit!
+        dut.s_axi_wdata.value = 0xDEADDEADDEADDEAD  # poison must NOT commit ANY byte!
         dut.s_axi_wstrb.value = 0xFF
         dut.s_axi_wlast.value = 1 if i == 7 else 0
         dut.s_axi_wvalid.value = 1
         await RisingEdge(dut.clk)
     dut.s_axi_wvalid.value = 0
     dut.s_axi_wlast.value = 0
+    wr_beats_seen = 0
     for _ in range(100):
         await RisingEdge(dut.clk)
-        if int(dut.obs_dfi_cmd_valid.value) == 1 and int(dut.obs_dfi_cmd.value) == CMD_WR:
-            break
-    assert int(dut.obs_dfi_cmd.value) == CMD_WR
-    await reset_init(dut, warm_only=True)  # flush transient WR before WL data arrives
+        if int(dut.obs_dfi_wrdata_en.value) == 1:
+            wr_beats_seen += 1
+            if wr_beats_seen == 3:
+                break
+    assert wr_beats_seen == 3, f"Expected to catch beat 3 of dfi_wrdata_en, got {wr_beats_seen}"
+    await reset_init(dut, warm_only=True)  # abort mid-WDATA after 3 beats
 
-    # Verify committed golden line is untouched and new writes still succeed
+    # Verify ALL 64 bytes of committed golden line are 100% untouched (zero partial poison!)
     _, rd, rr = await axi_read(dut, 0x0000_0000, 8)
-    assert rd == golden and all(r == 0 for r in rr), f"Mid-WR warm reset corrupted golden line: {rd}"
+    assert rd == golden and all(r == 0 for r in rr), f"Mid-WDATA warm reset partially corrupted golden line: {rd}"
 
-    # 4. Warm reset mid-RD (during dfi_rddata_valid)
+    # 4. Simultaneous W7 + AR tie-break test: W must win core slot first so R observes NEW data!
+    tie_pat = [0xBEEF123456789000 + i for i in range(8)]
+    dut.s_axi_awid.value = 7
+    dut.s_axi_awaddr.value = 0x0000_0000
+    dut.s_axi_awlen.value = 7
+    dut.s_axi_awsize.value = 3
+    dut.s_axi_awburst.value = 1
+    dut.s_axi_awvalid.value = 1
+    for _ in range(50):
+        await RisingEdge(dut.clk)
+        if int(dut.s_axi_awready.value):
+            break
+    dut.s_axi_awvalid.value = 0
+    for i in range(7):
+        dut.s_axi_wdata.value = tie_pat[i]
+        dut.s_axi_wstrb.value = 0xFF
+        dut.s_axi_wlast.value = 0
+        dut.s_axi_wvalid.value = 1
+        await RisingEdge(dut.clk)
+    # Present W7 and AR to SAME address on the EXACT same cycle!
+    dut.s_axi_wdata.value = tie_pat[7]
+    dut.s_axi_wstrb.value = 0xFF
+    dut.s_axi_wlast.value = 1
+    dut.s_axi_wvalid.value = 1
+    dut.s_axi_arid.value = 8
+    dut.s_axi_araddr.value = 0x0000_0000
+    dut.s_axi_arlen.value = 7
+    dut.s_axi_arsize.value = 3
+    dut.s_axi_arburst.value = 1
+    dut.s_axi_arvalid.value = 1
+    await RisingEdge(dut.clk)
+    dut.s_axi_wvalid.value = 0
+    dut.s_axi_wlast.value = 0
+    dut.s_axi_arvalid.value = 0
+    tie_rd = []
+    for _ in range(500):
+        await RisingEdge(dut.clk)
+        if int(dut.s_axi_rvalid.value) and int(dut.s_axi_rready.value):
+            tie_rd.append(int(dut.s_axi_rdata.value))
+            if int(dut.s_axi_rlast.value):
+                break
+    assert tie_rd == tie_pat, f"Tie-break W7+AR failed! Expected W to win first: got={tie_rd} exp={tie_pat}"
+
+    # 5. Warm reset mid-RD (during dfi_rddata_valid)
     dut.s_axi_arid.value = 6
     dut.s_axi_araddr.value = 0x0000_0000
     dut.s_axi_arlen.value = 7
@@ -626,7 +690,7 @@ async def test_warm_reset_mid_flight_and_perf_retire_stall(dut):
 
     # Read again cleanly & write a new line to confirm zero stale beats/keys
     _, rd2, rr2 = await axi_read(dut, 0x0000_0000, 8)
-    assert rd2 == golden and all(r == 0 for r in rr2), f"Post mid-RD warm reset read mismatch: {rd2}"
+    assert rd2 == tie_pat and all(r == 0 for r in rr2), f"Post mid-RD warm reset read mismatch: {rd2}"
     new_pat = [0xABCDEF0123456700 + i for i in range(8)]
     _, br3 = await axi_write(dut, 0x0000_2000, new_pat)
     assert br3 == 0

@@ -3,8 +3,8 @@ rm -f results.xml
 mkdir -p sim_build
 /home/student/oss-cad-suite/bin/verilator -cc --exe -Mdir sim_build --top-module g1_sim_top --timescale 1ns/1ps --vpi --public-flat-rw --prefix Vtop -o Vtop -LDFLAGS "-Wl,-rpath,/home/student/eda_venv/lib/python3.10/site-packages/cocotb/libs -L/home/student/eda_venv/lib/python3.10/site-packages/cocotb/libs -lcocotbvpi_verilator" -I/home/student/lpddr4_work/dv/unit/../../rtl --timing -Wno-WIDTHTRUNC -Wno-WIDTHEXPAND /home/student/lpddr4_work/dv/unit/../../rtl/lpddr4_addr_mapper.v /home/student/lpddr4_work/dv/unit/../../rtl/lpddr4_apb_csr.v /home/student/lpddr4_work/dv/unit/../../rtl/lpddr4_axi_if.v /home/student/lpddr4_work/dv/unit/../../rtl/lpddr4_dfi_if.v /home/student/lpddr4_work/dv/unit/../../rtl/lpddr4_mc_g1_top.v /home/student/lpddr4_work/dv/unit/../../models/lpddr4_dram_model.v /home/student/lpddr4_work/dv/unit/g1_sim_top.v /home/student/eda_venv/lib/python3.10/site-packages/cocotb/share/lib/verilator/verilator.cpp
 - V e r i l a t i o n   R e p o r t: Verilator 5.055 devel rev v5.054-695-gbc9a26663 (mod)
-- Verilator: Built from 0.377 MB sources in 9 modules, into 0.611 MB in 7 C++ files needing 0.000 MB
-- Verilator: Walltime 0.051 s (elab=0.007, cvt=0.031, bld=0.000); cpu 0.051 s on 1 threads; allocated 26.762 MB
+- Verilator: Built from 0.379 MB sources in 9 modules, into 0.613 MB in 7 C++ files needing 0.000 MB
+- Verilator: Walltime 0.057 s (elab=0.007, cvt=0.036, bld=0.000); cpu 0.057 s on 1 threads; allocated 26.770 MB
 make -C sim_build  -f Vtop.mk
 make[1]: Entering directory '/home/student/lpddr4_work/dv/unit/sim_build'
 g++  -I.  -MMD -I/home/student/oss-cad-suite/share/verilator/include -I/home/student/oss-cad-suite/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_DPI=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable  -DVM_PREFIX_INCLUDE="<Vtop.h>" -DVM_PREFIX=Vtop -DVM_PREFIX_INCLUDE_DPI="<Vtop__Dpi.h>"     -Os  -c -o verilator.o /home/student/eda_venv/lib/python3.10/site-packages/cocotb/share/lib/verilator/verilator.cpp
@@ -32,35 +32,35 @@ COCOTB_TEST_MODULES=test_g1_e2e COCOTB_TESTCASE=  COCOTB_TOPLEVEL=g1_sim_top TOP
   4250.00ns INFO     cocotb.g1_sim_top                  PASS test_apb_csr_and_warm_reset
   4250.00ns INFO     cocotb.regression                  test_g1_e2e.test_apb_csr_and_warm_reset passed
   4250.00ns INFO     cocotb.regression                  running test_g1_e2e.test_per_lane_byte_enable (2/6)
- 12930.00ns INFO     cocotb.g1_sim_top                  PASS test_per_lane_byte_enable (64/64 byte lanes verified)
- 12930.00ns INFO     cocotb.regression                  test_g1_e2e.test_per_lane_byte_enable passed
- 12930.00ns INFO     cocotb.regression                  running test_g1_e2e.test_all_4_mapper_modes_e2e (3/6)
- 20940.00ns INFO     cocotb.g1_sim_top                  PASS mapper mode=0: hit=1 miss=5 empty=2 WL=10 RL=20
- 28750.00ns INFO     cocotb.g1_sim_top                  PASS mapper mode=1: hit=2 miss=5 empty=1 WL=10 RL=20
- 36160.00ns INFO     cocotb.g1_sim_top                  PASS mapper mode=2: hit=2 miss=3 empty=3 WL=10 RL=20
- 44570.00ns INFO     cocotb.g1_sim_top                  PASS mapper mode=3: hit=0 miss=6 empty=2 WL=10 RL=20
- 44570.00ns INFO     cocotb.regression                  test_g1_e2e.test_all_4_mapper_modes_e2e passed
- 44570.00ns INFO     cocotb.regression                  running test_g1_e2e.test_slverr_256_beat_both_directions (4/6)
- 52360.00ns INFO     cocotb.g1_sim_top                  PASS test_slverr_256_beat_both_directions
- 52360.00ns INFO     cocotb.regression                  test_g1_e2e.test_slverr_256_beat_both_directions passed
- 52360.00ns INFO     cocotb.regression                  running test_g1_e2e.test_interleaved_valid_errors_and_stalls (5/6)
- 74740.00ns INFO     cocotb.g1_sim_top                  PASS test_interleaved_valid_errors_and_stalls (seed=202601, stalls=394, cmds=28)
- 74740.00ns INFO     cocotb.regression                  test_g1_e2e.test_interleaved_valid_errors_and_stalls passed
- 74740.00ns INFO     cocotb.regression                  running test_g1_e2e.test_warm_reset_mid_flight_and_perf_retire_stall (6/6)
+ 17050.00ns INFO     cocotb.g1_sim_top                  PASS test_per_lane_byte_enable (64/64 independent lanes verified across 8 rounds)
+ 17050.00ns INFO     cocotb.regression                  test_g1_e2e.test_per_lane_byte_enable passed
+ 17050.00ns INFO     cocotb.regression                  running test_g1_e2e.test_all_4_mapper_modes_e2e (3/6)
+ 25060.00ns INFO     cocotb.g1_sim_top                  PASS mapper mode=0: hit=1 miss=5 empty=2 WL=10 RL=20
+ 32870.00ns INFO     cocotb.g1_sim_top                  PASS mapper mode=1: hit=2 miss=5 empty=1 WL=10 RL=20
+ 40280.00ns INFO     cocotb.g1_sim_top                  PASS mapper mode=2: hit=2 miss=3 empty=3 WL=10 RL=20
+ 48690.00ns INFO     cocotb.g1_sim_top                  PASS mapper mode=3: hit=0 miss=6 empty=2 WL=10 RL=20
+ 48690.00ns INFO     cocotb.regression                  test_g1_e2e.test_all_4_mapper_modes_e2e passed
+ 48690.00ns INFO     cocotb.regression                  running test_g1_e2e.test_slverr_256_beat_both_directions (4/6)
+ 56480.00ns INFO     cocotb.g1_sim_top                  PASS test_slverr_256_beat_both_directions
+ 56480.00ns INFO     cocotb.regression                  test_g1_e2e.test_slverr_256_beat_both_directions passed
+ 56480.00ns INFO     cocotb.regression                  running test_g1_e2e.test_interleaved_valid_errors_and_stalls (5/6)
+ 78860.00ns INFO     cocotb.g1_sim_top                  PASS test_interleaved_valid_errors_and_stalls (seed=202601, stalls=394, cmds=28)
+ 78860.00ns INFO     cocotb.regression                  test_g1_e2e.test_interleaved_valid_errors_and_stalls passed
+ 78860.00ns INFO     cocotb.regression                  running test_g1_e2e.test_warm_reset_mid_flight_and_perf_retire_stall (6/6)
                                                             Test warm reset mid-WR (before WDATA) & mid-RD (during rddata_valid), plus PERF retire under B stall.
- 81160.01ns INFO     cocotb.g1_sim_top                  PASS test_warm_reset_mid_flight_and_perf_retire_stall
- 81160.01ns INFO     cocotb.regression                  test_g1_e2e.test_warm_reset_mid_flight_and_perf_retire_stall passed
- 81160.01ns INFO     cocotb.regression                  **********************************************************************************************************************
+ 86670.01ns INFO     cocotb.g1_sim_top                  PASS test_warm_reset_mid_flight_and_perf_retire_stall
+ 86670.01ns INFO     cocotb.regression                  test_g1_e2e.test_warm_reset_mid_flight_and_perf_retire_stall passed
+ 86670.01ns INFO     cocotb.regression                  **********************************************************************************************************************
                                                         ** TEST                                                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
                                                         **********************************************************************************************************************
-                                                        ** test_g1_e2e.test_apb_csr_and_warm_reset                        PASS        4250.00           0.01     402668.45  **
-                                                        ** test_g1_e2e.test_per_lane_byte_enable                          PASS        8680.00           0.02     472640.02  **
-                                                        ** test_g1_e2e.test_all_4_mapper_modes_e2e                        PASS       31640.00           0.07     483960.99  **
-                                                        ** test_g1_e2e.test_slverr_256_beat_both_directions               PASS        7790.00           0.02     355611.80  **
-                                                        ** test_g1_e2e.test_interleaved_valid_errors_and_stalls           PASS       22380.00           0.05     455042.07  **
-                                                        ** test_g1_e2e.test_warm_reset_mid_flight_and_perf_retire_stall   PASS        6420.00           0.01     494763.64  **
+                                                        ** test_g1_e2e.test_apb_csr_and_warm_reset                        PASS        4250.00           0.01     368331.34  **
+                                                        ** test_g1_e2e.test_per_lane_byte_enable                          PASS       12800.00           0.03     464294.22  **
+                                                        ** test_g1_e2e.test_all_4_mapper_modes_e2e                        PASS       31640.00           0.07     449600.41  **
+                                                        ** test_g1_e2e.test_slverr_256_beat_both_directions               PASS        7790.00           0.02     323132.82  **
+                                                        ** test_g1_e2e.test_interleaved_valid_errors_and_stalls           PASS       22380.00           0.05     420307.90  **
+                                                        ** test_g1_e2e.test_warm_reset_mid_flight_and_perf_retire_stall   PASS        7810.00           0.02     423412.81  **
                                                         **********************************************************************************************************************
-                                                        ** TESTS=6 PASS=6 FAIL=0 SKIP=0                                              81160.01           0.18     450471.16  **
+                                                        ** TESTS=6 PASS=6 FAIL=0 SKIP=0                                              86670.01           0.21     419049.13  **
                                                         **********************************************************************************************************************
 - Verilog $finish
 make: Leaving directory '/home/student/lpddr4_work/dv/unit'

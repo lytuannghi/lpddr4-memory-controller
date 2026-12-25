@@ -2878,6 +2878,6 @@ Found and reported 0 problems.
         1   lpddr4_apb_csr
         1   lpddr4_dfi_if
 
-End of script. Logfile hash: 61e0663e43, time: 0.24s, user: 0.24s, system: 0.01s, MEM: 31.37 MB peak
+End of script. Logfile hash: 61e0663e43, time: 0.28s, user: 0.27s, system: 0.02s, MEM: 31.27 MB peak
 Yosys 0.72+113 (git sha1 9e486d9dc, Release, Clang /usr/bin/clang++ 21.1.8)
-Time spent: 17% 4x opt_clean (0 sec), 14% 6x opt_expr (0 sec), ...
+Time spent: 15% 6x opt_expr (0 sec), 15% 4x opt_clean (0 sec), ...
