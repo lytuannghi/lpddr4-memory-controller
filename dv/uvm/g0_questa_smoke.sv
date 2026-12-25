@@ -116,6 +116,10 @@ class tiny_smoke_test extends uvm_test;
     int checked = 0;
     int sb_mismatches = 0;
     int unsigned trace_hash = 32'h811C9DC5;
+    // Explicit TB sample counters matching covergroup bins (for verbatim bin-hit logging)
+    int bin_idle = 0, bin_active = 0;
+    int bin_a_low = 0, bin_a_high = 0, bin_b_low = 0, bin_b_high = 0;
+    int cx_ll = 0, cx_lh = 0, cx_hl = 0, cx_hh = 0;
 
     function new(string name = "tiny_smoke_test", uvm_component parent = null);
         super.new(name, parent);
@@ -164,6 +168,17 @@ class tiny_smoke_test extends uvm_test;
             end
             trace_hash = (trace_hash ^ {23'h0, tr.valid, tr.a}) * 32'h01000193;
             trace_hash = (trace_hash ^ {24'h0, tr.b}) * 32'h01000193;
+            if (tr.valid) begin
+                bin_active++;
+                if (tr.a < 8'h80) bin_a_low++; else bin_a_high++;
+                if (tr.b < 8'h80) bin_b_low++; else bin_b_high++;
+                if (tr.a < 8'h80 && tr.b < 8'h80) cx_ll++;
+                else if (tr.a < 8'h80 && tr.b >= 8'h80) cx_lh++;
+                else if (tr.a >= 8'h80 && tr.b < 8'h80) cx_hl++;
+                else cx_hh++;
+            end else begin
+                bin_idle++;
+            end
 
             vif.in_valid <= tr.valid;
             vif.in_a     <= tr.a;
@@ -211,6 +226,9 @@ class tiny_smoke_test extends uvm_test;
                   vif.u_cg.cp_b_range.get_inst_coverage(),
                   vif.u_cg.cx_ab.get_inst_coverage(),
                   vif.u_cg.get_inst_coverage()), UVM_LOW)
+        `uvm_info("G0_BINS", $sformatf("tb_bin_counters valid_idle=%0d valid_active=%0d a_low=%0d a_high=%0d b_low=%0d b_high=%0d cx_ll=%0d cx_lh=%0d cx_hl=%0d cx_hh=%0d cov_merge=%s",
+                  bin_idle, bin_active, bin_a_low, bin_a_high, bin_b_low, bin_b_high,
+                  cx_ll, cx_lh, cx_hl, cx_hh, inject_fail ? "EXCLUDE_NEGATIVE" : "INCLUDE"), UVM_LOW)
         `uvm_info("G0_UVM", $sformatf("SUMMARY status=%s checked=%0d sb_mismatches=%0d sva_fails=%0d trace_hash=0x%08h cg_cov=%0.2f%%",
                   (sb_mismatches == 0 && vif.sva_fail_cnt == 0) ? "PASS" : "FAIL",
                   checked, sb_mismatches, vif.sva_fail_cnt, trace_hash, vif.u_cg.get_inst_coverage()), UVM_LOW)

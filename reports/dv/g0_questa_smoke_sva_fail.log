@@ -1,85 +1,90 @@
-[2026-12-25 21:29:30 UTC] qrun -batch -access=rw+/. -uvmhome uvm-1.2 '-timescale' '1ns/1ns' '+define+INJECT_SVA_FAIL' -mfcu design.sv testbench.sv '-voptargs=+acc=npr' '-sv_seed' '12345'  -do  " run -all; exit"
+// EXCERPT of verbatim Siemens Questa 2025.2 console log (EDA Playground, 2026-12-25 21:36:56 UTC) — NEGATIVE test (EXCLUDE from coverage merge)
+// Note: [G0_BINS] tb_bin_counters counts the 40 driven `tr` vectors (excluding 2 drain cycles), separate from native SystemVerilog cg_cov %.
+[2026-12-25 21:36:56 UTC] qrun -batch -access=rw+/. -uvmhome uvm-1.2 '-timescale' '1ns/1ns' '+define+INJECT_SVA_FAIL' -mfcu design.sv testbench.sv '-voptargs=+acc=npr' '-sv_seed' '12345'  -do  " run -all; exit"
 QuestaSim-64 qrun 2025.2 Utility 2025.05 May 31 2025
-Start time: 16:29:30 on Dec 25,2026
+Start time: 16:36:56 on Dec 25,2026
 # UVM_INFO @ 0: reporter [RNTST] Running test tiny_smoke_test...
-# UVM_INFO testbench.sv(138) @ 0: uvm_test_top [G0_UVM] START inject_fail=1
-# UVM_ERROR testbench.sv(172) @ 46000: uvm_test_top [SB_MISMATCH] cycle=5 got=(1,0x6e) exp=(1,0x6f)
+# UVM_INFO testbench.sv(145) @ 0: uvm_test_top [G0_UVM] START inject_fail=1
+# UVM_ERROR testbench.sv(190) @ 46000: uvm_test_top [SB_MISMATCH] cycle=5 got=(1,0x6e) exp=(1,0x6f)
 # ** Error: SVA_FAIL name=a_pipe_latency_and_data cycle=5 status=FAIL got_v=1 exp_v=1 got_y=0x6e exp_y=0x6f
-#    Time: 55 ns Started: 55 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 67
-# UVM_ERROR testbench.sv(172) @ 56000: uvm_test_top [SB_MISMATCH] cycle=6 got=(1,0x63) exp=(1,0x62)
+#    Time: 55 ns Started: 55 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 71
+# UVM_ERROR testbench.sv(190) @ 56000: uvm_test_top [SB_MISMATCH] cycle=6 got=(1,0x63) exp=(1,0x62)
 # ** Error: SVA_FAIL name=a_pipe_latency_and_data cycle=6 status=FAIL got_v=1 exp_v=1 got_y=0x63 exp_y=0x62
-#    Time: 65 ns Started: 65 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 67
-# UVM_ERROR testbench.sv(172) @ 66000: uvm_test_top [SB_MISMATCH] cycle=7 got=(1,0xb5) exp=(1,0xb4)
+#    Time: 65 ns Started: 65 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 71
+# UVM_ERROR testbench.sv(190) @ 66000: uvm_test_top [SB_MISMATCH] cycle=7 got=(1,0xb5) exp=(1,0xb4)
 # ** Error: SVA_FAIL name=a_pipe_latency_and_data cycle=7 status=FAIL got_v=1 exp_v=1 got_y=0xb5 exp_y=0xb4
-#    Time: 75 ns Started: 75 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 67
-# UVM_ERROR testbench.sv(172) @ 76000: uvm_test_top [SB_MISMATCH] cycle=8 got=(1,0xc0) exp=(1,0xc1)
+#    Time: 75 ns Started: 75 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 71
+# UVM_ERROR testbench.sv(190) @ 76000: uvm_test_top [SB_MISMATCH] cycle=8 got=(1,0xc0) exp=(1,0xc1)
 # ** Error: SVA_FAIL name=a_pipe_latency_and_data cycle=8 status=FAIL got_v=1 exp_v=1 got_y=0xc0 exp_y=0xc1
-#    Time: 85 ns Started: 85 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 67
-# UVM_ERROR testbench.sv(172) @ 96000: uvm_test_top [SB_MISMATCH] cycle=10 got=(1,0x2c) exp=(1,0x2d)
+#    Time: 85 ns Started: 85 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 71
+# UVM_ERROR testbench.sv(190) @ 96000: uvm_test_top [SB_MISMATCH] cycle=10 got=(1,0x2c) exp=(1,0x2d)
 # ** Error: SVA_FAIL name=a_pipe_latency_and_data cycle=10 status=FAIL got_v=1 exp_v=1 got_y=0x2c exp_y=0x2d
-#    Time: 105 ns Started: 105 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 67
-# UVM_ERROR testbench.sv(172) @ 126000: uvm_test_top [SB_MISMATCH] cycle=13 got=(1,0x85) exp=(1,0x84)
+#    Time: 105 ns Started: 105 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 71
+# UVM_ERROR testbench.sv(190) @ 126000: uvm_test_top [SB_MISMATCH] cycle=13 got=(1,0x85) exp=(1,0x84)
 # ** Error: SVA_FAIL name=a_pipe_latency_and_data cycle=13 status=FAIL got_v=1 exp_v=1 got_y=0x85 exp_y=0x84
-#    Time: 135 ns Started: 135 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 67
-# UVM_ERROR testbench.sv(172) @ 136000: uvm_test_top [SB_MISMATCH] cycle=14 got=(1,0x73) exp=(1,0x72)
+#    Time: 135 ns Started: 135 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 71
+# UVM_ERROR testbench.sv(190) @ 136000: uvm_test_top [SB_MISMATCH] cycle=14 got=(1,0x73) exp=(1,0x72)
 # ** Error: SVA_FAIL name=a_pipe_latency_and_data cycle=14 status=FAIL got_v=1 exp_v=1 got_y=0x73 exp_y=0x72
-#    Time: 145 ns Started: 145 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 67
-# UVM_ERROR testbench.sv(172) @ 146000: uvm_test_top [SB_MISMATCH] cycle=15 got=(1,0x98) exp=(1,0x99)
+#    Time: 145 ns Started: 145 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 71
+# UVM_ERROR testbench.sv(190) @ 146000: uvm_test_top [SB_MISMATCH] cycle=15 got=(1,0x98) exp=(1,0x99)
 # ** Error: SVA_FAIL name=a_pipe_latency_and_data cycle=15 status=FAIL got_v=1 exp_v=1 got_y=0x98 exp_y=0x99
-#    Time: 155 ns Started: 155 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 67
-# UVM_ERROR testbench.sv(172) @ 186000: uvm_test_top [SB_MISMATCH] cycle=19 got=(1,0xed) exp=(1,0xec)
+#    Time: 155 ns Started: 155 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 71
+# UVM_ERROR testbench.sv(190) @ 186000: uvm_test_top [SB_MISMATCH] cycle=19 got=(1,0xed) exp=(1,0xec)
 # ** Error: SVA_FAIL name=a_pipe_latency_and_data cycle=19 status=FAIL got_v=1 exp_v=1 got_y=0xed exp_y=0xec
-#    Time: 195 ns Started: 195 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 67
-# UVM_ERROR testbench.sv(172) @ 196000: uvm_test_top [SB_MISMATCH] cycle=20 got=(1,0x01) exp=(1,0x00)
+#    Time: 195 ns Started: 195 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 71
+# UVM_ERROR testbench.sv(190) @ 196000: uvm_test_top [SB_MISMATCH] cycle=20 got=(1,0x01) exp=(1,0x00)
 # ** Error: SVA_FAIL name=a_pipe_latency_and_data cycle=20 status=FAIL got_v=1 exp_v=1 got_y=0x01 exp_y=0x00
-#    Time: 205 ns Started: 205 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 67
-# UVM_ERROR testbench.sv(172) @ 216000: uvm_test_top [SB_MISMATCH] cycle=22 got=(1,0x7b) exp=(1,0x7a)
+#    Time: 205 ns Started: 205 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 71
+# UVM_ERROR testbench.sv(190) @ 216000: uvm_test_top [SB_MISMATCH] cycle=22 got=(1,0x7b) exp=(1,0x7a)
 # ** Error: SVA_FAIL name=a_pipe_latency_and_data cycle=22 status=FAIL got_v=1 exp_v=1 got_y=0x7b exp_y=0x7a
-#    Time: 225 ns Started: 225 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 67
-# UVM_ERROR testbench.sv(172) @ 236000: uvm_test_top [SB_MISMATCH] cycle=24 got=(1,0xd5) exp=(1,0xd4)
+#    Time: 225 ns Started: 225 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 71
+# UVM_ERROR testbench.sv(190) @ 236000: uvm_test_top [SB_MISMATCH] cycle=24 got=(1,0xd5) exp=(1,0xd4)
 # ** Error: SVA_FAIL name=a_pipe_latency_and_data cycle=24 status=FAIL got_v=1 exp_v=1 got_y=0xd5 exp_y=0xd4
-#    Time: 245 ns Started: 245 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 67
-# UVM_ERROR testbench.sv(172) @ 246000: uvm_test_top [SB_MISMATCH] cycle=25 got=(1,0x6a) exp=(1,0x6b)
+#    Time: 245 ns Started: 245 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 71
+# UVM_ERROR testbench.sv(190) @ 246000: uvm_test_top [SB_MISMATCH] cycle=25 got=(1,0x6a) exp=(1,0x6b)
 # ** Error: SVA_FAIL name=a_pipe_latency_and_data cycle=25 status=FAIL got_v=1 exp_v=1 got_y=0x6a exp_y=0x6b
-#    Time: 255 ns Started: 255 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 67
-# UVM_ERROR testbench.sv(172) @ 256000: uvm_test_top [SB_MISMATCH] cycle=26 got=(1,0x2a) exp=(1,0x2b)
+#    Time: 255 ns Started: 255 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 71
+# UVM_ERROR testbench.sv(190) @ 256000: uvm_test_top [SB_MISMATCH] cycle=26 got=(1,0x2a) exp=(1,0x2b)
 # ** Error: SVA_FAIL name=a_pipe_latency_and_data cycle=26 status=FAIL got_v=1 exp_v=1 got_y=0x2a exp_y=0x2b
-#    Time: 265 ns Started: 265 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 67
-# UVM_ERROR testbench.sv(172) @ 346000: uvm_test_top [SB_MISMATCH] cycle=35 got=(1,0x39) exp=(1,0x38)
+#    Time: 265 ns Started: 265 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 71
+# UVM_ERROR testbench.sv(190) @ 346000: uvm_test_top [SB_MISMATCH] cycle=35 got=(1,0x39) exp=(1,0x38)
 # ** Error: SVA_FAIL name=a_pipe_latency_and_data cycle=35 status=FAIL got_v=1 exp_v=1 got_y=0x39 exp_y=0x38
-#    Time: 355 ns Started: 355 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 67
-# UVM_ERROR testbench.sv(172) @ 356000: uvm_test_top [SB_MISMATCH] cycle=36 got=(1,0xd7) exp=(1,0xd6)
+#    Time: 355 ns Started: 355 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 71
+# UVM_ERROR testbench.sv(190) @ 356000: uvm_test_top [SB_MISMATCH] cycle=36 got=(1,0xd7) exp=(1,0xd6)
 # ** Error: SVA_FAIL name=a_pipe_latency_and_data cycle=36 status=FAIL got_v=1 exp_v=1 got_y=0xd7 exp_y=0xd6
-#    Time: 365 ns Started: 365 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 67
-# UVM_ERROR testbench.sv(172) @ 366000: uvm_test_top [SB_MISMATCH] cycle=37 got=(1,0x80) exp=(1,0x81)
+#    Time: 365 ns Started: 365 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 71
+# UVM_ERROR testbench.sv(190) @ 366000: uvm_test_top [SB_MISMATCH] cycle=37 got=(1,0x80) exp=(1,0x81)
 # ** Error: SVA_FAIL name=a_pipe_latency_and_data cycle=37 status=FAIL got_v=1 exp_v=1 got_y=0x80 exp_y=0x81
-#    Time: 375 ns Started: 375 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 67
-# UVM_ERROR testbench.sv(172) @ 376000: uvm_test_top [SB_MISMATCH] cycle=38 got=(1,0x25) exp=(1,0x24)
+#    Time: 375 ns Started: 375 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 71
+# UVM_ERROR testbench.sv(190) @ 376000: uvm_test_top [SB_MISMATCH] cycle=38 got=(1,0x25) exp=(1,0x24)
 # ** Error: SVA_FAIL name=a_pipe_latency_and_data cycle=38 status=FAIL got_v=1 exp_v=1 got_y=0x25 exp_y=0x24
-#    Time: 385 ns Started: 385 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 67
-# UVM_ERROR testbench.sv(172) @ 396000: uvm_test_top [SB_MISMATCH] cycle=40 got=(1,0x1b) exp=(1,0x1a)
+#    Time: 385 ns Started: 385 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 71
+# UVM_ERROR testbench.sv(190) @ 396000: uvm_test_top [SB_MISMATCH] cycle=40 got=(1,0x1b) exp=(1,0x1a)
 # ** Error: SVA_FAIL name=a_pipe_latency_and_data cycle=40 status=FAIL got_v=1 exp_v=1 got_y=0x1b exp_y=0x1a
-#    Time: 405 ns Started: 405 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 67
-# UVM_ERROR testbench.sv(172) @ 406000: uvm_test_top [SB_MISMATCH] cycle=41 got=(1,0x57) exp=(1,0x56)
+#    Time: 405 ns Started: 405 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 71
+# UVM_ERROR testbench.sv(190) @ 406000: uvm_test_top [SB_MISMATCH] cycle=41 got=(1,0x57) exp=(1,0x56)
 # ** Error: SVA_FAIL name=a_pipe_latency_and_data cycle=41 status=FAIL got_v=1 exp_v=1 got_y=0x57 exp_y=0x56
-#    Time: 415 ns Started: 415 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 67
-# UVM_ERROR testbench.sv(172) @ 416000: uvm_test_top [SB_MISMATCH] cycle=42 got=(1,0xc3) exp=(1,0xc2)
+#    Time: 415 ns Started: 415 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 71
+# UVM_ERROR testbench.sv(190) @ 416000: uvm_test_top [SB_MISMATCH] cycle=42 got=(1,0xc3) exp=(1,0xc2)
 # ** Error: SVA_FAIL name=a_pipe_latency_and_data cycle=42 status=FAIL got_v=1 exp_v=1 got_y=0xc3 exp_y=0xc2
-#    Time: 425 ns Started: 425 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 67
-# UVM_ERROR testbench.sv(172) @ 426000: uvm_test_top [SB_MISMATCH] cycle=43 got=(1,0xf2) exp=(1,0xf3)
+#    Time: 425 ns Started: 425 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 71
+# UVM_ERROR testbench.sv(190) @ 426000: uvm_test_top [SB_MISMATCH] cycle=43 got=(1,0xf2) exp=(1,0xf3)
 # ** Error: SVA_FAIL name=a_pipe_latency_and_data cycle=43 status=FAIL got_v=1 exp_v=1 got_y=0xf2 exp_y=0xf3
-#    Time: 435 ns Started: 435 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 67
-# UVM_ERROR testbench.sv(192) @ 436000: uvm_test_top [SB_MISMATCH] drain cycle=44 got=(1,0x03) exp=(1,0x02)
+#    Time: 435 ns Started: 435 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 71
+# UVM_ERROR testbench.sv(210) @ 436000: uvm_test_top [SB_MISMATCH] drain cycle=44 got=(1,0x03) exp=(1,0x02)
 # ** Error: SVA_FAIL name=a_pipe_latency_and_data cycle=44 status=FAIL got_v=1 exp_v=1 got_y=0x03 exp_y=0x02
-#    Time: 445 ns Started: 445 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 67
-# UVM_INFO testbench.sv(201) @ 446000: uvm_test_top [G0_COV] cp_valid=100.00% cp_a=100.00% cp_b=100.00% cx_ab=100.00% total=100.00%
-# UVM_INFO testbench.sv(207) @ 446000: uvm_test_top [G0_UVM] SUMMARY status=FAIL checked=42 sb_mismatches=23 sva_fails=23 trace_hash=0x9648c155 cg_cov=100.00%
+#    Time: 445 ns Started: 445 ns  Scope: tb_top.u_if.a_pipe_latency_and_data File: testbench.sv Line: 71
+# UVM_INFO testbench.sv(219) @ 446000: uvm_test_top [G0_COV] cp_valid=100.00% cp_a=100.00% cp_b=100.00% cx_ab=100.00% total=100.00%
+# UVM_INFO testbench.sv(225) @ 446000: uvm_test_top [G0_BINS] tb_bin_counters valid_idle=17 valid_active=23 a_low=12 a_high=11 b_low=12 b_high=11 cx_ll=5 cx_lh=7 cx_hl=7 cx_hh=4 cov_merge=EXCLUDE_NEGATIVE
+# UVM_INFO testbench.sv(228) @ 446000: uvm_test_top [G0_UVM] SUMMARY status=FAIL checked=42 sb_mismatches=23 sva_fails=23 trace_hash=0x9648c155 cg_cov=100.00%
 # --- UVM Report Summary ---
-# UVM_INFO :    8
+# UVM_INFO :    9
 # UVM_WARNING :    0
 # UVM_ERROR :   23
 # UVM_FATAL :    0
-# End time: 16:29:42 on Dec 25,2026, Elapsed time: 0:00:12
+# End time: 16:37:07 on Dec 25,2026, Elapsed time: 0:00:02
+# Errors: 23, Warnings: 0
+End time: 16:37:07 on Dec 25,2026, Elapsed time: 0:00:11
 *** Summary *********************************************
     qrun: Errors:   0, Warnings:   0
     vlog: Errors:   0, Warnings:   0

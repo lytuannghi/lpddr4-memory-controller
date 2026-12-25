@@ -1,5 +1,11 @@
 --- orig_nom_tt.sdf
 +++ derived_nom_tt.sdf
+@@ -9 +9 @@
+- (VOLTAGE 1.800::1.800)
++ (VOLTAGE 1.800:1.800:1.800)
+@@ -11 +11 @@
+- (TEMPERATURE 25.000::25.000)
++ (TEMPERATURE 25.000:25.000:25.000)
 @@ -1085,0 +1086,2 @@
 +    (SETUP (posedge D) (posedge CLK) (0.051:0.051:0.052))
 +    (SETUP (negedge D) (posedge CLK) (0.101:0.101:0.102))

@@ -1,99 +1,29 @@
-[2026-12-25 21:28:42 UTC] qrun -batch -access=rw+/. -uvmhome uvm-1.2 '-timescale' '1ns/1ns' -mfcu design.sv testbench.sv '-voptargs=+acc=npr' '-sv_seed' '12345'  -do  " run -all; exit"
+// VERBATIM Siemens Questa 2025.2 console log (EDA Playground, 2026-12-25 21:36:09 UTC)
+// Note: [G0_BINS] tb_bin_counters counts the 40 driven `tr` vectors (excluding 2 drain cycles), separate from native SystemVerilog cg_cov %.
+[2026-12-25 21:36:09 UTC] qrun -batch -access=rw+/. -uvmhome uvm-1.2 '-timescale' '1ns/1ns' -mfcu design.sv testbench.sv '-voptargs=+acc=npr' '-sv_seed' '12345'  -do  " run -all; exit"
 QuestaSim-64 qrun 2025.2 Utility 2025.05 May 31 2025
-Start time: 16:28:42 on Dec 25,2026
-qrun -batch -access=rw+/. -uvmhome uvm-1.2 -timescale 1ns/1ns -mfcu design.sv testbench.sv -voptargs="+acc=npr" -sv_seed 12345 -do " run -all; exit"
-** Note: (qrun-220) 'modelsim.ini' is used as the ini file.
-Creating library 'qrun.out/work'.
-Mapping library 'mtiUvm' to 'qrun.out/work'.
-** Note: (vmap-220) 'modelsim.ini' is used as the ini file.
-QuestaSim-64 vlog 2025.2 Compiler 2025.05 May 31 2025
-Start time: 16:28:42 on Dec 25,2026
-vlog -timescale 1ns/1ns -mfcu -ccflags "-Wno-missing-declarations" -ccflags "-Wno-maybe-uninitialized" -ccflags "-Wno-return-type" -ccflags "-DQUESTA" /usr/share/questa/questasim/verilog_src/uvm-1.2/src/dpi/uvm_dpi.cc /usr/share/questa/questasim/verilog_src/uvm-1.2/src/uvm_pkg.sv /usr/share/questa/questasim/verilog_src/questa_uvm_pkg-1.2/src/questa_uvm_pkg.sv design.sv testbench.sv -work qrun.out/work "+incdir+/usr/share/questa/questasim/verilog_src/uvm-1.2/src" -statslog qrun.out/stats_log -csession=incr
-** Note: (vlog-220) 'modelsim.ini' is used as the ini file.
--- Compiling package uvm_pkg (uvm-1.2 Built-in)
--- Compiling package questa_uvm_pkg
--- Importing package uvm_pkg (uvm-1.2 Built-in)
--- Compiling module tiny_pipe
--- Compiling interface tiny_if
--- Compiling package uvm_pkg_sv_unit
--- Importing package uvm_pkg (uvm-1.2 Built-in)
--- Compiling module tb_top
-
-Top level modules:
-	tb_top
-** Note: (vlog-7082) For C/C++ auto compile, choosing compiler /usr/bin/g++ set from the PATH environment variable.
--- Compiling DPI/PLI C++ file /usr/share/questa/questasim/verilog_src/uvm-1.2/src/dpi/uvm_dpi.cc
-End time: 16:28:44 on Dec 25,2026, Elapsed time: 0:00:02
-Errors: 0, Warnings: 0
-QuestaSim-64 vopt 2025.2 Compiler 2025.05 May 31 2025
-** Warning: (vopt-10587) Some optimizations are turned off because the +acc switch is in effect. This will cause your simulation to run slowly. Please use -access/-debug to maintain needed visibility. The +acc switch would be deprecated in a future release.
-Start time: 16:28:44 on Dec 25,2026
-vopt -access=rw+/. -timescale 1ns/1ns -mfcu "+acc=npr" -findtoplevels qrun.out/work+2+ -work qrun.out/work -statslog qrun.out/stats_log -csession=incr -o qrun_opt -csessionid=3
-** Note: (vopt-220) 'modelsim.ini' is used as the ini file.
-
-Top level modules:
-	tb_top
-
-Analyzing design...
--- Loading module tb_top
--- Loading package questa_uvm_pkg
--- Loading interface tiny_if
--- Loading module tiny_pipe
-Optimizing 7 design-units (inlining 0/3 module instances):
--- Optimizing package uvm_pkg (uvm-1.2 Built-in)(fast)
--- Optimizing package questa_uvm_pkg(fast)
--- Optimizing package uvm_pkg_sv_unit(fast)
--- Optimizing interface tiny_if(fast__2)
--- Optimizing module tiny_pipe(fast)
--- Optimizing module tb_top(fast)
--- Optimizing interface tiny_if(fast)
-Optimized design name is qrun_opt
-End time: 16:28:49 on Dec 25,2026, Elapsed time: 0:00:05
-Errors: 0, Warnings: 1
-# ** Note: (vsim-220) 'modelsim.ini' is used as the ini file.
-# vsim -batch -sv_seed 12345 -lib qrun.out/work -do " run -all; exit" -statslog qrun.out/stats_log qrun_opt -appendlog -l qrun.log
-# Start time: 16:28:49 on Dec 25,2026
-# Loading /tmp/root@511991fe9515_dpi_34/linux_x86_64_gcc-11/export_tramp.so
-# //  Questa Sim-64
-# //  Version 2025.2 linux_x86_64 May 31 2025
-# Loading sv_std.std
-# Loading work.tiny_if(fast)
-# Loading work.uvm_pkg(fast)
-# Loading work.uvm_pkg_sv_unit(fast)
-# Loading work.questa_uvm_pkg(fast)
-# Loading work.tb_top(fast)
-# Loading work.tiny_if(fast__2)
-# Loading work.tiny_pipe(fast)
-# run -all
+Start time: 16:36:09 on Dec 25,2026
 # UVM_INFO @ 0: reporter [RNTST] Running test tiny_smoke_test...
-# UVM_INFO testbench.sv(138) @ 0: uvm_test_top [G0_UVM] START inject_fail=0
-# UVM_INFO testbench.sv(201) @ 446000: uvm_test_top [G0_COV] cp_valid=100.00% cp_a=100.00% cp_b=100.00% cx_ab=100.00% total=100.00%
-# UVM_INFO testbench.sv(207) @ 446000: uvm_test_top [G0_UVM] SUMMARY status=PASS checked=42 sb_mismatches=0 sva_fails=0 trace_hash=0x9648c155 cg_cov=100.00%
+# UVM_INFO testbench.sv(145) @ 0: uvm_test_top [G0_UVM] START inject_fail=0
+# UVM_INFO testbench.sv(219) @ 446000: uvm_test_top [G0_COV] cp_valid=100.00% cp_a=100.00% cp_b=100.00% cx_ab=100.00% total=100.00%
+# UVM_INFO testbench.sv(225) @ 446000: uvm_test_top [G0_BINS] tb_bin_counters valid_idle=17 valid_active=23 a_low=12 a_high=11 b_low=12 b_high=11 cx_ll=5 cx_lh=7 cx_hl=7 cx_hh=4 cov_merge=         INCLUDE
+# UVM_INFO testbench.sv(228) @ 446000: uvm_test_top [G0_UVM] SUMMARY status=PASS checked=42 sb_mismatches=0 sva_fails=0 trace_hash=0x9648c155 cg_cov=100.00%
 # UVM_INFO /usr/share/questa/questasim/verilog_src/uvm-1.2/src/base/uvm_objection.svh(1270) @ 446000: reporter [TEST_DONE] 'run' phase is ready to proceed to the 'extract' phase
 # UVM_INFO /usr/share/questa/questasim/verilog_src/uvm-1.2/src/base/uvm_report_server.svh(847) @ 446000: reporter [UVM/REPORT/SERVER]
 # --- UVM Report Summary ---
-#
-# ** Report counts by severity
-# UVM_INFO :    8
+# UVM_INFO :    9
 # UVM_WARNING :    0
 # UVM_ERROR :    0
 # UVM_FATAL :    0
-# ** Report counts by id
-# [G0_COV]     1
-# [G0_UVM]     2
-# [Questa UVM]     2
-# [RNTST]     1
-# [TEST_DONE]     1
-# [UVM/RELNOTES]     1
-#
 # ** Note: $finish    : /usr/share/questa/questasim/verilog_src/uvm-1.2/src/base/uvm_root.svh(517)
 #    Time: 446 ns  Iteration: 68  Instance: /tb_top
-# End time: 16:28:51 on Dec 25,2026, Elapsed time: 0:00:02
+# End time: 16:36:19 on Dec 25,2026, Elapsed time: 0:00:02
 # Errors: 0, Warnings: 0
-End time: 16:28:51 on Dec 25,2026, Elapsed time: 0:00:09
+End time: 16:36:19 on Dec 25,2026, Elapsed time: 0:00:10
 *** Summary *********************************************
     qrun: Errors:   0, Warnings:   0
     vlog: Errors:   0, Warnings:   0
     vopt: Errors:   0, Warnings:   1
     vsim: Errors:   0, Warnings:   0
   Totals: Errors:   0, Warnings:   1
+Done

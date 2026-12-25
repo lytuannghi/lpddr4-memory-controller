@@ -61,8 +61,6 @@
 /tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._173_ contains no simulation tick; these limits cannot trigger a violation.
 /tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._173_ contains no simulation tick; these limits cannot trigger a violation.
 GLS_INFO: calling $sdf_annotate on /tmp/tiny_pipe_nom_tt_reordered.sdf
-SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:9: Chosen value not defined.
-SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:11: Chosen value not defined.
 VPI ERROR: incompatible or late signed SETUPHOLD update
 SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1088: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._148_.
 VPI ERROR: incompatible or late signed SETUPHOLD update

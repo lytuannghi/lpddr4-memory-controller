@@ -1,0 +1,21 @@
+total 104
+drwxr-xr-x 18 student student  4096 Thg 12 26 04:37 .
+drwxr-xr-x 78 student student  4096 Thg 12 26 04:37 ..
+drwxr-xr-x  2 student student  4096 Thg 12 26 04:37 def
+drwxr-xr-x  2 student student  4096 Thg 12 26 04:37 gds
+drwxr-xr-x  2 student student  4096 Thg 12 26 04:37 json_h
+drwxr-xr-x  2 student student  4096 Thg 12 26 04:37 klayout_gds
+drwxr-xr-x  2 student student  4096 Thg 12 26 04:37 lef
+drwxr-xr-x 11 student student  4096 Thg 12 26 04:37 lib
+drwxr-xr-x  2 student student  4096 Thg 12 26 04:37 mag
+drwxr-xr-x  2 student student  4096 Thg 12 26 04:37 mag_gds
+-rw-r--r--  1 student student 13986 Thg 12 26 04:37 metrics.csv
+-rw-r--r--  1 student student 16013 Thg 12 26 04:37 metrics.json
+drwxr-xr-x  2 student student  4096 Thg 12 26 04:37 nl
+drwxr-xr-x  2 student student  4096 Thg 12 26 04:37 odb
+drwxr-xr-x  2 student student  4096 Thg 12 26 04:37 pnl
+drwxr-xr-x  2 student student  4096 Thg 12 26 04:37 sdc
+drwxr-xr-x 11 student student  4096 Thg 12 26 04:37 sdf
+drwxr-xr-x  5 student student  4096 Thg 12 26 04:37 spef
+drwxr-xr-x  2 student student  4096 Thg 12 26 04:37 spice
+drwxr-xr-x  2 student student  4096 Thg 12 26 04:37 vh

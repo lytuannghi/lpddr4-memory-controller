@@ -4,7 +4,7 @@ mkdir -p sim_build
 /home/student/oss-cad-suite/bin/verilator -cc --exe -Mdir sim_build --top-module tiny_pipe --timescale 1ns/1ps --vpi --public-flat-rw --prefix Vtop -o Vtop -LDFLAGS "-Wl,-rpath,/home/student/eda_venv/lib/python3.10/site-packages/cocotb/libs -L/home/student/eda_venv/lib/python3.10/site-packages/cocotb/libs -lcocotbvpi_verilator" --timing -Wall /home/student/lpddr4_work/flow/pilot_tiny_macro/tiny_pipe.v /home/student/eda_venv/lib/python3.10/site-packages/cocotb/share/lib/verilator/verilator.cpp
 - V e r i l a t i o n   R e p o r t: Verilator 5.055 devel rev v5.054-695-gbc9a26663 (mod)
 - Verilator: Built from 0.033 MB sources in 3 modules, into 0.044 MB in 6 C++ files needing 0.000 MB
-- Verilator: Walltime 0.006 s (elab=0.000, cvt=0.003, bld=0.000); cpu 0.006 s on 1 threads; allocated 21.602 MB
+- Verilator: Walltime 0.006 s (elab=0.000, cvt=0.003, bld=0.000); cpu 0.006 s on 1 threads; allocated 21.625 MB
 make -C sim_build  -f Vtop.mk
 make[1]: Entering directory '/home/student/lpddr4_work/flow/pilot_tiny_macro/sim_build'
 g++  -I.  -MMD -I/home/student/oss-cad-suite/share/verilator/include -I/home/student/oss-cad-suite/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_DPI=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable  -DVM_PREFIX_INCLUDE="<Vtop.h>" -DVM_PREFIX=Vtop -DVM_PREFIX_INCLUDE_DPI="<Vtop__Dpi.h>"     -Os  -c -o verilator.o /home/student/eda_venv/lib/python3.10/site-packages/cocotb/share/lib/verilator/verilator.cpp
@@ -36,9 +36,9 @@ COCOTB_TEST_MODULES=test_tiny_pipe COCOTB_TESTCASE=  COCOTB_TOPLEVEL=tiny_pipe T
    490.00ns INFO     cocotb.regression                  *********************************************************************************************
                                                         ** TEST                                 STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
                                                         *********************************************************************************************
-                                                        ** test_tiny_pipe.test_tiny_pipe_smoke   PASS         490.00           0.00     302764.80  **
+                                                        ** test_tiny_pipe.test_tiny_pipe_smoke   PASS         490.00           0.00     336056.53  **
                                                         *********************************************************************************************
-                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                       490.00           0.00     245489.51  **
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                       490.00           0.00     280365.60  **
                                                         *********************************************************************************************
 - Verilog $finish
 make: Leaving directory '/home/student/lpddr4_work/flow/pilot_tiny_macro'

@@ -12,7 +12,7 @@
     rename tiny_pipe gold
     design -stash gold
     read_liberty -ignore_miss_func /home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
-    read_verilog flow/pilot_tiny_macro/runs/g0_pilot/06-yosys-synthesis/tiny_pipe.nl.v
+    read_verilog /home/student/lpddr4_runs/pilot_tiny_macro/g0_pilot_repro/06-yosys-synthesis/tiny_pipe.nl.v
     prep -top tiny_pipe
     flatten
     opt_clean
@@ -202,8 +202,8 @@ Ignoring cell sky130_fd_sc_hd__sdlclkp_4 with missing function on output GCLK.
 Imported 422 cell types from liberty file.
 <suppressed ~12 debug messages>
 
-4. Executing Verilog-2005 frontend: flow/pilot_tiny_macro/runs/g0_pilot/06-yosys-synthesis/tiny_pipe.nl.v
-Parsing Verilog input from `flow/pilot_tiny_macro/runs/g0_pilot/06-yosys-synthesis/tiny_pipe.nl.v' to AST representation.
+4. Executing Verilog-2005 frontend: /home/student/lpddr4_runs/pilot_tiny_macro/g0_pilot_repro/06-yosys-synthesis/tiny_pipe.nl.v
+Parsing Verilog input from `/home/student/lpddr4_runs/pilot_tiny_macro/g0_pilot_repro/06-yosys-synthesis/tiny_pipe.nl.v' to AST representation.
 Generating RTLIL representation for module `\tiny_pipe'.
 Successfully finished Verilog frontend.
 
@@ -1948,6 +1948,6 @@ Found 10 $equiv cells in equiv:
   Of those cells 10 are proven and 0 are unproven.
   Equivalence successfully proven!
 
-End of script. Logfile hash: 2ea1d44a57, time: 0.07s, user: 0.07s, system: 0.01s, MEM: 24.25 MB peak
+End of script. Logfile hash: 371488a4ec, time: 0.07s, user: 0.07s, system: 0.01s, MEM: 24.25 MB peak
 Yosys 0.72+113 (git sha1 9e486d9dc, Release, Clang /usr/bin/clang++ 21.1.8)
-Time spent: 38% 2x read_liberty (0 sec), 17% 1x equiv_induct (0 sec), ...
+Time spent: 39% 2x read_liberty (0 sec), 16% 1x equiv_induct (0 sec), ...

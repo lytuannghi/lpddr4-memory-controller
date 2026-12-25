@@ -2,7 +2,10 @@
 set -euo pipefail
 
 export PATH="$HOME/eda_venv/bin:$HOME/oss-cad-suite/bin:$PATH"
-mkdir -p reports/dv reports/pnr reports/gls
+RUN_TAG="${RUN_TAG:-g0_pilot_repro}"
+HOST_RUNS_ROOT="${HOST_RUNS_ROOT:-$HOME/lpddr4_runs/pilot_tiny_macro}"
+RUN_DIR="$HOST_RUNS_ROOT/$RUN_TAG"
+mkdir -p "$HOST_RUNS_ROOT" reports/dv reports/pnr reports/gls
 
 echo "=== [1/5] ENV CHECK ==="
 bash scripts/check_env.sh > reports/g0_env_versions.txt 2>&1
@@ -22,44 +25,23 @@ echo "=== [4/5] SYMBIYOSYS BOUNDED FORMAL SMOKE ==="
 (cd flow/pilot_tiny_macro && sby -f tiny_pipe.sby) > reports/dv/g0_sby_smoke.log 2>&1
 echo "SBY_FORMAL=PASS"
 
-echo "=== [5/5] OPENLANE 2.3.10 TINY-MACRO P&R ==="
-rm -rf flow/pilot_tiny_macro/runs/g0_pilot
+echo "=== [5/5] OPENLANE 2.3.10 TINY-MACRO P&R (RUN_TAG=$RUN_TAG -> $HOST_RUNS_ROOT) ==="
+if [ -e "$RUN_DIR" ]; then
+  echo "ERROR: $RUN_DIR already exists; refusing to delete. Pass a fresh RUN_TAG=<new_tag>." >&2
+  exit 1
+fi
 docker run --rm \
   --user "$(id -u):$(id -g)" \
-  -v "$PWD:/work" \
-  -v "$HOME/.volare:/pdk" \
+  -e HOME=/tmp \
   -e PDK_ROOT=/pdk \
+  -v "$PWD:/work" \
+  -v "$HOST_RUNS_ROOT:/work/flow/pilot_tiny_macro/runs" \
+  -v "$HOME/.volare:/pdk" \
   -w /work/flow/pilot_tiny_macro \
   ghcr.io/efabless/openlane2:2.3.10 \
-  openlane --pdk sky130A --run-tag g0_pilot config.json > reports/pnr/g0_pilot_openlane.log 2>&1
-echo "OPENLANE2_PILOT=PASS"
+  openlane --pdk sky130A --run-tag "$RUN_TAG" config.json > "reports/pnr/${RUN_TAG}_openlane.log" 2>&1
+echo "OPENLANE2_PILOT=PASS ($RUN_TAG)"
 
-echo "=== [POST] EQY LEC CHECK (RTL <-> SYNTH NETLIST) ==="
-RUN_DIR="flow/pilot_tiny_macro/runs/g0_pilot"
-ls -la "$RUN_DIR/final" > reports/pnr/g0_pilot_final_files.txt
-cp "$RUN_DIR/final/metrics.json" reports/pnr/g0_pilot_metrics.json
-SYNTH_NL=$(ls "$RUN_DIR/final/nl/"*.nl.v | head -n 1)
-echo "SYNTH_NL=$SYNTH_NL"
-# Build minimal blackbox-free functional cell stub list for EQY using Sky130 functional verilog
-python3 - <<PYEOF
-import pathlib
-run_dir = pathlib.Path("$RUN_DIR")
-nl = next((run_dir / "final" / "nl").glob("*.nl.v"))
-work = pathlib.Path("flow/pilot_tiny_macro/eqy_work")
-work.mkdir(exist_ok=True)
-(work / "tiny_pipe.eqy").write_text(f"""[gold]
-read_verilog ../tiny_pipe.v
-prep -top tiny_pipe
-
-[gate]
-read_verilog -sv -DFUNCTIONAL $HOME/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/primitives.v
-read_verilog -sv -DFUNCTIONAL $HOME/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v
-read_verilog ../../{"/".join(nl.parts[-4:])}
-prep -top tiny_pipe
-
-[strategy simple]
-use sat
-depth 6
-""")
-PYEOF
-echo "=== G0_RUN_SCRIPT_DONE ==="
+ls -la "$RUN_DIR/final" > "reports/pnr/${RUN_TAG}_final_files.txt"
+cp "$RUN_DIR/final/metrics.json" "reports/pnr/${RUN_TAG}_metrics.json"
+echo "=== G0_RUN_SCRIPT_DONE (RUN_TAG=$RUN_TAG) ==="

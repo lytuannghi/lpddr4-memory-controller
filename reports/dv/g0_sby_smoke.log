@@ -1,84 +1,84 @@
-SBY  4:28:58 [tiny_pipe_bmc] Removing directory '/home/student/lpddr4_work/flow/pilot_tiny_macro/tiny_pipe_bmc'.
-SBY  4:28:58 [tiny_pipe_bmc] Copy '/home/student/lpddr4_work/flow/pilot_tiny_macro/tiny_pipe.v' to '/home/student/lpddr4_work/flow/pilot_tiny_macro/tiny_pipe_bmc/src/tiny_pipe.v'.
-SBY  4:28:58 [tiny_pipe_bmc] Copy '/home/student/lpddr4_work/flow/pilot_tiny_macro/tiny_pipe_formal.sv' to '/home/student/lpddr4_work/flow/pilot_tiny_macro/tiny_pipe_bmc/src/tiny_pipe_formal.sv'.
-SBY  4:28:58 [tiny_pipe_bmc] engine_0: smtbmc z3
-SBY  4:28:58 [tiny_pipe_cover] Removing directory '/home/student/lpddr4_work/flow/pilot_tiny_macro/tiny_pipe_cover'.
-SBY  4:28:58 [tiny_pipe_cover] Copy '/home/student/lpddr4_work/flow/pilot_tiny_macro/tiny_pipe.v' to '/home/student/lpddr4_work/flow/pilot_tiny_macro/tiny_pipe_cover/src/tiny_pipe.v'.
-SBY  4:28:58 [tiny_pipe_cover] Copy '/home/student/lpddr4_work/flow/pilot_tiny_macro/tiny_pipe_formal.sv' to '/home/student/lpddr4_work/flow/pilot_tiny_macro/tiny_pipe_cover/src/tiny_pipe_formal.sv'.
-SBY  4:28:58 [tiny_pipe_cover] engine_0: smtbmc z3
-SBY  4:28:58 [tiny_pipe_bmc] base: starting process "cd tiny_pipe_bmc/src; yosys -ql ../model/design.log ../model/design.ys"
-SBY  4:28:58 [tiny_pipe_cover] base: starting process "cd tiny_pipe_cover/src; yosys -ql ../model/design.log ../model/design.ys"
-SBY  4:28:59 [tiny_pipe_bmc] base: finished (returncode=0)
-SBY  4:28:59 [tiny_pipe_cover] base: finished (returncode=0)
-SBY  4:28:59 [tiny_pipe_bmc] prep: starting process "cd tiny_pipe_bmc/model; yosys -ql design_prep.log design_prep.ys"
-SBY  4:28:59 [tiny_pipe_cover] prep: starting process "cd tiny_pipe_cover/model; yosys -ql design_prep.log design_prep.ys"
-SBY  4:28:59 [tiny_pipe_bmc] prep: finished (returncode=0)
-SBY  4:28:59 [tiny_pipe_cover] prep: finished (returncode=0)
-SBY  4:28:59 [tiny_pipe_bmc] smt2: starting process "cd tiny_pipe_bmc/model; yosys -ql design_smt2.log design_smt2.ys"
-SBY  4:28:59 [tiny_pipe_cover] smt2: starting process "cd tiny_pipe_cover/model; yosys -ql design_smt2.log design_smt2.ys"
-SBY  4:28:59 [tiny_pipe_bmc] smt2: finished (returncode=0)
-SBY  4:28:59 [tiny_pipe_cover] smt2: finished (returncode=0)
-SBY  4:28:59 [tiny_pipe_bmc] engine_0: starting process "cd tiny_pipe_bmc; yosys-smtbmc -s z3 --presat --noprogress -t 12  --append 0 --dump-vcd engine_0/trace.vcd --dump-yw engine_0/trace.yw --dump-vlogtb engine_0/trace_tb.v --dump-smtc engine_0/trace.smtc model/design_smt2.smt2"
-SBY  4:28:59 [tiny_pipe_cover] engine_0: starting process "cd tiny_pipe_cover; yosys-smtbmc -s z3 --presat -c --noprogress -t 12  --append 0 --dump-vcd engine_0/trace%.vcd --dump-yw engine_0/trace%.yw --dump-vlogtb engine_0/trace%_tb.v --dump-smtc engine_0/trace%.smtc model/design_smt2.smt2"
-SBY  4:28:59 [tiny_pipe_bmc] engine_0: ##   0:00:00  Solver: z3
-SBY  4:28:59 [tiny_pipe_cover] engine_0: ##   0:00:00  Solver: z3
-SBY  4:28:59 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assumptions in step 0..
-SBY  4:28:59 [tiny_pipe_cover] engine_0: ##   0:00:00  Checking cover reachability in step 0..
-SBY  4:28:59 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assertions in step 0..
-SBY  4:28:59 [tiny_pipe_cover] engine_0: ##   0:00:00  Checking cover reachability in step 1..
-SBY  4:28:59 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assumptions in step 1..
-SBY  4:28:59 [tiny_pipe_cover] engine_0: ##   0:00:00  Checking cover reachability in step 2..
-SBY  4:28:59 [tiny_pipe_cover] engine_0: ##   0:00:00  Checking cover reachability in step 3..
-SBY  4:28:59 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assertions in step 1..
-SBY  4:28:59 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assumptions in step 2..
-SBY  4:28:59 [tiny_pipe_cover] engine_0: ##   0:00:00  Checking cover reachability in step 4..
-SBY  4:28:59 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assertions in step 2..
-SBY  4:28:59 [tiny_pipe_cover] engine_0: ##   0:00:00  Checking cover reachability in step 5..
-SBY  4:28:59 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assumptions in step 3..
-SBY  4:28:59 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assertions in step 3..
-SBY  4:28:59 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assumptions in step 4..
-SBY  4:28:59 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assertions in step 4..
-SBY  4:28:59 [tiny_pipe_cover] engine_0: ##   0:00:00  Reached cover statement in step 5 at tiny_pipe_formal: tiny_pipe_formal.sv:46.13-46.47 (_witness_.check_tiny_pipe_formal_sv_46_cover_45)
-SBY  4:28:59 [tiny_pipe_cover] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace0.vcd
-SBY  4:28:59 [tiny_pipe_cover] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace0_tb.v
-SBY  4:28:59 [tiny_pipe_cover] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace0.smtc
-SBY  4:28:59 [tiny_pipe_cover] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace0.yw
-SBY  4:28:59 [tiny_pipe_cover] engine_0: ##   0:00:00  Checking cover reachability in step 5..
-SBY  4:28:59 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assumptions in step 5..
-SBY  4:28:59 [tiny_pipe_cover] engine_0: ##   0:00:00  Reached cover statement in step 5 at tiny_pipe_formal: tiny_pipe_formal.sv:47.13-47.48 (_witness_.check_tiny_pipe_formal_sv_47_cover_48)
-SBY  4:28:59 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assertions in step 5..
-SBY  4:28:59 [tiny_pipe_cover] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace1.vcd
-SBY  4:28:59 [tiny_pipe_cover] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace1_tb.v
-SBY  4:28:59 [tiny_pipe_cover] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace1.smtc
-SBY  4:28:59 [tiny_pipe_cover] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace1.yw
-SBY  4:28:59 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assumptions in step 6..
-SBY  4:28:59 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assertions in step 6..
-SBY  4:28:59 [tiny_pipe_cover] engine_0: ##   0:00:00  Status: passed
-SBY  4:28:59 [tiny_pipe_cover] engine_0: finished (returncode=0)
-SBY  4:28:59 [tiny_pipe_cover] engine_0: Status returned by engine: pass
-SBY  4:28:59 [tiny_pipe_cover] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:00 (0)
-SBY  4:28:59 [tiny_pipe_cover] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:00 (0)
-SBY  4:28:59 [tiny_pipe_cover] summary: engine_0 (smtbmc z3) returned pass
-SBY  4:28:59 [tiny_pipe_cover] summary: cover trace: tiny_pipe_cover/engine_0/trace0.vcd
-SBY  4:28:59 [tiny_pipe_cover] summary:   reached cover statement tiny_pipe_formal._witness_.check_tiny_pipe_formal_sv_46_cover_45 at tiny_pipe_formal.sv:46.13-46.47 step 5
-SBY  4:28:59 [tiny_pipe_cover] summary: cover trace: tiny_pipe_cover/engine_0/trace1.vcd
-SBY  4:28:59 [tiny_pipe_cover] summary:   reached cover statement tiny_pipe_formal._witness_.check_tiny_pipe_formal_sv_47_cover_48 at tiny_pipe_formal.sv:47.13-47.48 step 5
-SBY  4:28:59 [tiny_pipe_cover] DONE (PASS, rc=0)
-SBY  4:28:59 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assumptions in step 7..
-SBY  4:28:59 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assertions in step 7..
-SBY  4:28:59 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assumptions in step 8..
-SBY  4:28:59 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assertions in step 8..
-SBY  4:28:59 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assumptions in step 9..
-SBY  4:28:59 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assertions in step 9..
-SBY  4:28:59 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assumptions in step 10..
-SBY  4:28:59 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assertions in step 10..
-SBY  4:28:59 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assumptions in step 11..
-SBY  4:28:59 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assertions in step 11..
-SBY  4:28:59 [tiny_pipe_bmc] engine_0: ##   0:00:00  Status: passed
-SBY  4:28:59 [tiny_pipe_bmc] engine_0: finished (returncode=0)
-SBY  4:28:59 [tiny_pipe_bmc] engine_0: Status returned by engine: pass
-SBY  4:28:59 [tiny_pipe_bmc] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:00 (0)
-SBY  4:28:59 [tiny_pipe_bmc] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:00 (0)
-SBY  4:28:59 [tiny_pipe_bmc] summary: engine_0 (smtbmc z3) returned pass
-SBY  4:28:59 [tiny_pipe_bmc] summary: engine_0 did not produce any traces
-SBY  4:28:59 [tiny_pipe_bmc] DONE (PASS, rc=0)
+SBY  4:36:20 [tiny_pipe_bmc] Removing directory '/home/student/lpddr4_work/flow/pilot_tiny_macro/tiny_pipe_bmc'.
+SBY  4:36:20 [tiny_pipe_bmc] Copy '/home/student/lpddr4_work/flow/pilot_tiny_macro/tiny_pipe.v' to '/home/student/lpddr4_work/flow/pilot_tiny_macro/tiny_pipe_bmc/src/tiny_pipe.v'.
+SBY  4:36:20 [tiny_pipe_bmc] Copy '/home/student/lpddr4_work/flow/pilot_tiny_macro/tiny_pipe_formal.sv' to '/home/student/lpddr4_work/flow/pilot_tiny_macro/tiny_pipe_bmc/src/tiny_pipe_formal.sv'.
+SBY  4:36:20 [tiny_pipe_bmc] engine_0: smtbmc z3
+SBY  4:36:20 [tiny_pipe_cover] Removing directory '/home/student/lpddr4_work/flow/pilot_tiny_macro/tiny_pipe_cover'.
+SBY  4:36:20 [tiny_pipe_cover] Copy '/home/student/lpddr4_work/flow/pilot_tiny_macro/tiny_pipe.v' to '/home/student/lpddr4_work/flow/pilot_tiny_macro/tiny_pipe_cover/src/tiny_pipe.v'.
+SBY  4:36:20 [tiny_pipe_cover] Copy '/home/student/lpddr4_work/flow/pilot_tiny_macro/tiny_pipe_formal.sv' to '/home/student/lpddr4_work/flow/pilot_tiny_macro/tiny_pipe_cover/src/tiny_pipe_formal.sv'.
+SBY  4:36:20 [tiny_pipe_cover] engine_0: smtbmc z3
+SBY  4:36:20 [tiny_pipe_bmc] base: starting process "cd tiny_pipe_bmc/src; yosys -ql ../model/design.log ../model/design.ys"
+SBY  4:36:20 [tiny_pipe_cover] base: starting process "cd tiny_pipe_cover/src; yosys -ql ../model/design.log ../model/design.ys"
+SBY  4:36:20 [tiny_pipe_bmc] base: finished (returncode=0)
+SBY  4:36:20 [tiny_pipe_cover] base: finished (returncode=0)
+SBY  4:36:20 [tiny_pipe_bmc] prep: starting process "cd tiny_pipe_bmc/model; yosys -ql design_prep.log design_prep.ys"
+SBY  4:36:20 [tiny_pipe_cover] prep: starting process "cd tiny_pipe_cover/model; yosys -ql design_prep.log design_prep.ys"
+SBY  4:36:20 [tiny_pipe_bmc] prep: finished (returncode=0)
+SBY  4:36:20 [tiny_pipe_cover] prep: finished (returncode=0)
+SBY  4:36:20 [tiny_pipe_bmc] smt2: starting process "cd tiny_pipe_bmc/model; yosys -ql design_smt2.log design_smt2.ys"
+SBY  4:36:20 [tiny_pipe_cover] smt2: starting process "cd tiny_pipe_cover/model; yosys -ql design_smt2.log design_smt2.ys"
+SBY  4:36:20 [tiny_pipe_bmc] smt2: finished (returncode=0)
+SBY  4:36:20 [tiny_pipe_bmc] engine_0: starting process "cd tiny_pipe_bmc; yosys-smtbmc -s z3 --presat --noprogress -t 12  --append 0 --dump-vcd engine_0/trace.vcd --dump-yw engine_0/trace.yw --dump-vlogtb engine_0/trace_tb.v --dump-smtc engine_0/trace.smtc model/design_smt2.smt2"
+SBY  4:36:20 [tiny_pipe_cover] smt2: finished (returncode=0)
+SBY  4:36:20 [tiny_pipe_cover] engine_0: starting process "cd tiny_pipe_cover; yosys-smtbmc -s z3 --presat -c --noprogress -t 12  --append 0 --dump-vcd engine_0/trace%.vcd --dump-yw engine_0/trace%.yw --dump-vlogtb engine_0/trace%_tb.v --dump-smtc engine_0/trace%.smtc model/design_smt2.smt2"
+SBY  4:36:20 [tiny_pipe_bmc] engine_0: ##   0:00:00  Solver: z3
+SBY  4:36:20 [tiny_pipe_cover] engine_0: ##   0:00:00  Solver: z3
+SBY  4:36:20 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assumptions in step 0..
+SBY  4:36:20 [tiny_pipe_cover] engine_0: ##   0:00:00  Checking cover reachability in step 0..
+SBY  4:36:20 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assertions in step 0..
+SBY  4:36:20 [tiny_pipe_cover] engine_0: ##   0:00:00  Checking cover reachability in step 1..
+SBY  4:36:20 [tiny_pipe_cover] engine_0: ##   0:00:00  Checking cover reachability in step 2..
+SBY  4:36:20 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assumptions in step 1..
+SBY  4:36:20 [tiny_pipe_cover] engine_0: ##   0:00:00  Checking cover reachability in step 3..
+SBY  4:36:20 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assertions in step 1..
+SBY  4:36:20 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assumptions in step 2..
+SBY  4:36:20 [tiny_pipe_cover] engine_0: ##   0:00:00  Checking cover reachability in step 4..
+SBY  4:36:20 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assertions in step 2..
+SBY  4:36:20 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assumptions in step 3..
+SBY  4:36:20 [tiny_pipe_cover] engine_0: ##   0:00:00  Checking cover reachability in step 5..
+SBY  4:36:20 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assertions in step 3..
+SBY  4:36:20 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assumptions in step 4..
+SBY  4:36:20 [tiny_pipe_cover] engine_0: ##   0:00:00  Reached cover statement in step 5 at tiny_pipe_formal: tiny_pipe_formal.sv:46.13-46.47 (_witness_.check_tiny_pipe_formal_sv_46_cover_45)
+SBY  4:36:20 [tiny_pipe_cover] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace0.vcd
+SBY  4:36:20 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assertions in step 4..
+SBY  4:36:20 [tiny_pipe_cover] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace0_tb.v
+SBY  4:36:20 [tiny_pipe_cover] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace0.smtc
+SBY  4:36:20 [tiny_pipe_cover] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace0.yw
+SBY  4:36:20 [tiny_pipe_cover] engine_0: ##   0:00:00  Checking cover reachability in step 5..
+SBY  4:36:20 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assumptions in step 5..
+SBY  4:36:20 [tiny_pipe_cover] engine_0: ##   0:00:00  Reached cover statement in step 5 at tiny_pipe_formal: tiny_pipe_formal.sv:47.13-47.48 (_witness_.check_tiny_pipe_formal_sv_47_cover_48)
+SBY  4:36:20 [tiny_pipe_cover] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace1.vcd
+SBY  4:36:20 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assertions in step 5..
+SBY  4:36:20 [tiny_pipe_cover] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace1_tb.v
+SBY  4:36:20 [tiny_pipe_cover] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace1.smtc
+SBY  4:36:20 [tiny_pipe_cover] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace1.yw
+SBY  4:36:21 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assumptions in step 6..
+SBY  4:36:21 [tiny_pipe_cover] engine_0: ##   0:00:00  Status: passed
+SBY  4:36:21 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assertions in step 6..
+SBY  4:36:21 [tiny_pipe_cover] engine_0: finished (returncode=0)
+SBY  4:36:21 [tiny_pipe_cover] engine_0: Status returned by engine: pass
+SBY  4:36:21 [tiny_pipe_cover] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY  4:36:21 [tiny_pipe_cover] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY  4:36:21 [tiny_pipe_cover] summary: engine_0 (smtbmc z3) returned pass
+SBY  4:36:21 [tiny_pipe_cover] summary: cover trace: tiny_pipe_cover/engine_0/trace0.vcd
+SBY  4:36:21 [tiny_pipe_cover] summary:   reached cover statement tiny_pipe_formal._witness_.check_tiny_pipe_formal_sv_46_cover_45 at tiny_pipe_formal.sv:46.13-46.47 step 5
+SBY  4:36:21 [tiny_pipe_cover] summary: cover trace: tiny_pipe_cover/engine_0/trace1.vcd
+SBY  4:36:21 [tiny_pipe_cover] summary:   reached cover statement tiny_pipe_formal._witness_.check_tiny_pipe_formal_sv_47_cover_48 at tiny_pipe_formal.sv:47.13-47.48 step 5
+SBY  4:36:21 [tiny_pipe_cover] DONE (PASS, rc=0)
+SBY  4:36:21 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assumptions in step 7..
+SBY  4:36:21 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assertions in step 7..
+SBY  4:36:21 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assumptions in step 8..
+SBY  4:36:21 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assertions in step 8..
+SBY  4:36:21 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assumptions in step 9..
+SBY  4:36:21 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assertions in step 9..
+SBY  4:36:21 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assumptions in step 10..
+SBY  4:36:21 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assertions in step 10..
+SBY  4:36:21 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assumptions in step 11..
+SBY  4:36:21 [tiny_pipe_bmc] engine_0: ##   0:00:00  Checking assertions in step 11..
+SBY  4:36:21 [tiny_pipe_bmc] engine_0: ##   0:00:00  Status: passed
+SBY  4:36:21 [tiny_pipe_bmc] engine_0: finished (returncode=0)
+SBY  4:36:21 [tiny_pipe_bmc] engine_0: Status returned by engine: pass
+SBY  4:36:21 [tiny_pipe_bmc] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY  4:36:21 [tiny_pipe_bmc] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY  4:36:21 [tiny_pipe_bmc] summary: engine_0 (smtbmc z3) returned pass
+SBY  4:36:21 [tiny_pipe_bmc] summary: engine_0 did not produce any traces
+SBY  4:36:21 [tiny_pipe_bmc] DONE (PASS, rc=0)
