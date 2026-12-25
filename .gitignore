@@ -1,0 +1,34 @@
+# Private / local-only directories (NEVER publish)
+local_study/
+local_private/
+
+# Secrets, licenses, OS noise
+*.lic
+*.key
+*.pem
+.env
+.env.*
+Thumbs.db
+.DS_Store
+
+# Simulation & build outputs
+*.vcd
+*.fst
+*.ghw
+*.wlf
+*.ucdb
+*.vvp
+sim_build/
+obj_dir/
+__pycache__/
+*.pyc
+.pytest_cache/
+results.xml
+*.log.tmp
+
+# OpenLane 2 / EDA run directories (keep curated summaries/logs in reports/)
+flow/**/runs/
+*.sby_work/
+*_bmc/
+*_cover/
+*_eqy/
