@@ -1,0 +1,59 @@
+SBY  4:45:55 [addr_mapper_bmc] Removing directory '/home/student/lpddr4_work/dv/formal/addr_mapper_bmc'.
+SBY  4:45:55 [addr_mapper_bmc] Copy '/home/student/lpddr4_work/dv/formal/../../rtl/lpddr4_mc_defs.vh' to '/home/student/lpddr4_work/dv/formal/addr_mapper_bmc/src/lpddr4_mc_defs.vh'.
+SBY  4:45:55 [addr_mapper_bmc] Copy '/home/student/lpddr4_work/dv/formal/../../rtl/lpddr4_addr_mapper.v' to '/home/student/lpddr4_work/dv/formal/addr_mapper_bmc/src/lpddr4_addr_mapper.v'.
+SBY  4:45:55 [addr_mapper_bmc] Copy '/home/student/lpddr4_work/dv/formal/addr_mapper_formal.sv' to '/home/student/lpddr4_work/dv/formal/addr_mapper_bmc/src/addr_mapper_formal.sv'.
+SBY  4:45:55 [addr_mapper_bmc] engine_0: smtbmc z3
+SBY  4:45:55 [addr_mapper_cover] Removing directory '/home/student/lpddr4_work/dv/formal/addr_mapper_cover'.
+SBY  4:45:55 [addr_mapper_cover] Copy '/home/student/lpddr4_work/dv/formal/../../rtl/lpddr4_mc_defs.vh' to '/home/student/lpddr4_work/dv/formal/addr_mapper_cover/src/lpddr4_mc_defs.vh'.
+SBY  4:45:55 [addr_mapper_cover] Copy '/home/student/lpddr4_work/dv/formal/../../rtl/lpddr4_addr_mapper.v' to '/home/student/lpddr4_work/dv/formal/addr_mapper_cover/src/lpddr4_addr_mapper.v'.
+SBY  4:45:55 [addr_mapper_cover] Copy '/home/student/lpddr4_work/dv/formal/addr_mapper_formal.sv' to '/home/student/lpddr4_work/dv/formal/addr_mapper_cover/src/addr_mapper_formal.sv'.
+SBY  4:45:55 [addr_mapper_cover] engine_0: smtbmc z3
+SBY  4:45:55 [addr_mapper_bmc] base: starting process "cd addr_mapper_bmc/src; yosys -ql ../model/design.log ../model/design.ys"
+SBY  4:45:55 [addr_mapper_cover] base: starting process "cd addr_mapper_cover/src; yosys -ql ../model/design.log ../model/design.ys"
+SBY  4:45:55 [addr_mapper_bmc] base: finished (returncode=0)
+SBY  4:45:55 [addr_mapper_cover] base: finished (returncode=0)
+SBY  4:45:55 [addr_mapper_bmc] prep: starting process "cd addr_mapper_bmc/model; yosys -ql design_prep.log design_prep.ys"
+SBY  4:45:55 [addr_mapper_cover] prep: starting process "cd addr_mapper_cover/model; yosys -ql design_prep.log design_prep.ys"
+SBY  4:45:55 [addr_mapper_bmc] prep: finished (returncode=0)
+SBY  4:45:55 [addr_mapper_bmc] smt2: starting process "cd addr_mapper_bmc/model; yosys -ql design_smt2.log design_smt2.ys"
+SBY  4:45:55 [addr_mapper_cover] prep: finished (returncode=0)
+SBY  4:45:55 [addr_mapper_cover] smt2: starting process "cd addr_mapper_cover/model; yosys -ql design_smt2.log design_smt2.ys"
+SBY  4:45:55 [addr_mapper_bmc] smt2: finished (returncode=0)
+SBY  4:45:55 [addr_mapper_bmc] engine_0: starting process "cd addr_mapper_bmc; yosys-smtbmc -s z3 --presat --noprogress -t 1  --append 0 --dump-vcd engine_0/trace.vcd --dump-yw engine_0/trace.yw --dump-vlogtb engine_0/trace_tb.v --dump-smtc engine_0/trace.smtc model/design_smt2.smt2"
+SBY  4:45:55 [addr_mapper_cover] smt2: finished (returncode=0)
+SBY  4:45:55 [addr_mapper_cover] engine_0: starting process "cd addr_mapper_cover; yosys-smtbmc -s z3 --presat -c --noprogress -t 1  --append 0 --dump-vcd engine_0/trace%.vcd --dump-yw engine_0/trace%.yw --dump-vlogtb engine_0/trace%_tb.v --dump-smtc engine_0/trace%.smtc model/design_smt2.smt2"
+SBY  4:45:55 [addr_mapper_bmc] engine_0: ##   0:00:00  Solver: z3
+SBY  4:45:55 [addr_mapper_bmc] engine_0: ##   0:00:00  Checking assumptions in step 0..
+SBY  4:45:55 [addr_mapper_cover] engine_0: ##   0:00:00  Solver: z3
+SBY  4:45:55 [addr_mapper_cover] engine_0: ##   0:00:00  Checking cover reachability in step 0..
+SBY  4:45:55 [addr_mapper_bmc] engine_0: ##   0:00:00  Checking assertions in step 0..
+SBY  4:45:55 [addr_mapper_cover] engine_0: ##   0:00:00  Reached cover statement in step 0 at addr_mapper_formal: addr_mapper_formal.sv:59.9-59.28 (_witness_.check_addr_mapper_formal_sv_59_cover_26)
+SBY  4:45:55 [addr_mapper_cover] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace0.vcd
+SBY  4:45:55 [addr_mapper_cover] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace0_tb.v
+SBY  4:45:55 [addr_mapper_cover] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace0.smtc
+SBY  4:45:55 [addr_mapper_cover] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace0.yw
+SBY  4:45:55 [addr_mapper_cover] engine_0: ##   0:00:00  Checking cover reachability in step 0..
+SBY  4:45:55 [addr_mapper_cover] engine_0: ##   0:00:00  Reached cover statement in step 0 at addr_mapper_formal: addr_mapper_formal.sv:53.9-58.56 (_witness_.check_addr_mapper_formal_sv_53_cover_14)
+SBY  4:45:55 [addr_mapper_cover] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace1.vcd
+SBY  4:45:55 [addr_mapper_cover] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace1_tb.v
+SBY  4:45:55 [addr_mapper_cover] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace1.smtc
+SBY  4:45:55 [addr_mapper_cover] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace1.yw
+SBY  4:45:55 [addr_mapper_cover] engine_0: ##   0:00:00  Status: passed
+SBY  4:45:55 [addr_mapper_cover] engine_0: finished (returncode=0)
+SBY  4:45:55 [addr_mapper_cover] engine_0: Status returned by engine: pass
+SBY  4:45:55 [addr_mapper_cover] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY  4:45:55 [addr_mapper_cover] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY  4:45:55 [addr_mapper_cover] summary: engine_0 (smtbmc z3) returned pass
+SBY  4:45:55 [addr_mapper_cover] summary: cover trace: addr_mapper_cover/engine_0/trace0.vcd
+SBY  4:45:55 [addr_mapper_cover] summary:   reached cover statement addr_mapper_formal._witness_.check_addr_mapper_formal_sv_59_cover_26 at addr_mapper_formal.sv:59.9-59.28
+SBY  4:45:55 [addr_mapper_cover] summary: cover trace: addr_mapper_cover/engine_0/trace1.vcd
+SBY  4:45:55 [addr_mapper_cover] summary:   reached cover statement addr_mapper_formal._witness_.check_addr_mapper_formal_sv_53_cover_14 at addr_mapper_formal.sv:53.9-58.56
+SBY  4:45:55 [addr_mapper_cover] DONE (PASS, rc=0)
+SBY  4:45:55 [addr_mapper_bmc] engine_0: ##   0:00:00  Status: passed
+SBY  4:45:55 [addr_mapper_bmc] engine_0: finished (returncode=0)
+SBY  4:45:55 [addr_mapper_bmc] engine_0: Status returned by engine: pass
+SBY  4:45:55 [addr_mapper_bmc] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY  4:45:55 [addr_mapper_bmc] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY  4:45:55 [addr_mapper_bmc] summary: engine_0 (smtbmc z3) returned pass
+SBY  4:45:55 [addr_mapper_bmc] summary: engine_0 did not produce any traces
+SBY  4:45:55 [addr_mapper_bmc] DONE (PASS, rc=0)
