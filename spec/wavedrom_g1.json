@@ -1,0 +1,13 @@
+{
+  "signal": [
+    { "name": "clk",           "wave": "p............................" },
+    { "name": "apb_wr_lock",   "wave": "010..........................", "data": ["LOCK"] },
+    { "name": "axi_aw",        "wave": "0.10........................." },
+    { "name": "axi_w_beat",    "wave": "x..=.=.=.=.=.=.=.=x..........", "data": ["W0","W1","W2","W3","W4","W5","W6","W7"] },
+    { "name": "dfi_cmd",       "wave": "=..........=..=........=.....", "data": ["NOP","ACT(tRCD)","WR(WL)","PRE(tRP)"] },
+    { "name": "dfi_wrdata_en", "wave": "0..............111111110....." },
+    { "name": "axi_bresp",     "wave": "x..........................=x", "data": ["OKAY"] }
+  ],
+  "head": { "text": "G1 Baseline: APB3 Lock -> AXI4 AW+W0..W7 -> DFI ACT -> WR -> 8-Beat Data -> PRE -> B OKAY" },
+  "foot": { "text": "Causal order shown (compressed gaps); actual cycles follow TIMING_CFG_* (tRCD=20, WL=10, tWR=20, tRP=20 CK)" }
+}
