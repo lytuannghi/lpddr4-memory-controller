@@ -1,0 +1,13 @@
+{
+  "DESIGN_NAME": "tiny_pipe",
+  "VERILOG_FILES": ["dir::tiny_pipe.v"],
+  "CLOCK_PORT": "clk",
+  "CLOCK_PERIOD": 10.0,
+  "FP_SIZING": "absolute",
+  "DIE_AREA": [0, 0, 90, 90],
+  "PL_TARGET_DENSITY_PCT": 45,
+  "RUN_KLAYOUT_DRC": true,
+  "RUN_MAGIC_DRC": true,
+  "RUN_LVS": true,
+  "RUN_ANTENNA_REPAIR": true
+}

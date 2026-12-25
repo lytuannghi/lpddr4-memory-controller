@@ -1,0 +1,17 @@
+(CELL
+  (CELLTYPE "sky130_fd_sc_hd__dfxtp_1")
+  (INSTANCE _148_)
+  (DELAY
+   (ABSOLUTE
+    (IOPATH CLK Q (0.356:0.356:0.356) (0.326:0.326:0.326))
+   )
+  )
+  (TIMINGCHECK
+    (HOLD (posedge D) (posedge CLK) (-0.029:-0.029:-0.029))
+    (HOLD (negedge D) (posedge CLK) (-0.044:-0.045:-0.045))
+    (SETUP (posedge D) (posedge CLK) (0.051:0.051:0.052))
+    (SETUP (negedge D) (posedge CLK) (0.101:0.101:0.102))
+    (WIDTH (posedge CLK) (0.273:0.273:0.273))
+    (WIDTH (negedge CLK) (0.217:0.217:0.217))
+  )
+ )

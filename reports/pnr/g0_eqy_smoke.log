@@ -1,0 +1,7 @@
+EQY  4:30:24 [tiny_pipe] read_gold: starting process "yosys -ql tiny_pipe/gold.log tiny_pipe/gold.ys"
+EQY  4:30:24 [tiny_pipe] read_gold: finished (returncode=0)
+EQY  4:30:24 [tiny_pipe] read_gate: starting process "yosys -ql tiny_pipe/gate.log tiny_pipe/gate.ys"
+EQY  4:30:24 [tiny_pipe] read_gate: /home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/primitives.v:36: ERROR: syntax error, unexpected TOK_ID
+EQY  4:30:24 [tiny_pipe] read_gate: finished (returncode=1)
+EQY  4:30:24 [tiny_pipe] read_gate: job failed. ERROR.
+ERROR: Reading sources failed.

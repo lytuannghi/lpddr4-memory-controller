@@ -1,0 +1,20 @@
+[2026-12-25 21:29:04 UTC] qrun -batch -access=rw+/. -uvmhome uvm-1.2 '-timescale' '1ns/1ns' -mfcu design.sv testbench.sv '-voptargs=+acc=npr' '-sv_seed' '12345'  -do  " run -all; exit"
+QuestaSim-64 qrun 2025.2 Utility 2025.05 May 31 2025
+Start time: 16:29:04 on Dec 25,2026
+# UVM_INFO @ 0: reporter [RNTST] Running test tiny_smoke_test...
+# UVM_INFO testbench.sv(138) @ 0: uvm_test_top [G0_UVM] START inject_fail=0
+# UVM_INFO testbench.sv(201) @ 446000: uvm_test_top [G0_COV] cp_valid=100.00% cp_a=100.00% cp_b=100.00% cx_ab=100.00% total=100.00%
+# UVM_INFO testbench.sv(207) @ 446000: uvm_test_top [G0_UVM] SUMMARY status=PASS checked=42 sb_mismatches=0 sva_fails=0 trace_hash=0x9648c155 cg_cov=100.00%
+# --- UVM Report Summary ---
+# UVM_INFO :    8
+# UVM_WARNING :    0
+# UVM_ERROR :    0
+# UVM_FATAL :    0
+# End time: 16:29:16 on Dec 25,2026, Elapsed time: 0:00:12
+*** Summary *********************************************
+    qrun: Errors:   0, Warnings:   0
+    vlog: Errors:   0, Warnings:   0
+    vopt: Errors:   0, Warnings:   1
+    vsim: Errors:   0, Warnings:   0
+  Totals: Errors:   0, Warnings:   1
+Done

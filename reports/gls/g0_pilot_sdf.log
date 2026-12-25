@@ -1,0 +1,176 @@
+/tmp/sky130_tiny_pipe_timing.v:34: warning: Choosing typ expression.
+/tmp/sky130_tiny_pipe_timing.v:34: warning: Choosing typ expression.
+/tmp/sky130_tiny_pipe_timing.v:35: warning: Choosing typ expression.
+/tmp/sky130_tiny_pipe_timing.v:35: warning: Choosing typ expression.
+/tmp/sky130_tiny_pipe_timing.v:36: warning: Choosing typ expression.
+/tmp/sky130_tiny_pipe_timing.v:36: warning: Choosing typ expression.
+/tmp/sky130_tiny_pipe_timing.v:37: warning: Choosing typ expression.
+/tmp/sky130_tiny_pipe_timing.v:37: warning: Choosing typ expression.
+/tmp/sky130_tiny_pipe_timing.v:38: warning: Choosing typ expression.
+/tmp/sky130_tiny_pipe_timing.v:38: warning: Choosing typ expression.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._148_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._148_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._149_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._149_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._150_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._150_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._151_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._151_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._152_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._152_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._153_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._153_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._154_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._154_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._155_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._155_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._156_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._156_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._157_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._157_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._158_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._158_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._159_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._159_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._160_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._160_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._161_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._161_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._162_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._162_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._163_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._163_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._164_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._164_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._165_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._165_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._166_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._166_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._167_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._167_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._168_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._168_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._169_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._169_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._170_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._170_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._171_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._171_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._172_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._172_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._173_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._173_ contains no simulation tick; these limits cannot trigger a violation.
+GLS_INFO: calling $sdf_annotate on flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:9: Chosen value not defined.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:11: Chosen value not defined.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1086: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._148_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1086: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._148_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1087: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._148_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1087: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._148_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1103: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._149_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1103: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._149_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1104: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._149_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1104: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._149_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1120: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._150_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1120: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._150_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1121: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._150_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1121: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._150_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1137: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._151_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1137: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._151_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1138: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._151_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1138: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._151_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1154: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._152_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1154: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._152_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1155: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._152_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1155: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._152_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1171: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._153_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1171: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._153_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1172: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._153_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1172: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._153_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1188: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._154_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1188: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._154_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1189: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._154_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1189: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._154_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1205: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._155_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1205: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._155_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1206: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._155_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1206: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._155_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1222: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._156_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1222: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._156_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1223: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._156_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1223: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._156_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1239: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._157_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1239: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._157_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1240: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._157_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1240: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._157_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1256: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._158_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1256: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._158_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1257: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._158_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1257: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._158_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1273: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._159_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1273: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._159_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1274: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._159_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1274: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._159_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1290: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._160_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1290: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._160_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1291: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._160_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1291: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._160_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1307: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._161_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1307: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._161_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1308: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._161_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1308: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._161_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1324: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._162_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1324: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._162_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1325: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._162_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1325: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._162_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1341: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._163_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1341: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._163_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1342: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._163_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1342: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._163_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1358: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._164_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1358: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._164_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1359: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._164_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1359: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._164_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1375: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._165_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1375: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._165_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1376: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._165_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1376: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._165_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1392: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._166_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1392: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._166_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1393: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._166_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1393: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._166_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1409: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._167_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1409: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._167_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1410: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._167_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1410: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._167_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1426: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._168_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1426: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._168_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1427: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._168_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1427: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._168_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1443: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._169_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1443: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._169_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1444: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._169_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1444: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._169_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1460: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._170_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1460: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._170_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1461: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._170_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1461: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._170_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1477: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._171_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1477: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._171_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1478: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._171_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1478: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._171_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1494: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._172_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1494: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._172_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1495: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._172_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1495: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._172_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1511: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._173_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1511: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._173_ are zero; these limits cannot trigger a violation.
+SDF ERROR: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1512: nonpositive SETUPHOLD window in tb_tiny_pipe_gls.dut._173_; negative HOLD must be zero.
+SDF WARNING: flow/pilot_tiny_macro/runs/g0_pilot/final/sdf/nom_tt_025C_1v80/tiny_pipe__nom_tt_025C_1v80.sdf:1512: both SETUPHOLD limits in tb_tiny_pipe_gls.dut._173_ are zero; these limits cannot trigger a violation.
+GLS_MODE: FUNCTIONAL_CHECK
+GLS_OK: i=1 t=50000ps got=(1,0x65)
+GLS_OK: i=2 t=60000ps got=(1,0x5a)
+GLS_OK: i=3 t=70000ps got=(1,0xf0)
+GLS_OK: i=4 t=80000ps got=(1,0xf3)
+GLS_SUMMARY: status=PASS checks=5 mismatches=0
+flow/pilot_tiny_macro/tb_tiny_pipe_gls.v:120: $finish called at 90000 (1ps)

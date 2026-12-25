@@ -1,0 +1,2386 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.72+113 (git sha1 9e486d9dc, Release, Clang /usr/bin/clang++ 21.1.8)
+
+-- Running command `
+    read_verilog flow/pilot_tiny_macro/tiny_pipe.v
+    prep -top tiny_pipe
+    rename tiny_pipe gold
+    design -stash gold
+    read_liberty -ignore_miss_func /home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+    read_verilog /tmp/tiny_pipe_postroute_logic.nl.v
+    prep -top tiny_pipe
+    flatten
+    opt_clean
+    rename tiny_pipe gate
+    design -stash gate
+    design -copy-from gold -as gold gold
+    design -copy-from gate -as gate gate
+    equiv_make gold gate equiv
+    prep -top equiv
+    equiv_simple
+    equiv_induct
+    equiv_status -assert
+  ' --
+
+1. Executing Verilog-2005 frontend: flow/pilot_tiny_macro/tiny_pipe.v
+Parsing Verilog input from `flow/pilot_tiny_macro/tiny_pipe.v' to AST representation.
+Generating RTLIL representation for module `\tiny_pipe'.
+Successfully finished Verilog frontend.
+
+2. Executing PREP pass.
+
+2.1. Executing HIERARCHY pass (managing design hierarchy).
+
+2.1.1. Analyzing design hierarchy..
+Top module:  \tiny_pipe
+
+2.1.2. Analyzing design hierarchy..
+Top module:  \tiny_pipe
+Removed 0 unused modules.
+
+2.2. Executing PROC pass (convert processes to netlists).
+
+2.2.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+2.2.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 1 switch rules as full_case in process $flow/pilot_tiny_macro/tiny_pipe.v:25$proc$3 in module tiny_pipe.
+Removed a total of 0 dead cases.
+
+2.2.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 5 redundant assignments.
+Promoted 0 assignments to connections.
+
+2.2.4. Executing PROC_INIT pass (extract init attributes).
+
+2.2.5. Executing PROC_ARST pass (detect async resets in processes).
+
+2.2.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~1 debug messages>
+
+2.2.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\tiny_pipe.$flow/pilot_tiny_macro/tiny_pipe.v:25$proc$3'.
+<suppressed ~5 debug messages>
+
+2.2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+2.2.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\tiny_pipe.\out_valid' using process `\tiny_pipe.$flow/pilot_tiny_macro/tiny_pipe.v:25$proc$3'.
+  created $dff cell `$procdff$21' with positive edge clock.
+Creating register for signal `\tiny_pipe.\out_y' using process `\tiny_pipe.$flow/pilot_tiny_macro/tiny_pipe.v:25$proc$3'.
+  created $dff cell `$procdff$22' with positive edge clock.
+Creating register for signal `\tiny_pipe.\v1_q' using process `\tiny_pipe.$flow/pilot_tiny_macro/tiny_pipe.v:25$proc$3'.
+  created $dff cell `$procdff$23' with positive edge clock.
+Creating register for signal `\tiny_pipe.\a_q' using process `\tiny_pipe.$flow/pilot_tiny_macro/tiny_pipe.v:25$proc$3'.
+  created $dff cell `$procdff$24' with positive edge clock.
+Creating register for signal `\tiny_pipe.\b_q' using process `\tiny_pipe.$flow/pilot_tiny_macro/tiny_pipe.v:25$proc$3'.
+  created $dff cell `$procdff$25' with positive edge clock.
+
+2.2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+2.2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 1 empty switch in `\tiny_pipe.$flow/pilot_tiny_macro/tiny_pipe.v:25$proc$3'.
+Removing empty process `tiny_pipe.$flow/pilot_tiny_macro/tiny_pipe.v:25$proc$3'.
+Cleaned up 1 empty switch.
+
+2.2.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tiny_pipe.
+<suppressed ~5 debug messages>
+
+2.3. Executing FUTURE pass.
+
+2.4. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tiny_pipe.
+
+2.5. Executing CHECK pass (checking for obvious problems).
+Checking module tiny_pipe...
+Found and reported 0 problems.
+
+2.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tiny_pipe..
+Removed 1 unused cells and 13 unused wires.
+<suppressed ~2 debug messages>
+
+2.7. Executing OPT pass (performing simple optimizations).
+
+2.7.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tiny_pipe.
+
+2.7.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tiny_pipe'.
+Computing hashes of 13 cells of `\tiny_pipe'.
+Finding duplicate cells in `\tiny_pipe'.
+Removed a total of 0 cells.
+
+2.7.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \tiny_pipe..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~11 debug messages>
+
+2.7.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \tiny_pipe.
+Performed a total of 0 changes.
+
+2.7.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tiny_pipe'.
+Computing hashes of 13 cells of `\tiny_pipe'.
+Finding duplicate cells in `\tiny_pipe'.
+Removed a total of 0 cells.
+
+2.7.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tiny_pipe..
+
+2.7.7. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tiny_pipe.
+
+2.7.8. Finished fast OPT passes. (There is nothing left to do.)
+
+2.8. Executing WREDUCE pass (reducing word size of cells).
+
+2.9. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tiny_pipe..
+
+2.10. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+2.11. Executing OPT pass (performing simple optimizations).
+
+2.11.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tiny_pipe.
+
+2.11.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tiny_pipe'.
+Computing hashes of 13 cells of `\tiny_pipe'.
+Finding duplicate cells in `\tiny_pipe'.
+Removed a total of 0 cells.
+
+2.11.3. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tiny_pipe..
+
+2.11.4. Finished fast OPT passes.
+
+2.12. Executing SORT pass.
+
+2.13. Printing statistics.
+
+=== tiny_pipe ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       18 wires
+       95 wire bits
+       12 public wires
+       61 public wire bits
+        7 ports
+       28 port bits
+       13 cells
+        1   $add
+        5   $dff
+        6   $mux
+        1   $xor
+
+2.14. Executing CHECK pass (checking for obvious problems).
+Checking module tiny_pipe...
+Found and reported 0 problems.
+Renaming module \tiny_pipe to \gold.
+
+3. Executing Liberty frontend: /home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+Ignoring cell sky130_fd_sc_hd__dlclkp_1 with missing function on output GCLK.
+Ignoring cell sky130_fd_sc_hd__dlclkp_2 with missing function on output GCLK.
+Ignoring cell sky130_fd_sc_hd__dlclkp_4 with missing function on output GCLK.
+Ignoring cell sky130_fd_sc_hd__sdlclkp_1 with missing function on output GCLK.
+Ignoring cell sky130_fd_sc_hd__sdlclkp_2 with missing function on output GCLK.
+Ignoring cell sky130_fd_sc_hd__sdlclkp_4 with missing function on output GCLK.
+Imported 422 cell types from liberty file.
+<suppressed ~12 debug messages>
+
+4. Executing Verilog-2005 frontend: /tmp/tiny_pipe_postroute_logic.nl.v
+Parsing Verilog input from `/tmp/tiny_pipe_postroute_logic.nl.v' to AST representation.
+Generating RTLIL representation for module `\tiny_pipe'.
+Successfully finished Verilog frontend.
+
+5. Executing PREP pass.
+
+5.1. Executing HIERARCHY pass (managing design hierarchy).
+
+5.1.1. Analyzing design hierarchy..
+Top module:  \tiny_pipe
+Used module:     \sky130_fd_sc_hd__dlygate4sd3_1
+Used module:     \sky130_fd_sc_hd__clkbuf_8
+Used module:     \sky130_fd_sc_hd__clkbuf_16
+Used module:     \sky130_fd_sc_hd__dlymetal6s2s_1
+Used module:     \sky130_fd_sc_hd__clkbuf_2
+Used module:     \sky130_fd_sc_hd__buf_2
+Used module:     \sky130_fd_sc_hd__buf_1
+Used module:     \sky130_fd_sc_hd__clkbuf_1
+Used module:     \sky130_fd_sc_hd__dfxtp_1
+Used module:     \sky130_fd_sc_hd__and2_1
+Used module:     \sky130_fd_sc_hd__and3_1
+Used module:     \sky130_fd_sc_hd__nand3_1
+Used module:     \sky130_fd_sc_hd__a21o_1
+Used module:     \sky130_fd_sc_hd__xnor2_1
+Used module:     \sky130_fd_sc_hd__a21oi_1
+Used module:     \sky130_fd_sc_hd__o21ai_1
+Used module:     \sky130_fd_sc_hd__xor2_1
+Used module:     \sky130_fd_sc_hd__or2_1
+Used module:     \sky130_fd_sc_hd__o31a_1
+Used module:     \sky130_fd_sc_hd__nand2_1
+Used module:     \sky130_fd_sc_hd__o311a_1
+Used module:     \sky130_fd_sc_hd__nor2_1
+Used module:     \sky130_fd_sc_hd__o21a_1
+Used module:     \sky130_fd_sc_hd__a31oi_2
+Used module:     \sky130_fd_sc_hd__and3b_1
+Used module:     \sky130_fd_sc_hd__and2_2
+
+5.1.2. Analyzing design hierarchy..
+Top module:  \tiny_pipe
+Used module:     \sky130_fd_sc_hd__dlygate4sd3_1
+Used module:     \sky130_fd_sc_hd__clkbuf_8
+Used module:     \sky130_fd_sc_hd__clkbuf_16
+Used module:     \sky130_fd_sc_hd__dlymetal6s2s_1
+Used module:     \sky130_fd_sc_hd__clkbuf_2
+Used module:     \sky130_fd_sc_hd__buf_2
+Used module:     \sky130_fd_sc_hd__buf_1
+Used module:     \sky130_fd_sc_hd__clkbuf_1
+Used module:     \sky130_fd_sc_hd__dfxtp_1
+Used module:     \sky130_fd_sc_hd__and2_1
+Used module:     \sky130_fd_sc_hd__and3_1
+Used module:     \sky130_fd_sc_hd__nand3_1
+Used module:     \sky130_fd_sc_hd__a21o_1
+Used module:     \sky130_fd_sc_hd__xnor2_1
+Used module:     \sky130_fd_sc_hd__a21oi_1
+Used module:     \sky130_fd_sc_hd__o21ai_1
+Used module:     \sky130_fd_sc_hd__xor2_1
+Used module:     \sky130_fd_sc_hd__or2_1
+Used module:     \sky130_fd_sc_hd__o31a_1
+Used module:     \sky130_fd_sc_hd__nand2_1
+Used module:     \sky130_fd_sc_hd__o311a_1
+Used module:     \sky130_fd_sc_hd__nor2_1
+Used module:     \sky130_fd_sc_hd__o21a_1
+Used module:     \sky130_fd_sc_hd__a31oi_2
+Used module:     \sky130_fd_sc_hd__and3b_1
+Used module:     \sky130_fd_sc_hd__and2_2
+Removing unused module `\sky130_fd_sc_hd__xor3_4'.
+Removing unused module `\sky130_fd_sc_hd__xor3_2'.
+Removing unused module `\sky130_fd_sc_hd__xor3_1'.
+Removing unused module `\sky130_fd_sc_hd__xor2_4'.
+Removing unused module `\sky130_fd_sc_hd__xor2_2'.
+Removing unused module `\sky130_fd_sc_hd__xnor3_4'.
+Removing unused module `\sky130_fd_sc_hd__xnor3_2'.
+Removing unused module `\sky130_fd_sc_hd__xnor3_1'.
+Removing unused module `\sky130_fd_sc_hd__xnor2_4'.
+Removing unused module `\sky130_fd_sc_hd__xnor2_2'.
+Removing unused module `\sky130_fd_sc_hd__sedfxtp_4'.
+Removing unused module `\sky130_fd_sc_hd__sedfxtp_2'.
+Removing unused module `\sky130_fd_sc_hd__sedfxtp_1'.
+Removing unused module `\sky130_fd_sc_hd__sedfxbp_2'.
+Removing unused module `\sky130_fd_sc_hd__sedfxbp_1'.
+Removing unused module `\sky130_fd_sc_hd__sdfxtp_4'.
+Removing unused module `\sky130_fd_sc_hd__sdfxtp_2'.
+Removing unused module `\sky130_fd_sc_hd__sdfxtp_1'.
+Removing unused module `\sky130_fd_sc_hd__sdfxbp_2'.
+Removing unused module `\sky130_fd_sc_hd__sdfxbp_1'.
+Removing unused module `\sky130_fd_sc_hd__sdfstp_4'.
+Removing unused module `\sky130_fd_sc_hd__sdfstp_2'.
+Removing unused module `\sky130_fd_sc_hd__sdfstp_1'.
+Removing unused module `\sky130_fd_sc_hd__sdfsbp_2'.
+Removing unused module `\sky130_fd_sc_hd__sdfsbp_1'.
+Removing unused module `\sky130_fd_sc_hd__sdfrtp_4'.
+Removing unused module `\sky130_fd_sc_hd__sdfrtp_2'.
+Removing unused module `\sky130_fd_sc_hd__sdfrtp_1'.
+Removing unused module `\sky130_fd_sc_hd__sdfrtn_1'.
+Removing unused module `\sky130_fd_sc_hd__sdfrbp_2'.
+Removing unused module `\sky130_fd_sc_hd__sdfrbp_1'.
+Removing unused module `\sky130_fd_sc_hd__sdfbbp_1'.
+Removing unused module `\sky130_fd_sc_hd__sdfbbn_2'.
+Removing unused module `\sky130_fd_sc_hd__sdfbbn_1'.
+Removing unused module `\sky130_fd_sc_hd__probec_p_8'.
+Removing unused module `\sky130_fd_sc_hd__probe_p_8'.
+Removing unused module `\sky130_fd_sc_hd__or4bb_4'.
+Removing unused module `\sky130_fd_sc_hd__or4bb_2'.
+Removing unused module `\sky130_fd_sc_hd__or4bb_1'.
+Removing unused module `\sky130_fd_sc_hd__or4b_4'.
+Removing unused module `\sky130_fd_sc_hd__or4b_2'.
+Removing unused module `\sky130_fd_sc_hd__or4b_1'.
+Removing unused module `\sky130_fd_sc_hd__or4_4'.
+Removing unused module `\sky130_fd_sc_hd__or4_2'.
+Removing unused module `\sky130_fd_sc_hd__or4_1'.
+Removing unused module `\sky130_fd_sc_hd__or3b_4'.
+Removing unused module `\sky130_fd_sc_hd__or3b_2'.
+Removing unused module `\sky130_fd_sc_hd__or3b_1'.
+Removing unused module `\sky130_fd_sc_hd__or3_4'.
+Removing unused module `\sky130_fd_sc_hd__or3_2'.
+Removing unused module `\sky130_fd_sc_hd__or3_1'.
+Removing unused module `\sky130_fd_sc_hd__or2b_4'.
+Removing unused module `\sky130_fd_sc_hd__or2b_2'.
+Removing unused module `\sky130_fd_sc_hd__or2b_1'.
+Removing unused module `\sky130_fd_sc_hd__or2_4'.
+Removing unused module `\sky130_fd_sc_hd__or2_2'.
+Removing unused module `\sky130_fd_sc_hd__or2_0'.
+Removing unused module `\sky130_fd_sc_hd__o41ai_4'.
+Removing unused module `\sky130_fd_sc_hd__o41ai_2'.
+Removing unused module `\sky130_fd_sc_hd__o41ai_1'.
+Removing unused module `\sky130_fd_sc_hd__o41a_4'.
+Removing unused module `\sky130_fd_sc_hd__o41a_2'.
+Removing unused module `\sky130_fd_sc_hd__o41a_1'.
+Removing unused module `\sky130_fd_sc_hd__o32ai_4'.
+Removing unused module `\sky130_fd_sc_hd__o32ai_2'.
+Removing unused module `\sky130_fd_sc_hd__o32ai_1'.
+Removing unused module `\sky130_fd_sc_hd__o32a_4'.
+Removing unused module `\sky130_fd_sc_hd__o32a_2'.
+Removing unused module `\sky130_fd_sc_hd__o32a_1'.
+Removing unused module `\sky130_fd_sc_hd__o31ai_4'.
+Removing unused module `\sky130_fd_sc_hd__o31ai_2'.
+Removing unused module `\sky130_fd_sc_hd__o31ai_1'.
+Removing unused module `\sky130_fd_sc_hd__o31a_4'.
+Removing unused module `\sky130_fd_sc_hd__o31a_2'.
+Removing unused module `\sky130_fd_sc_hd__o311ai_4'.
+Removing unused module `\sky130_fd_sc_hd__o311ai_2'.
+Removing unused module `\sky130_fd_sc_hd__o311ai_1'.
+Removing unused module `\sky130_fd_sc_hd__o311ai_0'.
+Removing unused module `\sky130_fd_sc_hd__o311a_4'.
+Removing unused module `\sky130_fd_sc_hd__o311a_2'.
+Removing unused module `\sky130_fd_sc_hd__o2bb2ai_4'.
+Removing unused module `\sky130_fd_sc_hd__o2bb2ai_2'.
+Removing unused module `\sky130_fd_sc_hd__o2bb2ai_1'.
+Removing unused module `\sky130_fd_sc_hd__o2bb2a_4'.
+Removing unused module `\sky130_fd_sc_hd__o2bb2a_2'.
+Removing unused module `\sky130_fd_sc_hd__o2bb2a_1'.
+Removing unused module `\sky130_fd_sc_hd__o22ai_4'.
+Removing unused module `\sky130_fd_sc_hd__o22ai_2'.
+Removing unused module `\sky130_fd_sc_hd__o22ai_1'.
+Removing unused module `\sky130_fd_sc_hd__o22a_4'.
+Removing unused module `\sky130_fd_sc_hd__o22a_2'.
+Removing unused module `\sky130_fd_sc_hd__o22a_1'.
+Removing unused module `\sky130_fd_sc_hd__o221ai_4'.
+Removing unused module `\sky130_fd_sc_hd__o221ai_2'.
+Removing unused module `\sky130_fd_sc_hd__o221ai_1'.
+Removing unused module `\sky130_fd_sc_hd__o221a_4'.
+Removing unused module `\sky130_fd_sc_hd__o221a_2'.
+Removing unused module `\sky130_fd_sc_hd__o221a_1'.
+Removing unused module `\sky130_fd_sc_hd__o21bai_4'.
+Removing unused module `\sky130_fd_sc_hd__o21bai_2'.
+Removing unused module `\sky130_fd_sc_hd__o21bai_1'.
+Removing unused module `\sky130_fd_sc_hd__o21ba_4'.
+Removing unused module `\sky130_fd_sc_hd__o21ba_2'.
+Removing unused module `\sky130_fd_sc_hd__o21ba_1'.
+Removing unused module `\sky130_fd_sc_hd__o21ai_4'.
+Removing unused module `\sky130_fd_sc_hd__o21ai_2'.
+Removing unused module `\sky130_fd_sc_hd__o21ai_0'.
+Removing unused module `\sky130_fd_sc_hd__o21a_4'.
+Removing unused module `\sky130_fd_sc_hd__o21a_2'.
+Removing unused module `\sky130_fd_sc_hd__o211ai_4'.
+Removing unused module `\sky130_fd_sc_hd__o211ai_2'.
+Removing unused module `\sky130_fd_sc_hd__o211ai_1'.
+Removing unused module `\sky130_fd_sc_hd__o211a_4'.
+Removing unused module `\sky130_fd_sc_hd__o211a_2'.
+Removing unused module `\sky130_fd_sc_hd__o211a_1'.
+Removing unused module `\sky130_fd_sc_hd__o2111ai_4'.
+Removing unused module `\sky130_fd_sc_hd__o2111ai_2'.
+Removing unused module `\sky130_fd_sc_hd__o2111ai_1'.
+Removing unused module `\sky130_fd_sc_hd__o2111a_4'.
+Removing unused module `\sky130_fd_sc_hd__o2111a_2'.
+Removing unused module `\sky130_fd_sc_hd__o2111a_1'.
+Removing unused module `\sky130_fd_sc_hd__nor4bb_4'.
+Removing unused module `\sky130_fd_sc_hd__nor4bb_2'.
+Removing unused module `\sky130_fd_sc_hd__nor4bb_1'.
+Removing unused module `\sky130_fd_sc_hd__nor4b_4'.
+Removing unused module `\sky130_fd_sc_hd__nor4b_2'.
+Removing unused module `\sky130_fd_sc_hd__nor4b_1'.
+Removing unused module `\sky130_fd_sc_hd__nor4_4'.
+Removing unused module `\sky130_fd_sc_hd__nor4_2'.
+Removing unused module `\sky130_fd_sc_hd__nor4_1'.
+Removing unused module `\sky130_fd_sc_hd__nor3b_4'.
+Removing unused module `\sky130_fd_sc_hd__nor3b_2'.
+Removing unused module `\sky130_fd_sc_hd__nor3b_1'.
+Removing unused module `\sky130_fd_sc_hd__nor3_4'.
+Removing unused module `\sky130_fd_sc_hd__nor3_2'.
+Removing unused module `\sky130_fd_sc_hd__nor3_1'.
+Removing unused module `\sky130_fd_sc_hd__nor2b_4'.
+Removing unused module `\sky130_fd_sc_hd__nor2b_2'.
+Removing unused module `\sky130_fd_sc_hd__nor2b_1'.
+Removing unused module `\sky130_fd_sc_hd__nor2_8'.
+Removing unused module `\sky130_fd_sc_hd__nor2_4'.
+Removing unused module `\sky130_fd_sc_hd__nor2_2'.
+Removing unused module `\sky130_fd_sc_hd__nand4bb_4'.
+Removing unused module `\sky130_fd_sc_hd__nand4bb_2'.
+Removing unused module `\sky130_fd_sc_hd__nand4bb_1'.
+Removing unused module `\sky130_fd_sc_hd__nand4b_4'.
+Removing unused module `\sky130_fd_sc_hd__nand4b_2'.
+Removing unused module `\sky130_fd_sc_hd__nand4b_1'.
+Removing unused module `\sky130_fd_sc_hd__nand4_4'.
+Removing unused module `\sky130_fd_sc_hd__nand4_2'.
+Removing unused module `\sky130_fd_sc_hd__nand4_1'.
+Removing unused module `\sky130_fd_sc_hd__nand3b_4'.
+Removing unused module `\sky130_fd_sc_hd__nand3b_2'.
+Removing unused module `\sky130_fd_sc_hd__nand3b_1'.
+Removing unused module `\sky130_fd_sc_hd__nand3_4'.
+Removing unused module `\sky130_fd_sc_hd__nand3_2'.
+Removing unused module `\sky130_fd_sc_hd__nand2b_4'.
+Removing unused module `\sky130_fd_sc_hd__nand2b_2'.
+Removing unused module `\sky130_fd_sc_hd__nand2b_1'.
+Removing unused module `\sky130_fd_sc_hd__nand2_8'.
+Removing unused module `\sky130_fd_sc_hd__nand2_4'.
+Removing unused module `\sky130_fd_sc_hd__nand2_2'.
+Removing unused module `\sky130_fd_sc_hd__mux4_4'.
+Removing unused module `\sky130_fd_sc_hd__mux4_2'.
+Removing unused module `\sky130_fd_sc_hd__mux4_1'.
+Removing unused module `\sky130_fd_sc_hd__mux2i_4'.
+Removing unused module `\sky130_fd_sc_hd__mux2i_2'.
+Removing unused module `\sky130_fd_sc_hd__mux2i_1'.
+Removing unused module `\sky130_fd_sc_hd__mux2_8'.
+Removing unused module `\sky130_fd_sc_hd__mux2_4'.
+Removing unused module `\sky130_fd_sc_hd__mux2_2'.
+Removing unused module `\sky130_fd_sc_hd__mux2_1'.
+Removing unused module `\sky130_fd_sc_hd__maj3_4'.
+Removing unused module `\sky130_fd_sc_hd__maj3_2'.
+Removing unused module `\sky130_fd_sc_hd__maj3_1'.
+Removing unused module `\sky130_fd_sc_hd__macro_sparecell'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_lsbuf_lh_isowell_tap_4'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_lsbuf_lh_isowell_tap_2'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_lsbuf_lh_isowell_tap_1'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_lsbuf_lh_isowell_4'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_lsbuf_lh_hl_isowell_tap_4'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_lsbuf_lh_hl_isowell_tap_2'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_lsbuf_lh_hl_isowell_tap_1'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_isobufsrckapwr_16'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_isobufsrc_8'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_isobufsrc_4'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_isobufsrc_2'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_isobufsrc_16'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_isobufsrc_1'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_inputisolatch_1'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_inputiso1p_1'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_inputiso1n_1'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_inputiso0p_1'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_inputiso0n_1'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_decapkapwr_8'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_decapkapwr_6'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_decapkapwr_4'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_decapkapwr_3'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_decapkapwr_12'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_clkinvkapwr_8'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_clkinvkapwr_4'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_clkinvkapwr_2'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_clkinvkapwr_16'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_clkinvkapwr_1'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_clkbufkapwr_8'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_clkbufkapwr_4'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_clkbufkapwr_2'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_clkbufkapwr_16'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_clkbufkapwr_1'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_bleeder_1'.
+Removing unused module `\sky130_fd_sc_hd__inv_8'.
+Removing unused module `\sky130_fd_sc_hd__inv_6'.
+Removing unused module `\sky130_fd_sc_hd__inv_4'.
+Removing unused module `\sky130_fd_sc_hd__inv_2'.
+Removing unused module `\sky130_fd_sc_hd__inv_16'.
+Removing unused module `\sky130_fd_sc_hd__inv_12'.
+Removing unused module `\sky130_fd_sc_hd__inv_1'.
+Removing unused module `\sky130_fd_sc_hd__ha_4'.
+Removing unused module `\sky130_fd_sc_hd__ha_2'.
+Removing unused module `\sky130_fd_sc_hd__ha_1'.
+Removing unused module `\sky130_fd_sc_hd__fahcon_1'.
+Removing unused module `\sky130_fd_sc_hd__fahcin_1'.
+Removing unused module `\sky130_fd_sc_hd__fah_1'.
+Removing unused module `\sky130_fd_sc_hd__fa_4'.
+Removing unused module `\sky130_fd_sc_hd__fa_2'.
+Removing unused module `\sky130_fd_sc_hd__fa_1'.
+Removing unused module `\sky130_fd_sc_hd__einvp_8'.
+Removing unused module `\sky130_fd_sc_hd__einvp_4'.
+Removing unused module `\sky130_fd_sc_hd__einvp_2'.
+Removing unused module `\sky130_fd_sc_hd__einvp_1'.
+Removing unused module `\sky130_fd_sc_hd__einvn_8'.
+Removing unused module `\sky130_fd_sc_hd__einvn_4'.
+Removing unused module `\sky130_fd_sc_hd__einvn_2'.
+Removing unused module `\sky130_fd_sc_hd__einvn_1'.
+Removing unused module `\sky130_fd_sc_hd__einvn_0'.
+Removing unused module `\sky130_fd_sc_hd__edfxtp_1'.
+Removing unused module `\sky130_fd_sc_hd__edfxbp_1'.
+Removing unused module `\sky130_fd_sc_hd__ebufn_8'.
+Removing unused module `\sky130_fd_sc_hd__ebufn_4'.
+Removing unused module `\sky130_fd_sc_hd__ebufn_2'.
+Removing unused module `\sky130_fd_sc_hd__ebufn_1'.
+Removing unused module `\sky130_fd_sc_hd__dlymetal6s6s_1'.
+Removing unused module `\sky130_fd_sc_hd__dlymetal6s4s_1'.
+Removing unused module `\sky130_fd_sc_hd__dlygate4sd2_1'.
+Removing unused module `\sky130_fd_sc_hd__dlygate4sd1_1'.
+Removing unused module `\sky130_fd_sc_hd__dlxtp_1'.
+Removing unused module `\sky130_fd_sc_hd__dlxtn_4'.
+Removing unused module `\sky130_fd_sc_hd__dlxtn_2'.
+Removing unused module `\sky130_fd_sc_hd__dlxtn_1'.
+Removing unused module `\sky130_fd_sc_hd__dlxbp_1'.
+Removing unused module `\sky130_fd_sc_hd__dlxbn_2'.
+Removing unused module `\sky130_fd_sc_hd__dlxbn_1'.
+Removing unused module `\sky130_fd_sc_hd__dlrtp_4'.
+Removing unused module `\sky130_fd_sc_hd__dlrtp_2'.
+Removing unused module `\sky130_fd_sc_hd__dlrtp_1'.
+Removing unused module `\sky130_fd_sc_hd__dlrtn_4'.
+Removing unused module `\sky130_fd_sc_hd__dlrtn_2'.
+Removing unused module `\sky130_fd_sc_hd__dlrtn_1'.
+Removing unused module `\sky130_fd_sc_hd__dlrbp_2'.
+Removing unused module `\sky130_fd_sc_hd__dlrbp_1'.
+Removing unused module `\sky130_fd_sc_hd__dlrbn_2'.
+Removing unused module `\sky130_fd_sc_hd__dlrbn_1'.
+Removing unused module `\sky130_fd_sc_hd__diode_2'.
+Removing unused module `\sky130_fd_sc_hd__dfxtp_4'.
+Removing unused module `\sky130_fd_sc_hd__dfxtp_2'.
+Removing unused module `\sky130_fd_sc_hd__dfxbp_2'.
+Removing unused module `\sky130_fd_sc_hd__dfxbp_1'.
+Removing unused module `\sky130_fd_sc_hd__dfstp_4'.
+Removing unused module `\sky130_fd_sc_hd__dfstp_2'.
+Removing unused module `\sky130_fd_sc_hd__dfstp_1'.
+Removing unused module `\sky130_fd_sc_hd__dfsbp_2'.
+Removing unused module `\sky130_fd_sc_hd__dfsbp_1'.
+Removing unused module `\sky130_fd_sc_hd__dfrtp_4'.
+Removing unused module `\sky130_fd_sc_hd__dfrtp_2'.
+Removing unused module `\sky130_fd_sc_hd__dfrtp_1'.
+Removing unused module `\sky130_fd_sc_hd__dfrtn_1'.
+Removing unused module `\sky130_fd_sc_hd__dfrbp_2'.
+Removing unused module `\sky130_fd_sc_hd__dfrbp_1'.
+Removing unused module `\sky130_fd_sc_hd__dfbbp_1'.
+Removing unused module `\sky130_fd_sc_hd__dfbbn_2'.
+Removing unused module `\sky130_fd_sc_hd__dfbbn_1'.
+Removing unused module `\sky130_fd_sc_hd__decap_8'.
+Removing unused module `\sky130_fd_sc_hd__decap_6'.
+Removing unused module `\sky130_fd_sc_hd__decap_4'.
+Removing unused module `\sky130_fd_sc_hd__decap_3'.
+Removing unused module `\sky130_fd_sc_hd__decap_12'.
+Removing unused module `\sky130_fd_sc_hd__conb_1'.
+Removing unused module `\sky130_fd_sc_hd__clkinvlp_4'.
+Removing unused module `\sky130_fd_sc_hd__clkinvlp_2'.
+Removing unused module `\sky130_fd_sc_hd__clkinv_8'.
+Removing unused module `\sky130_fd_sc_hd__clkinv_4'.
+Removing unused module `\sky130_fd_sc_hd__clkinv_2'.
+Removing unused module `\sky130_fd_sc_hd__clkinv_16'.
+Removing unused module `\sky130_fd_sc_hd__clkinv_1'.
+Removing unused module `\sky130_fd_sc_hd__clkdlybuf4s50_2'.
+Removing unused module `\sky130_fd_sc_hd__clkdlybuf4s50_1'.
+Removing unused module `\sky130_fd_sc_hd__clkdlybuf4s25_2'.
+Removing unused module `\sky130_fd_sc_hd__clkdlybuf4s25_1'.
+Removing unused module `\sky130_fd_sc_hd__clkdlybuf4s18_2'.
+Removing unused module `\sky130_fd_sc_hd__clkdlybuf4s18_1'.
+Removing unused module `\sky130_fd_sc_hd__clkdlybuf4s15_2'.
+Removing unused module `\sky130_fd_sc_hd__clkdlybuf4s15_1'.
+Removing unused module `\sky130_fd_sc_hd__clkbuf_4'.
+Removing unused module `\sky130_fd_sc_hd__bufinv_8'.
+Removing unused module `\sky130_fd_sc_hd__bufinv_16'.
+Removing unused module `\sky130_fd_sc_hd__bufbuf_8'.
+Removing unused module `\sky130_fd_sc_hd__bufbuf_16'.
+Removing unused module `\sky130_fd_sc_hd__buf_8'.
+Removing unused module `\sky130_fd_sc_hd__buf_6'.
+Removing unused module `\sky130_fd_sc_hd__buf_4'.
+Removing unused module `\sky130_fd_sc_hd__buf_16'.
+Removing unused module `\sky130_fd_sc_hd__buf_12'.
+Removing unused module `\sky130_fd_sc_hd__and4bb_4'.
+Removing unused module `\sky130_fd_sc_hd__and4bb_2'.
+Removing unused module `\sky130_fd_sc_hd__and4bb_1'.
+Removing unused module `\sky130_fd_sc_hd__and4b_4'.
+Removing unused module `\sky130_fd_sc_hd__and4b_2'.
+Removing unused module `\sky130_fd_sc_hd__and4b_1'.
+Removing unused module `\sky130_fd_sc_hd__and4_4'.
+Removing unused module `\sky130_fd_sc_hd__and4_2'.
+Removing unused module `\sky130_fd_sc_hd__and4_1'.
+Removing unused module `\sky130_fd_sc_hd__and3b_4'.
+Removing unused module `\sky130_fd_sc_hd__and3b_2'.
+Removing unused module `\sky130_fd_sc_hd__and3_4'.
+Removing unused module `\sky130_fd_sc_hd__and3_2'.
+Removing unused module `\sky130_fd_sc_hd__and2b_4'.
+Removing unused module `\sky130_fd_sc_hd__and2b_2'.
+Removing unused module `\sky130_fd_sc_hd__and2b_1'.
+Removing unused module `\sky130_fd_sc_hd__and2_4'.
+Removing unused module `\sky130_fd_sc_hd__and2_0'.
+Removing unused module `\sky130_fd_sc_hd__a41oi_4'.
+Removing unused module `\sky130_fd_sc_hd__a41oi_2'.
+Removing unused module `\sky130_fd_sc_hd__a41oi_1'.
+Removing unused module `\sky130_fd_sc_hd__a41o_4'.
+Removing unused module `\sky130_fd_sc_hd__a41o_2'.
+Removing unused module `\sky130_fd_sc_hd__a41o_1'.
+Removing unused module `\sky130_fd_sc_hd__a32oi_4'.
+Removing unused module `\sky130_fd_sc_hd__a32oi_2'.
+Removing unused module `\sky130_fd_sc_hd__a32oi_1'.
+Removing unused module `\sky130_fd_sc_hd__a32o_4'.
+Removing unused module `\sky130_fd_sc_hd__a32o_2'.
+Removing unused module `\sky130_fd_sc_hd__a32o_1'.
+Removing unused module `\sky130_fd_sc_hd__a31oi_4'.
+Removing unused module `\sky130_fd_sc_hd__a31oi_1'.
+Removing unused module `\sky130_fd_sc_hd__a31o_4'.
+Removing unused module `\sky130_fd_sc_hd__a31o_2'.
+Removing unused module `\sky130_fd_sc_hd__a31o_1'.
+Removing unused module `\sky130_fd_sc_hd__a311oi_4'.
+Removing unused module `\sky130_fd_sc_hd__a311oi_2'.
+Removing unused module `\sky130_fd_sc_hd__a311oi_1'.
+Removing unused module `\sky130_fd_sc_hd__a311o_4'.
+Removing unused module `\sky130_fd_sc_hd__a311o_2'.
+Removing unused module `\sky130_fd_sc_hd__a311o_1'.
+Removing unused module `\sky130_fd_sc_hd__a2bb2oi_4'.
+Removing unused module `\sky130_fd_sc_hd__a2bb2oi_2'.
+Removing unused module `\sky130_fd_sc_hd__a2bb2oi_1'.
+Removing unused module `\sky130_fd_sc_hd__a2bb2o_4'.
+Removing unused module `\sky130_fd_sc_hd__a2bb2o_2'.
+Removing unused module `\sky130_fd_sc_hd__a2bb2o_1'.
+Removing unused module `\sky130_fd_sc_hd__a22oi_4'.
+Removing unused module `\sky130_fd_sc_hd__a22oi_2'.
+Removing unused module `\sky130_fd_sc_hd__a22oi_1'.
+Removing unused module `\sky130_fd_sc_hd__a22o_4'.
+Removing unused module `\sky130_fd_sc_hd__a22o_2'.
+Removing unused module `\sky130_fd_sc_hd__a22o_1'.
+Removing unused module `\sky130_fd_sc_hd__a222oi_1'.
+Removing unused module `\sky130_fd_sc_hd__a221oi_4'.
+Removing unused module `\sky130_fd_sc_hd__a221oi_2'.
+Removing unused module `\sky130_fd_sc_hd__a221oi_1'.
+Removing unused module `\sky130_fd_sc_hd__a221o_4'.
+Removing unused module `\sky130_fd_sc_hd__a221o_2'.
+Removing unused module `\sky130_fd_sc_hd__a221o_1'.
+Removing unused module `\sky130_fd_sc_hd__a21oi_4'.
+Removing unused module `\sky130_fd_sc_hd__a21oi_2'.
+Removing unused module `\sky130_fd_sc_hd__a21o_4'.
+Removing unused module `\sky130_fd_sc_hd__a21o_2'.
+Removing unused module `\sky130_fd_sc_hd__a21boi_4'.
+Removing unused module `\sky130_fd_sc_hd__a21boi_2'.
+Removing unused module `\sky130_fd_sc_hd__a21boi_1'.
+Removing unused module `\sky130_fd_sc_hd__a21boi_0'.
+Removing unused module `\sky130_fd_sc_hd__a21bo_4'.
+Removing unused module `\sky130_fd_sc_hd__a21bo_2'.
+Removing unused module `\sky130_fd_sc_hd__a21bo_1'.
+Removing unused module `\sky130_fd_sc_hd__a211oi_4'.
+Removing unused module `\sky130_fd_sc_hd__a211oi_2'.
+Removing unused module `\sky130_fd_sc_hd__a211oi_1'.
+Removing unused module `\sky130_fd_sc_hd__a211o_4'.
+Removing unused module `\sky130_fd_sc_hd__a211o_2'.
+Removing unused module `\sky130_fd_sc_hd__a211o_1'.
+Removing unused module `\sky130_fd_sc_hd__a2111oi_4'.
+Removing unused module `\sky130_fd_sc_hd__a2111oi_2'.
+Removing unused module `\sky130_fd_sc_hd__a2111oi_1'.
+Removing unused module `\sky130_fd_sc_hd__a2111oi_0'.
+Removing unused module `\sky130_fd_sc_hd__a2111o_4'.
+Removing unused module `\sky130_fd_sc_hd__a2111o_2'.
+Removing unused module `\sky130_fd_sc_hd__a2111o_1'.
+Removed 396 unused modules.
+
+5.2. Executing PROC pass (convert processes to netlists).
+
+5.2.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+5.2.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Removed a total of 0 dead cases.
+
+5.2.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 0 assignments to connections.
+
+5.2.4. Executing PROC_INIT pass (extract init attributes).
+
+5.2.5. Executing PROC_ARST pass (detect async resets in processes).
+
+5.2.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+
+5.2.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+
+5.2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+5.2.9. Executing PROC_DFF pass (convert process syncs to FFs).
+
+5.2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+5.2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+5.2.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module sky130_fd_sc_hd__and3_1.
+Optimizing module sky130_fd_sc_hd__o31a_1.
+Optimizing module sky130_fd_sc_hd__nand3_1.
+Optimizing module sky130_fd_sc_hd__a21oi_1.
+Optimizing module sky130_fd_sc_hd__dlymetal6s2s_1.
+Optimizing module sky130_fd_sc_hd__buf_2.
+Optimizing module sky130_fd_sc_hd__a21o_1.
+Optimizing module sky130_fd_sc_hd__and2_2.
+Optimizing module sky130_fd_sc_hd__and2_1.
+Optimizing module sky130_fd_sc_hd__dlygate4sd3_1.
+Optimizing module sky130_fd_sc_hd__xor2_1.
+Optimizing module sky130_fd_sc_hd__buf_1.
+Optimizing module sky130_fd_sc_hd__o21a_1.
+Optimizing module sky130_fd_sc_hd__o311a_1.
+Optimizing module sky130_fd_sc_hd__nor2_1.
+Optimizing module sky130_fd_sc_hd__or2_1.
+Optimizing module sky130_fd_sc_hd__clkbuf_8.
+Optimizing module tiny_pipe.
+Optimizing module sky130_fd_sc_hd__clkbuf_2.
+Optimizing module sky130_fd_sc_hd__clkbuf_16.
+Optimizing module sky130_fd_sc_hd__clkbuf_1.
+Optimizing module sky130_fd_sc_hd__nand2_1.
+Optimizing module sky130_fd_sc_hd__o21ai_1.
+Optimizing module sky130_fd_sc_hd__a31oi_2.
+Optimizing module sky130_fd_sc_hd__and3b_1.
+Optimizing module sky130_fd_sc_hd__xnor2_1.
+Optimizing module sky130_fd_sc_hd__dfxtp_1.
+
+5.3. Executing FUTURE pass.
+
+5.4. Executing OPT_EXPR pass (perform const folding).
+Optimizing module sky130_fd_sc_hd__and3_1.
+Optimizing module sky130_fd_sc_hd__o31a_1.
+Optimizing module sky130_fd_sc_hd__nand3_1.
+Optimizing module sky130_fd_sc_hd__a21oi_1.
+Optimizing module sky130_fd_sc_hd__dlymetal6s2s_1.
+Optimizing module sky130_fd_sc_hd__buf_2.
+Optimizing module sky130_fd_sc_hd__a21o_1.
+Optimizing module sky130_fd_sc_hd__and2_2.
+Optimizing module sky130_fd_sc_hd__and2_1.
+Optimizing module sky130_fd_sc_hd__dlygate4sd3_1.
+Optimizing module sky130_fd_sc_hd__xor2_1.
+Optimizing module sky130_fd_sc_hd__buf_1.
+Optimizing module sky130_fd_sc_hd__o21a_1.
+Optimizing module sky130_fd_sc_hd__o311a_1.
+Optimizing module sky130_fd_sc_hd__nor2_1.
+Optimizing module sky130_fd_sc_hd__or2_1.
+Optimizing module sky130_fd_sc_hd__clkbuf_8.
+Optimizing module tiny_pipe.
+Optimizing module sky130_fd_sc_hd__clkbuf_2.
+Optimizing module sky130_fd_sc_hd__clkbuf_16.
+Optimizing module sky130_fd_sc_hd__clkbuf_1.
+Optimizing module sky130_fd_sc_hd__nand2_1.
+Optimizing module sky130_fd_sc_hd__o21ai_1.
+Optimizing module sky130_fd_sc_hd__a31oi_2.
+Optimizing module sky130_fd_sc_hd__and3b_1.
+Optimizing module sky130_fd_sc_hd__xnor2_1.
+Optimizing module sky130_fd_sc_hd__dfxtp_1.
+
+5.5. Executing CHECK pass (checking for obvious problems).
+Checking module sky130_fd_sc_hd__and3_1...
+Checking module sky130_fd_sc_hd__o31a_1...
+Checking module sky130_fd_sc_hd__nand3_1...
+Checking module sky130_fd_sc_hd__a21oi_1...
+Checking module sky130_fd_sc_hd__dlymetal6s2s_1...
+Checking module sky130_fd_sc_hd__buf_2...
+Checking module sky130_fd_sc_hd__a21o_1...
+Checking module sky130_fd_sc_hd__and2_2...
+Checking module sky130_fd_sc_hd__and2_1...
+Checking module sky130_fd_sc_hd__dlygate4sd3_1...
+Checking module sky130_fd_sc_hd__xor2_1...
+Checking module sky130_fd_sc_hd__buf_1...
+Checking module sky130_fd_sc_hd__o21a_1...
+Checking module sky130_fd_sc_hd__o311a_1...
+Checking module sky130_fd_sc_hd__nor2_1...
+Checking module sky130_fd_sc_hd__or2_1...
+Checking module sky130_fd_sc_hd__clkbuf_8...
+Checking module tiny_pipe...
+Checking module sky130_fd_sc_hd__clkbuf_2...
+Checking module sky130_fd_sc_hd__clkbuf_16...
+Checking module sky130_fd_sc_hd__clkbuf_1...
+Checking module sky130_fd_sc_hd__nand2_1...
+Checking module sky130_fd_sc_hd__o21ai_1...
+Checking module sky130_fd_sc_hd__a31oi_2...
+Checking module sky130_fd_sc_hd__and3b_1...
+Checking module sky130_fd_sc_hd__xnor2_1...
+Checking module sky130_fd_sc_hd__dfxtp_1...
+Found and reported 0 problems.
+
+5.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \sky130_fd_sc_hd__and3_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__o31a_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__nand3_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__a21oi_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__dlymetal6s2s_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__buf_2..
+Finding unused cells or wires in module \sky130_fd_sc_hd__a21o_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__and2_2..
+Finding unused cells or wires in module \sky130_fd_sc_hd__and2_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__dlygate4sd3_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__xor2_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__buf_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__o21a_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__o311a_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__nor2_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__or2_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__clkbuf_8..
+Finding unused cells or wires in module \tiny_pipe..
+Finding unused cells or wires in module \sky130_fd_sc_hd__clkbuf_2..
+Finding unused cells or wires in module \sky130_fd_sc_hd__clkbuf_16..
+Finding unused cells or wires in module \sky130_fd_sc_hd__clkbuf_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__nand2_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__o21ai_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__a31oi_2..
+Finding unused cells or wires in module \sky130_fd_sc_hd__and3b_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__xnor2_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__dfxtp_1..
+Removed 3 unused cells and 19 unused wires.
+<suppressed ~22 debug messages>
+
+5.7. Executing OPT pass (performing simple optimizations).
+
+5.7.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module sky130_fd_sc_hd__and3_1.
+Optimizing module sky130_fd_sc_hd__o31a_1.
+Optimizing module sky130_fd_sc_hd__nand3_1.
+Optimizing module sky130_fd_sc_hd__a21oi_1.
+Optimizing module sky130_fd_sc_hd__dlymetal6s2s_1.
+Optimizing module sky130_fd_sc_hd__buf_2.
+Optimizing module sky130_fd_sc_hd__a21o_1.
+Optimizing module sky130_fd_sc_hd__and2_2.
+Optimizing module sky130_fd_sc_hd__and2_1.
+Optimizing module sky130_fd_sc_hd__dlygate4sd3_1.
+Optimizing module sky130_fd_sc_hd__xor2_1.
+Optimizing module sky130_fd_sc_hd__buf_1.
+Optimizing module sky130_fd_sc_hd__o21a_1.
+Optimizing module sky130_fd_sc_hd__o311a_1.
+Optimizing module sky130_fd_sc_hd__nor2_1.
+Optimizing module sky130_fd_sc_hd__or2_1.
+Optimizing module sky130_fd_sc_hd__clkbuf_8.
+Optimizing module tiny_pipe.
+Optimizing module sky130_fd_sc_hd__clkbuf_2.
+Optimizing module sky130_fd_sc_hd__clkbuf_16.
+Optimizing module sky130_fd_sc_hd__clkbuf_1.
+Optimizing module sky130_fd_sc_hd__nand2_1.
+Optimizing module sky130_fd_sc_hd__o21ai_1.
+Optimizing module sky130_fd_sc_hd__a31oi_2.
+Optimizing module sky130_fd_sc_hd__and3b_1.
+Optimizing module sky130_fd_sc_hd__xnor2_1.
+Optimizing module sky130_fd_sc_hd__dfxtp_1.
+
+5.7.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\sky130_fd_sc_hd__and3_1'.
+Computing hashes of 2 cells of `\sky130_fd_sc_hd__and3_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__and3_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__o31a_1'.
+Computing hashes of 5 cells of `\sky130_fd_sc_hd__o31a_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__o31a_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__nand3_1'.
+Computing hashes of 5 cells of `\sky130_fd_sc_hd__nand3_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__nand3_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__a21oi_1'.
+Computing hashes of 7 cells of `\sky130_fd_sc_hd__a21oi_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__a21oi_1'.
+Computing hashes of 6 cells of `\sky130_fd_sc_hd__a21oi_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__a21oi_1'.
+<suppressed ~3 debug messages>
+Finding identical cells in module `\sky130_fd_sc_hd__dlymetal6s2s_1'.
+Computing hashes of 0 cells of `\sky130_fd_sc_hd__dlymetal6s2s_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__dlymetal6s2s_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__buf_2'.
+Computing hashes of 0 cells of `\sky130_fd_sc_hd__buf_2'.
+Finding duplicate cells in `\sky130_fd_sc_hd__buf_2'.
+Finding identical cells in module `\sky130_fd_sc_hd__a21o_1'.
+Computing hashes of 2 cells of `\sky130_fd_sc_hd__a21o_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__a21o_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__and2_2'.
+Computing hashes of 1 cells of `\sky130_fd_sc_hd__and2_2'.
+Finding duplicate cells in `\sky130_fd_sc_hd__and2_2'.
+Finding identical cells in module `\sky130_fd_sc_hd__and2_1'.
+Computing hashes of 1 cells of `\sky130_fd_sc_hd__and2_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__and2_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__dlygate4sd3_1'.
+Computing hashes of 0 cells of `\sky130_fd_sc_hd__dlygate4sd3_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__dlygate4sd3_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__xor2_1'.
+Computing hashes of 5 cells of `\sky130_fd_sc_hd__xor2_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__xor2_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__buf_1'.
+Computing hashes of 0 cells of `\sky130_fd_sc_hd__buf_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__buf_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__o21a_1'.
+Computing hashes of 3 cells of `\sky130_fd_sc_hd__o21a_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__o21a_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__o311a_1'.
+Computing hashes of 8 cells of `\sky130_fd_sc_hd__o311a_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__o311a_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__nor2_1'.
+Computing hashes of 3 cells of `\sky130_fd_sc_hd__nor2_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__nor2_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__or2_1'.
+Computing hashes of 1 cells of `\sky130_fd_sc_hd__or2_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__or2_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__clkbuf_8'.
+Computing hashes of 0 cells of `\sky130_fd_sc_hd__clkbuf_8'.
+Finding duplicate cells in `\sky130_fd_sc_hd__clkbuf_8'.
+Finding identical cells in module `\tiny_pipe'.
+Computing hashes of 136 cells of `\tiny_pipe'.
+Finding duplicate cells in `\tiny_pipe'.
+Finding identical cells in module `\sky130_fd_sc_hd__clkbuf_2'.
+Computing hashes of 0 cells of `\sky130_fd_sc_hd__clkbuf_2'.
+Finding duplicate cells in `\sky130_fd_sc_hd__clkbuf_2'.
+Finding identical cells in module `\sky130_fd_sc_hd__clkbuf_16'.
+Computing hashes of 0 cells of `\sky130_fd_sc_hd__clkbuf_16'.
+Finding duplicate cells in `\sky130_fd_sc_hd__clkbuf_16'.
+Finding identical cells in module `\sky130_fd_sc_hd__clkbuf_1'.
+Computing hashes of 0 cells of `\sky130_fd_sc_hd__clkbuf_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__clkbuf_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__nand2_1'.
+Computing hashes of 3 cells of `\sky130_fd_sc_hd__nand2_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__nand2_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__o21ai_1'.
+Computing hashes of 5 cells of `\sky130_fd_sc_hd__o21ai_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__o21ai_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__a31oi_2'.
+Computing hashes of 11 cells of `\sky130_fd_sc_hd__a31oi_2'.
+Finding duplicate cells in `\sky130_fd_sc_hd__a31oi_2'.
+Computing hashes of 9 cells of `\sky130_fd_sc_hd__a31oi_2'.
+Finding duplicate cells in `\sky130_fd_sc_hd__a31oi_2'.
+<suppressed ~6 debug messages>
+Finding identical cells in module `\sky130_fd_sc_hd__and3b_1'.
+Computing hashes of 3 cells of `\sky130_fd_sc_hd__and3b_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__and3b_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__xnor2_1'.
+Computing hashes of 5 cells of `\sky130_fd_sc_hd__xnor2_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__xnor2_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__dfxtp_1'.
+Computing hashes of 1 cells of `\sky130_fd_sc_hd__dfxtp_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__dfxtp_1'.
+Removed a total of 3 cells.
+
+5.7.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \sky130_fd_sc_hd__and3_1..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__o31a_1..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__nand3_1..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__a21oi_1..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__dlymetal6s2s_1..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__buf_2..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__a21o_1..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__and2_2..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__and2_1..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__dlygate4sd3_1..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__xor2_1..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__buf_1..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__o21a_1..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__o311a_1..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__nor2_1..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__or2_1..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__clkbuf_8..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \tiny_pipe..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__clkbuf_2..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__clkbuf_16..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__clkbuf_1..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__nand2_1..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__o21ai_1..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__a31oi_2..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__and3b_1..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__xnor2_1..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__dfxtp_1..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+5.7.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \sky130_fd_sc_hd__and3_1.
+  Optimizing cells in module \sky130_fd_sc_hd__o31a_1.
+  Optimizing cells in module \sky130_fd_sc_hd__nand3_1.
+  Optimizing cells in module \sky130_fd_sc_hd__a21oi_1.
+  Optimizing cells in module \sky130_fd_sc_hd__dlymetal6s2s_1.
+  Optimizing cells in module \sky130_fd_sc_hd__buf_2.
+  Optimizing cells in module \sky130_fd_sc_hd__a21o_1.
+  Optimizing cells in module \sky130_fd_sc_hd__and2_2.
+  Optimizing cells in module \sky130_fd_sc_hd__and2_1.
+  Optimizing cells in module \sky130_fd_sc_hd__dlygate4sd3_1.
+  Optimizing cells in module \sky130_fd_sc_hd__xor2_1.
+  Optimizing cells in module \sky130_fd_sc_hd__buf_1.
+  Optimizing cells in module \sky130_fd_sc_hd__o21a_1.
+  Optimizing cells in module \sky130_fd_sc_hd__o311a_1.
+  Optimizing cells in module \sky130_fd_sc_hd__nor2_1.
+  Optimizing cells in module \sky130_fd_sc_hd__or2_1.
+  Optimizing cells in module \sky130_fd_sc_hd__clkbuf_8.
+  Optimizing cells in module \tiny_pipe.
+  Optimizing cells in module \sky130_fd_sc_hd__clkbuf_2.
+  Optimizing cells in module \sky130_fd_sc_hd__clkbuf_16.
+  Optimizing cells in module \sky130_fd_sc_hd__clkbuf_1.
+  Optimizing cells in module \sky130_fd_sc_hd__nand2_1.
+  Optimizing cells in module \sky130_fd_sc_hd__o21ai_1.
+  Optimizing cells in module \sky130_fd_sc_hd__a31oi_2.
+  Optimizing cells in module \sky130_fd_sc_hd__and3b_1.
+  Optimizing cells in module \sky130_fd_sc_hd__xnor2_1.
+  Optimizing cells in module \sky130_fd_sc_hd__dfxtp_1.
+Performed a total of 0 changes.
+
+5.7.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\sky130_fd_sc_hd__and3_1'.
+Computing hashes of 2 cells of `\sky130_fd_sc_hd__and3_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__and3_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__o31a_1'.
+Computing hashes of 5 cells of `\sky130_fd_sc_hd__o31a_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__o31a_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__nand3_1'.
+Computing hashes of 5 cells of `\sky130_fd_sc_hd__nand3_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__nand3_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__a21oi_1'.
+Computing hashes of 6 cells of `\sky130_fd_sc_hd__a21oi_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__a21oi_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__dlymetal6s2s_1'.
+Computing hashes of 0 cells of `\sky130_fd_sc_hd__dlymetal6s2s_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__dlymetal6s2s_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__buf_2'.
+Computing hashes of 0 cells of `\sky130_fd_sc_hd__buf_2'.
+Finding duplicate cells in `\sky130_fd_sc_hd__buf_2'.
+Finding identical cells in module `\sky130_fd_sc_hd__a21o_1'.
+Computing hashes of 2 cells of `\sky130_fd_sc_hd__a21o_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__a21o_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__and2_2'.
+Computing hashes of 1 cells of `\sky130_fd_sc_hd__and2_2'.
+Finding duplicate cells in `\sky130_fd_sc_hd__and2_2'.
+Finding identical cells in module `\sky130_fd_sc_hd__and2_1'.
+Computing hashes of 1 cells of `\sky130_fd_sc_hd__and2_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__and2_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__dlygate4sd3_1'.
+Computing hashes of 0 cells of `\sky130_fd_sc_hd__dlygate4sd3_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__dlygate4sd3_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__xor2_1'.
+Computing hashes of 5 cells of `\sky130_fd_sc_hd__xor2_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__xor2_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__buf_1'.
+Computing hashes of 0 cells of `\sky130_fd_sc_hd__buf_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__buf_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__o21a_1'.
+Computing hashes of 3 cells of `\sky130_fd_sc_hd__o21a_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__o21a_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__o311a_1'.
+Computing hashes of 8 cells of `\sky130_fd_sc_hd__o311a_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__o311a_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__nor2_1'.
+Computing hashes of 3 cells of `\sky130_fd_sc_hd__nor2_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__nor2_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__or2_1'.
+Computing hashes of 1 cells of `\sky130_fd_sc_hd__or2_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__or2_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__clkbuf_8'.
+Computing hashes of 0 cells of `\sky130_fd_sc_hd__clkbuf_8'.
+Finding duplicate cells in `\sky130_fd_sc_hd__clkbuf_8'.
+Finding identical cells in module `\tiny_pipe'.
+Computing hashes of 136 cells of `\tiny_pipe'.
+Finding duplicate cells in `\tiny_pipe'.
+Finding identical cells in module `\sky130_fd_sc_hd__clkbuf_2'.
+Computing hashes of 0 cells of `\sky130_fd_sc_hd__clkbuf_2'.
+Finding duplicate cells in `\sky130_fd_sc_hd__clkbuf_2'.
+Finding identical cells in module `\sky130_fd_sc_hd__clkbuf_16'.
+Computing hashes of 0 cells of `\sky130_fd_sc_hd__clkbuf_16'.
+Finding duplicate cells in `\sky130_fd_sc_hd__clkbuf_16'.
+Finding identical cells in module `\sky130_fd_sc_hd__clkbuf_1'.
+Computing hashes of 0 cells of `\sky130_fd_sc_hd__clkbuf_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__clkbuf_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__nand2_1'.
+Computing hashes of 3 cells of `\sky130_fd_sc_hd__nand2_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__nand2_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__o21ai_1'.
+Computing hashes of 5 cells of `\sky130_fd_sc_hd__o21ai_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__o21ai_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__a31oi_2'.
+Computing hashes of 9 cells of `\sky130_fd_sc_hd__a31oi_2'.
+Finding duplicate cells in `\sky130_fd_sc_hd__a31oi_2'.
+Finding identical cells in module `\sky130_fd_sc_hd__and3b_1'.
+Computing hashes of 3 cells of `\sky130_fd_sc_hd__and3b_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__and3b_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__xnor2_1'.
+Computing hashes of 5 cells of `\sky130_fd_sc_hd__xnor2_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__xnor2_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__dfxtp_1'.
+Computing hashes of 1 cells of `\sky130_fd_sc_hd__dfxtp_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__dfxtp_1'.
+Removed a total of 0 cells.
+
+5.7.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \sky130_fd_sc_hd__and3_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__o31a_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__nand3_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__a21oi_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__dlymetal6s2s_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__buf_2..
+Finding unused cells or wires in module \sky130_fd_sc_hd__a21o_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__and2_2..
+Finding unused cells or wires in module \sky130_fd_sc_hd__and2_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__dlygate4sd3_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__xor2_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__buf_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__o21a_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__o311a_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__nor2_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__or2_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__clkbuf_8..
+Finding unused cells or wires in module \tiny_pipe..
+Finding unused cells or wires in module \sky130_fd_sc_hd__clkbuf_2..
+Finding unused cells or wires in module \sky130_fd_sc_hd__clkbuf_16..
+Finding unused cells or wires in module \sky130_fd_sc_hd__clkbuf_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__nand2_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__o21ai_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__a31oi_2..
+Finding unused cells or wires in module \sky130_fd_sc_hd__and3b_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__xnor2_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__dfxtp_1..
+Removed 0 unused cells and 3 unused wires.
+<suppressed ~2 debug messages>
+
+5.7.7. Executing OPT_EXPR pass (perform const folding).
+Optimizing module sky130_fd_sc_hd__and3_1.
+Optimizing module sky130_fd_sc_hd__o31a_1.
+Optimizing module sky130_fd_sc_hd__nand3_1.
+Optimizing module sky130_fd_sc_hd__a21oi_1.
+Optimizing module sky130_fd_sc_hd__dlymetal6s2s_1.
+Optimizing module sky130_fd_sc_hd__buf_2.
+Optimizing module sky130_fd_sc_hd__a21o_1.
+Optimizing module sky130_fd_sc_hd__and2_2.
+Optimizing module sky130_fd_sc_hd__and2_1.
+Optimizing module sky130_fd_sc_hd__dlygate4sd3_1.
+Optimizing module sky130_fd_sc_hd__xor2_1.
+Optimizing module sky130_fd_sc_hd__buf_1.
+Optimizing module sky130_fd_sc_hd__o21a_1.
+Optimizing module sky130_fd_sc_hd__o311a_1.
+Optimizing module sky130_fd_sc_hd__nor2_1.
+Optimizing module sky130_fd_sc_hd__or2_1.
+Optimizing module sky130_fd_sc_hd__clkbuf_8.
+Optimizing module tiny_pipe.
+Optimizing module sky130_fd_sc_hd__clkbuf_2.
+Optimizing module sky130_fd_sc_hd__clkbuf_16.
+Optimizing module sky130_fd_sc_hd__clkbuf_1.
+Optimizing module sky130_fd_sc_hd__nand2_1.
+Optimizing module sky130_fd_sc_hd__o21ai_1.
+Optimizing module sky130_fd_sc_hd__a31oi_2.
+Optimizing module sky130_fd_sc_hd__and3b_1.
+Optimizing module sky130_fd_sc_hd__xnor2_1.
+Optimizing module sky130_fd_sc_hd__dfxtp_1.
+
+5.7.8. Rerunning OPT passes. (Maybe there is more to do..)
+
+5.7.9. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \sky130_fd_sc_hd__and3_1..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__o31a_1..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__nand3_1..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__a21oi_1..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__dlymetal6s2s_1..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__buf_2..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__a21o_1..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__and2_2..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__and2_1..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__dlygate4sd3_1..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__xor2_1..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__buf_1..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__o21a_1..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__o311a_1..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__nor2_1..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__or2_1..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__clkbuf_8..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \tiny_pipe..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__clkbuf_2..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__clkbuf_16..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__clkbuf_1..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__nand2_1..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__o21ai_1..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__a31oi_2..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__and3b_1..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__xnor2_1..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \sky130_fd_sc_hd__dfxtp_1..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+5.7.10. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \sky130_fd_sc_hd__and3_1.
+  Optimizing cells in module \sky130_fd_sc_hd__o31a_1.
+  Optimizing cells in module \sky130_fd_sc_hd__nand3_1.
+  Optimizing cells in module \sky130_fd_sc_hd__a21oi_1.
+  Optimizing cells in module \sky130_fd_sc_hd__dlymetal6s2s_1.
+  Optimizing cells in module \sky130_fd_sc_hd__buf_2.
+  Optimizing cells in module \sky130_fd_sc_hd__a21o_1.
+  Optimizing cells in module \sky130_fd_sc_hd__and2_2.
+  Optimizing cells in module \sky130_fd_sc_hd__and2_1.
+  Optimizing cells in module \sky130_fd_sc_hd__dlygate4sd3_1.
+  Optimizing cells in module \sky130_fd_sc_hd__xor2_1.
+  Optimizing cells in module \sky130_fd_sc_hd__buf_1.
+  Optimizing cells in module \sky130_fd_sc_hd__o21a_1.
+  Optimizing cells in module \sky130_fd_sc_hd__o311a_1.
+  Optimizing cells in module \sky130_fd_sc_hd__nor2_1.
+  Optimizing cells in module \sky130_fd_sc_hd__or2_1.
+  Optimizing cells in module \sky130_fd_sc_hd__clkbuf_8.
+  Optimizing cells in module \tiny_pipe.
+  Optimizing cells in module \sky130_fd_sc_hd__clkbuf_2.
+  Optimizing cells in module \sky130_fd_sc_hd__clkbuf_16.
+  Optimizing cells in module \sky130_fd_sc_hd__clkbuf_1.
+  Optimizing cells in module \sky130_fd_sc_hd__nand2_1.
+  Optimizing cells in module \sky130_fd_sc_hd__o21ai_1.
+  Optimizing cells in module \sky130_fd_sc_hd__a31oi_2.
+  Optimizing cells in module \sky130_fd_sc_hd__and3b_1.
+  Optimizing cells in module \sky130_fd_sc_hd__xnor2_1.
+  Optimizing cells in module \sky130_fd_sc_hd__dfxtp_1.
+Performed a total of 0 changes.
+
+5.7.11. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\sky130_fd_sc_hd__and3_1'.
+Computing hashes of 2 cells of `\sky130_fd_sc_hd__and3_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__and3_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__o31a_1'.
+Computing hashes of 5 cells of `\sky130_fd_sc_hd__o31a_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__o31a_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__nand3_1'.
+Computing hashes of 5 cells of `\sky130_fd_sc_hd__nand3_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__nand3_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__a21oi_1'.
+Computing hashes of 6 cells of `\sky130_fd_sc_hd__a21oi_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__a21oi_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__dlymetal6s2s_1'.
+Computing hashes of 0 cells of `\sky130_fd_sc_hd__dlymetal6s2s_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__dlymetal6s2s_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__buf_2'.
+Computing hashes of 0 cells of `\sky130_fd_sc_hd__buf_2'.
+Finding duplicate cells in `\sky130_fd_sc_hd__buf_2'.
+Finding identical cells in module `\sky130_fd_sc_hd__a21o_1'.
+Computing hashes of 2 cells of `\sky130_fd_sc_hd__a21o_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__a21o_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__and2_2'.
+Computing hashes of 1 cells of `\sky130_fd_sc_hd__and2_2'.
+Finding duplicate cells in `\sky130_fd_sc_hd__and2_2'.
+Finding identical cells in module `\sky130_fd_sc_hd__and2_1'.
+Computing hashes of 1 cells of `\sky130_fd_sc_hd__and2_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__and2_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__dlygate4sd3_1'.
+Computing hashes of 0 cells of `\sky130_fd_sc_hd__dlygate4sd3_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__dlygate4sd3_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__xor2_1'.
+Computing hashes of 5 cells of `\sky130_fd_sc_hd__xor2_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__xor2_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__buf_1'.
+Computing hashes of 0 cells of `\sky130_fd_sc_hd__buf_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__buf_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__o21a_1'.
+Computing hashes of 3 cells of `\sky130_fd_sc_hd__o21a_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__o21a_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__o311a_1'.
+Computing hashes of 8 cells of `\sky130_fd_sc_hd__o311a_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__o311a_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__nor2_1'.
+Computing hashes of 3 cells of `\sky130_fd_sc_hd__nor2_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__nor2_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__or2_1'.
+Computing hashes of 1 cells of `\sky130_fd_sc_hd__or2_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__or2_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__clkbuf_8'.
+Computing hashes of 0 cells of `\sky130_fd_sc_hd__clkbuf_8'.
+Finding duplicate cells in `\sky130_fd_sc_hd__clkbuf_8'.
+Finding identical cells in module `\tiny_pipe'.
+Computing hashes of 136 cells of `\tiny_pipe'.
+Finding duplicate cells in `\tiny_pipe'.
+Finding identical cells in module `\sky130_fd_sc_hd__clkbuf_2'.
+Computing hashes of 0 cells of `\sky130_fd_sc_hd__clkbuf_2'.
+Finding duplicate cells in `\sky130_fd_sc_hd__clkbuf_2'.
+Finding identical cells in module `\sky130_fd_sc_hd__clkbuf_16'.
+Computing hashes of 0 cells of `\sky130_fd_sc_hd__clkbuf_16'.
+Finding duplicate cells in `\sky130_fd_sc_hd__clkbuf_16'.
+Finding identical cells in module `\sky130_fd_sc_hd__clkbuf_1'.
+Computing hashes of 0 cells of `\sky130_fd_sc_hd__clkbuf_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__clkbuf_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__nand2_1'.
+Computing hashes of 3 cells of `\sky130_fd_sc_hd__nand2_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__nand2_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__o21ai_1'.
+Computing hashes of 5 cells of `\sky130_fd_sc_hd__o21ai_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__o21ai_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__a31oi_2'.
+Computing hashes of 9 cells of `\sky130_fd_sc_hd__a31oi_2'.
+Finding duplicate cells in `\sky130_fd_sc_hd__a31oi_2'.
+Finding identical cells in module `\sky130_fd_sc_hd__and3b_1'.
+Computing hashes of 3 cells of `\sky130_fd_sc_hd__and3b_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__and3b_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__xnor2_1'.
+Computing hashes of 5 cells of `\sky130_fd_sc_hd__xnor2_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__xnor2_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__dfxtp_1'.
+Computing hashes of 1 cells of `\sky130_fd_sc_hd__dfxtp_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__dfxtp_1'.
+Removed a total of 0 cells.
+
+5.7.12. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \sky130_fd_sc_hd__and3_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__o31a_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__nand3_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__a21oi_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__dlymetal6s2s_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__buf_2..
+Finding unused cells or wires in module \sky130_fd_sc_hd__a21o_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__and2_2..
+Finding unused cells or wires in module \sky130_fd_sc_hd__and2_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__dlygate4sd3_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__xor2_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__buf_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__o21a_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__o311a_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__nor2_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__or2_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__clkbuf_8..
+Finding unused cells or wires in module \tiny_pipe..
+Finding unused cells or wires in module \sky130_fd_sc_hd__clkbuf_2..
+Finding unused cells or wires in module \sky130_fd_sc_hd__clkbuf_16..
+Finding unused cells or wires in module \sky130_fd_sc_hd__clkbuf_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__nand2_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__o21ai_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__a31oi_2..
+Finding unused cells or wires in module \sky130_fd_sc_hd__and3b_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__xnor2_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__dfxtp_1..
+
+5.7.13. Executing OPT_EXPR pass (perform const folding).
+Optimizing module sky130_fd_sc_hd__and3_1.
+Optimizing module sky130_fd_sc_hd__o31a_1.
+Optimizing module sky130_fd_sc_hd__nand3_1.
+Optimizing module sky130_fd_sc_hd__a21oi_1.
+Optimizing module sky130_fd_sc_hd__dlymetal6s2s_1.
+Optimizing module sky130_fd_sc_hd__buf_2.
+Optimizing module sky130_fd_sc_hd__a21o_1.
+Optimizing module sky130_fd_sc_hd__and2_2.
+Optimizing module sky130_fd_sc_hd__and2_1.
+Optimizing module sky130_fd_sc_hd__dlygate4sd3_1.
+Optimizing module sky130_fd_sc_hd__xor2_1.
+Optimizing module sky130_fd_sc_hd__buf_1.
+Optimizing module sky130_fd_sc_hd__o21a_1.
+Optimizing module sky130_fd_sc_hd__o311a_1.
+Optimizing module sky130_fd_sc_hd__nor2_1.
+Optimizing module sky130_fd_sc_hd__or2_1.
+Optimizing module sky130_fd_sc_hd__clkbuf_8.
+Optimizing module tiny_pipe.
+Optimizing module sky130_fd_sc_hd__clkbuf_2.
+Optimizing module sky130_fd_sc_hd__clkbuf_16.
+Optimizing module sky130_fd_sc_hd__clkbuf_1.
+Optimizing module sky130_fd_sc_hd__nand2_1.
+Optimizing module sky130_fd_sc_hd__o21ai_1.
+Optimizing module sky130_fd_sc_hd__a31oi_2.
+Optimizing module sky130_fd_sc_hd__and3b_1.
+Optimizing module sky130_fd_sc_hd__xnor2_1.
+Optimizing module sky130_fd_sc_hd__dfxtp_1.
+
+5.7.14. Finished fast OPT passes. (There is nothing left to do.)
+
+5.8. Executing WREDUCE pass (reducing word size of cells).
+
+5.9. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \sky130_fd_sc_hd__and3_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__o31a_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__nand3_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__a21oi_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__dlymetal6s2s_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__buf_2..
+Finding unused cells or wires in module \sky130_fd_sc_hd__a21o_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__and2_2..
+Finding unused cells or wires in module \sky130_fd_sc_hd__and2_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__dlygate4sd3_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__xor2_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__buf_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__o21a_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__o311a_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__nor2_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__or2_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__clkbuf_8..
+Finding unused cells or wires in module \tiny_pipe..
+Finding unused cells or wires in module \sky130_fd_sc_hd__clkbuf_2..
+Finding unused cells or wires in module \sky130_fd_sc_hd__clkbuf_16..
+Finding unused cells or wires in module \sky130_fd_sc_hd__clkbuf_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__nand2_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__o21ai_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__a31oi_2..
+Finding unused cells or wires in module \sky130_fd_sc_hd__and3b_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__xnor2_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__dfxtp_1..
+
+5.10. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+5.11. Executing OPT pass (performing simple optimizations).
+
+5.11.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module sky130_fd_sc_hd__and3_1.
+Optimizing module sky130_fd_sc_hd__o31a_1.
+Optimizing module sky130_fd_sc_hd__nand3_1.
+Optimizing module sky130_fd_sc_hd__a21oi_1.
+Optimizing module sky130_fd_sc_hd__dlymetal6s2s_1.
+Optimizing module sky130_fd_sc_hd__buf_2.
+Optimizing module sky130_fd_sc_hd__a21o_1.
+Optimizing module sky130_fd_sc_hd__and2_2.
+Optimizing module sky130_fd_sc_hd__and2_1.
+Optimizing module sky130_fd_sc_hd__dlygate4sd3_1.
+Optimizing module sky130_fd_sc_hd__xor2_1.
+Optimizing module sky130_fd_sc_hd__buf_1.
+Optimizing module sky130_fd_sc_hd__o21a_1.
+Optimizing module sky130_fd_sc_hd__o311a_1.
+Optimizing module sky130_fd_sc_hd__nor2_1.
+Optimizing module sky130_fd_sc_hd__or2_1.
+Optimizing module sky130_fd_sc_hd__clkbuf_8.
+Optimizing module tiny_pipe.
+Optimizing module sky130_fd_sc_hd__clkbuf_2.
+Optimizing module sky130_fd_sc_hd__clkbuf_16.
+Optimizing module sky130_fd_sc_hd__clkbuf_1.
+Optimizing module sky130_fd_sc_hd__nand2_1.
+Optimizing module sky130_fd_sc_hd__o21ai_1.
+Optimizing module sky130_fd_sc_hd__a31oi_2.
+Optimizing module sky130_fd_sc_hd__and3b_1.
+Optimizing module sky130_fd_sc_hd__xnor2_1.
+Optimizing module sky130_fd_sc_hd__dfxtp_1.
+
+5.11.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\sky130_fd_sc_hd__and3_1'.
+Computing hashes of 2 cells of `\sky130_fd_sc_hd__and3_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__and3_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__o31a_1'.
+Computing hashes of 5 cells of `\sky130_fd_sc_hd__o31a_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__o31a_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__nand3_1'.
+Computing hashes of 5 cells of `\sky130_fd_sc_hd__nand3_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__nand3_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__a21oi_1'.
+Computing hashes of 6 cells of `\sky130_fd_sc_hd__a21oi_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__a21oi_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__dlymetal6s2s_1'.
+Computing hashes of 0 cells of `\sky130_fd_sc_hd__dlymetal6s2s_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__dlymetal6s2s_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__buf_2'.
+Computing hashes of 0 cells of `\sky130_fd_sc_hd__buf_2'.
+Finding duplicate cells in `\sky130_fd_sc_hd__buf_2'.
+Finding identical cells in module `\sky130_fd_sc_hd__a21o_1'.
+Computing hashes of 2 cells of `\sky130_fd_sc_hd__a21o_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__a21o_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__and2_2'.
+Computing hashes of 1 cells of `\sky130_fd_sc_hd__and2_2'.
+Finding duplicate cells in `\sky130_fd_sc_hd__and2_2'.
+Finding identical cells in module `\sky130_fd_sc_hd__and2_1'.
+Computing hashes of 1 cells of `\sky130_fd_sc_hd__and2_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__and2_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__dlygate4sd3_1'.
+Computing hashes of 0 cells of `\sky130_fd_sc_hd__dlygate4sd3_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__dlygate4sd3_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__xor2_1'.
+Computing hashes of 5 cells of `\sky130_fd_sc_hd__xor2_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__xor2_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__buf_1'.
+Computing hashes of 0 cells of `\sky130_fd_sc_hd__buf_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__buf_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__o21a_1'.
+Computing hashes of 3 cells of `\sky130_fd_sc_hd__o21a_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__o21a_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__o311a_1'.
+Computing hashes of 8 cells of `\sky130_fd_sc_hd__o311a_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__o311a_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__nor2_1'.
+Computing hashes of 3 cells of `\sky130_fd_sc_hd__nor2_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__nor2_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__or2_1'.
+Computing hashes of 1 cells of `\sky130_fd_sc_hd__or2_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__or2_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__clkbuf_8'.
+Computing hashes of 0 cells of `\sky130_fd_sc_hd__clkbuf_8'.
+Finding duplicate cells in `\sky130_fd_sc_hd__clkbuf_8'.
+Finding identical cells in module `\tiny_pipe'.
+Computing hashes of 136 cells of `\tiny_pipe'.
+Finding duplicate cells in `\tiny_pipe'.
+Finding identical cells in module `\sky130_fd_sc_hd__clkbuf_2'.
+Computing hashes of 0 cells of `\sky130_fd_sc_hd__clkbuf_2'.
+Finding duplicate cells in `\sky130_fd_sc_hd__clkbuf_2'.
+Finding identical cells in module `\sky130_fd_sc_hd__clkbuf_16'.
+Computing hashes of 0 cells of `\sky130_fd_sc_hd__clkbuf_16'.
+Finding duplicate cells in `\sky130_fd_sc_hd__clkbuf_16'.
+Finding identical cells in module `\sky130_fd_sc_hd__clkbuf_1'.
+Computing hashes of 0 cells of `\sky130_fd_sc_hd__clkbuf_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__clkbuf_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__nand2_1'.
+Computing hashes of 3 cells of `\sky130_fd_sc_hd__nand2_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__nand2_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__o21ai_1'.
+Computing hashes of 5 cells of `\sky130_fd_sc_hd__o21ai_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__o21ai_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__a31oi_2'.
+Computing hashes of 9 cells of `\sky130_fd_sc_hd__a31oi_2'.
+Finding duplicate cells in `\sky130_fd_sc_hd__a31oi_2'.
+Finding identical cells in module `\sky130_fd_sc_hd__and3b_1'.
+Computing hashes of 3 cells of `\sky130_fd_sc_hd__and3b_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__and3b_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__xnor2_1'.
+Computing hashes of 5 cells of `\sky130_fd_sc_hd__xnor2_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__xnor2_1'.
+Finding identical cells in module `\sky130_fd_sc_hd__dfxtp_1'.
+Computing hashes of 1 cells of `\sky130_fd_sc_hd__dfxtp_1'.
+Finding duplicate cells in `\sky130_fd_sc_hd__dfxtp_1'.
+Removed a total of 0 cells.
+
+5.11.3. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \sky130_fd_sc_hd__and3_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__o31a_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__nand3_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__a21oi_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__dlymetal6s2s_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__buf_2..
+Finding unused cells or wires in module \sky130_fd_sc_hd__a21o_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__and2_2..
+Finding unused cells or wires in module \sky130_fd_sc_hd__and2_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__dlygate4sd3_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__xor2_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__buf_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__o21a_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__o311a_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__nor2_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__or2_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__clkbuf_8..
+Finding unused cells or wires in module \tiny_pipe..
+Finding unused cells or wires in module \sky130_fd_sc_hd__clkbuf_2..
+Finding unused cells or wires in module \sky130_fd_sc_hd__clkbuf_16..
+Finding unused cells or wires in module \sky130_fd_sc_hd__clkbuf_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__nand2_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__o21ai_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__a31oi_2..
+Finding unused cells or wires in module \sky130_fd_sc_hd__and3b_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__xnor2_1..
+Finding unused cells or wires in module \sky130_fd_sc_hd__dfxtp_1..
+
+5.11.4. Finished fast OPT passes.
+
+5.12. Executing SORT pass.
+
+5.13. Printing statistics.
+
+=== sky130_fd_sc_hd__a21o_1 ===
+
+        +----------Local Count, excluding submodules.
+        | 
+        5 wires
+        5 wire bits
+        4 public wires
+        4 public wire bits
+        4 ports
+        4 port bits
+        2 cells
+        1   $_AND_
+        1   $_OR_
+
+=== sky130_fd_sc_hd__a21oi_1 ===
+
+        +----------Local Count, excluding submodules.
+        | 
+        9 wires
+        9 wire bits
+        4 public wires
+        4 public wire bits
+        4 ports
+        4 port bits
+        6 cells
+        2   $_AND_
+        3   $_NOT_
+        1   $_OR_
+
+=== sky130_fd_sc_hd__a31oi_2 ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       13 wires
+       13 wire bits
+        5 public wires
+        5 public wire bits
+        5 ports
+        5 port bits
+        9 cells
+        3   $_AND_
+        4   $_NOT_
+        2   $_OR_
+
+=== sky130_fd_sc_hd__and2_1 ===
+
+        +----------Local Count, excluding submodules.
+        | 
+        3 wires
+        3 wire bits
+        3 public wires
+        3 public wire bits
+        3 ports
+        3 port bits
+        1 cells
+        1   $_AND_
+
+=== sky130_fd_sc_hd__and2_2 ===
+
+        +----------Local Count, excluding submodules.
+        | 
+        3 wires
+        3 wire bits
+        3 public wires
+        3 public wire bits
+        3 ports
+        3 port bits
+        1 cells
+        1   $_AND_
+
+=== sky130_fd_sc_hd__and3_1 ===
+
+        +----------Local Count, excluding submodules.
+        | 
+        5 wires
+        5 wire bits
+        4 public wires
+        4 public wire bits
+        4 ports
+        4 port bits
+        2 cells
+        2   $_AND_
+
+=== sky130_fd_sc_hd__and3b_1 ===
+
+        +----------Local Count, excluding submodules.
+        | 
+        6 wires
+        6 wire bits
+        4 public wires
+        4 public wire bits
+        4 ports
+        4 port bits
+        3 cells
+        2   $_AND_
+        1   $_NOT_
+
+=== sky130_fd_sc_hd__buf_1 ===
+
+        +----------Local Count, excluding submodules.
+        | 
+        2 wires
+        2 wire bits
+        2 public wires
+        2 public wire bits
+        2 ports
+        2 port bits
+
+=== sky130_fd_sc_hd__buf_2 ===
+
+        +----------Local Count, excluding submodules.
+        | 
+        2 wires
+        2 wire bits
+        2 public wires
+        2 public wire bits
+        2 ports
+        2 port bits
+
+=== sky130_fd_sc_hd__clkbuf_1 ===
+
+        +----------Local Count, excluding submodules.
+        | 
+        2 wires
+        2 wire bits
+        2 public wires
+        2 public wire bits
+        2 ports
+        2 port bits
+
+=== sky130_fd_sc_hd__clkbuf_16 ===
+
+        +----------Local Count, excluding submodules.
+        | 
+        2 wires
+        2 wire bits
+        2 public wires
+        2 public wire bits
+        2 ports
+        2 port bits
+
+=== sky130_fd_sc_hd__clkbuf_2 ===
+
+        +----------Local Count, excluding submodules.
+        | 
+        2 wires
+        2 wire bits
+        2 public wires
+        2 public wire bits
+        2 ports
+        2 port bits
+
+=== sky130_fd_sc_hd__clkbuf_8 ===
+
+        +----------Local Count, excluding submodules.
+        | 
+        2 wires
+        2 wire bits
+        2 public wires
+        2 public wire bits
+        2 ports
+        2 port bits
+
+=== sky130_fd_sc_hd__dfxtp_1 ===
+
+        +----------Local Count, excluding submodules.
+        | 
+        4 wires
+        4 wire bits
+        4 public wires
+        4 public wire bits
+        3 ports
+        3 port bits
+        1 cells
+        1   $_DFF_P_
+
+=== sky130_fd_sc_hd__dlygate4sd3_1 ===
+
+        +----------Local Count, excluding submodules.
+        | 
+        2 wires
+        2 wire bits
+        2 public wires
+        2 public wire bits
+        2 ports
+        2 port bits
+
+=== sky130_fd_sc_hd__dlymetal6s2s_1 ===
+
+        +----------Local Count, excluding submodules.
+        | 
+        2 wires
+        2 wire bits
+        2 public wires
+        2 public wire bits
+        2 ports
+        2 port bits
+
+=== sky130_fd_sc_hd__nand2_1 ===
+
+        +----------Local Count, excluding submodules.
+        | 
+        5 wires
+        5 wire bits
+        3 public wires
+        3 public wire bits
+        3 ports
+        3 port bits
+        3 cells
+        2   $_NOT_
+        1   $_OR_
+
+=== sky130_fd_sc_hd__nand3_1 ===
+
+        +----------Local Count, excluding submodules.
+        | 
+        8 wires
+        8 wire bits
+        4 public wires
+        4 public wire bits
+        4 ports
+        4 port bits
+        5 cells
+        3   $_NOT_
+        2   $_OR_
+
+=== sky130_fd_sc_hd__nor2_1 ===
+
+        +----------Local Count, excluding submodules.
+        | 
+        5 wires
+        5 wire bits
+        3 public wires
+        3 public wire bits
+        3 ports
+        3 port bits
+        3 cells
+        1   $_AND_
+        2   $_NOT_
+
+=== sky130_fd_sc_hd__o21a_1 ===
+
+        +----------Local Count, excluding submodules.
+        | 
+        6 wires
+        6 wire bits
+        4 public wires
+        4 public wire bits
+        4 ports
+        4 port bits
+        3 cells
+        2   $_AND_
+        1   $_OR_
+
+=== sky130_fd_sc_hd__o21ai_1 ===
+
+        +----------Local Count, excluding submodules.
+        | 
+        8 wires
+        8 wire bits
+        4 public wires
+        4 public wire bits
+        4 ports
+        4 port bits
+        5 cells
+        1   $_AND_
+        3   $_NOT_
+        1   $_OR_
+
+=== sky130_fd_sc_hd__o311a_1 ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       13 wires
+       13 wire bits
+        6 public wires
+        6 public wire bits
+        6 ports
+        6 port bits
+        8 cells
+        6   $_AND_
+        2   $_OR_
+
+=== sky130_fd_sc_hd__o31a_1 ===
+
+        +----------Local Count, excluding submodules.
+        | 
+        9 wires
+        9 wire bits
+        5 public wires
+        5 public wire bits
+        5 ports
+        5 port bits
+        5 cells
+        3   $_AND_
+        2   $_OR_
+
+=== sky130_fd_sc_hd__or2_1 ===
+
+        +----------Local Count, excluding submodules.
+        | 
+        3 wires
+        3 wire bits
+        3 public wires
+        3 public wire bits
+        3 ports
+        3 port bits
+        1 cells
+        1   $_OR_
+
+=== sky130_fd_sc_hd__xnor2_1 ===
+
+        +----------Local Count, excluding submodules.
+        | 
+        7 wires
+        7 wire bits
+        3 public wires
+        3 public wire bits
+        3 ports
+        3 port bits
+        5 cells
+        2   $_AND_
+        2   $_NOT_
+        1   $_OR_
+
+=== sky130_fd_sc_hd__xor2_1 ===
+
+        +----------Local Count, excluding submodules.
+        | 
+        7 wires
+        7 wire bits
+        3 public wires
+        3 public wire bits
+        3 ports
+        3 port bits
+        5 cells
+        2   $_AND_
+        2   $_NOT_
+        1   $_OR_
+
+=== tiny_pipe ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      134 wires
+      155 wire bits
+      134 public wires
+      155 public wire bits
+        7 ports
+       28 port bits
+      136 submodules
+        3   sky130_fd_sc_hd__a21o_1
+        4   sky130_fd_sc_hd__a21oi_1
+        1   sky130_fd_sc_hd__a31oi_2
+       21   sky130_fd_sc_hd__and2_1
+        1   sky130_fd_sc_hd__and2_2
+        4   sky130_fd_sc_hd__and3_1
+        1   sky130_fd_sc_hd__and3b_1
+        1   sky130_fd_sc_hd__buf_1
+        9   sky130_fd_sc_hd__buf_2
+       17   sky130_fd_sc_hd__clkbuf_1
+        3   sky130_fd_sc_hd__clkbuf_16
+        1   sky130_fd_sc_hd__clkbuf_2
+       26   sky130_fd_sc_hd__dfxtp_1
+        4   sky130_fd_sc_hd__dlygate4sd3_1
+        1   sky130_fd_sc_hd__dlymetal6s2s_1
+       11   sky130_fd_sc_hd__nand2_1
+        2   sky130_fd_sc_hd__nand3_1
+        2   sky130_fd_sc_hd__nor2_1
+        1   sky130_fd_sc_hd__o21a_1
+        4   sky130_fd_sc_hd__o21ai_1
+        1   sky130_fd_sc_hd__o311a_1
+        1   sky130_fd_sc_hd__o31a_1
+        8   sky130_fd_sc_hd__or2_1
+        5   sky130_fd_sc_hd__xnor2_1
+        4   sky130_fd_sc_hd__xor2_1
+
+=== design hierarchy ===
+
+        +----------Count including submodules.
+        | 
+      236 tiny_pipe
+        2 sky130_fd_sc_hd__a21o_1
+        6 sky130_fd_sc_hd__a21oi_1
+        9 sky130_fd_sc_hd__a31oi_2
+        1 sky130_fd_sc_hd__and2_1
+        1 sky130_fd_sc_hd__and2_2
+        2 sky130_fd_sc_hd__and3_1
+        3 sky130_fd_sc_hd__and3b_1
+        1 sky130_fd_sc_hd__dfxtp_1
+        3 sky130_fd_sc_hd__nand2_1
+        5 sky130_fd_sc_hd__nand3_1
+        3 sky130_fd_sc_hd__nor2_1
+        3 sky130_fd_sc_hd__o21a_1
+        5 sky130_fd_sc_hd__o21ai_1
+        8 sky130_fd_sc_hd__o311a_1
+        5 sky130_fd_sc_hd__o31a_1
+        1 sky130_fd_sc_hd__or2_1
+        5 sky130_fd_sc_hd__xnor2_1
+        5 sky130_fd_sc_hd__xor2_1
+
+        +----------Count including submodules.
+        | 
+      694 wires
+      715 wire bits
+      558 public wires
+      579 public wire bits
+      405 ports
+      426 port bits
+        - memories
+        - memory bits
+        - processes
+      236 cells
+       81   $_AND_
+       26   $_DFF_P_
+       79   $_NOT_
+       50   $_OR_
+      136 submodules
+        3   sky130_fd_sc_hd__a21o_1
+        4   sky130_fd_sc_hd__a21oi_1
+        1   sky130_fd_sc_hd__a31oi_2
+       21   sky130_fd_sc_hd__and2_1
+        1   sky130_fd_sc_hd__and2_2
+        4   sky130_fd_sc_hd__and3_1
+        1   sky130_fd_sc_hd__and3b_1
+        1   sky130_fd_sc_hd__buf_1
+        9   sky130_fd_sc_hd__buf_2
+       17   sky130_fd_sc_hd__clkbuf_1
+        3   sky130_fd_sc_hd__clkbuf_16
+        1   sky130_fd_sc_hd__clkbuf_2
+       26   sky130_fd_sc_hd__dfxtp_1
+        4   sky130_fd_sc_hd__dlygate4sd3_1
+        1   sky130_fd_sc_hd__dlymetal6s2s_1
+       11   sky130_fd_sc_hd__nand2_1
+        2   sky130_fd_sc_hd__nand3_1
+        2   sky130_fd_sc_hd__nor2_1
+        1   sky130_fd_sc_hd__o21a_1
+        4   sky130_fd_sc_hd__o21ai_1
+        1   sky130_fd_sc_hd__o311a_1
+        1   sky130_fd_sc_hd__o31a_1
+        8   sky130_fd_sc_hd__or2_1
+        5   sky130_fd_sc_hd__xnor2_1
+        4   sky130_fd_sc_hd__xor2_1
+
+5.14. Executing CHECK pass (checking for obvious problems).
+Checking module sky130_fd_sc_hd__a21o_1...
+Checking module sky130_fd_sc_hd__a21oi_1...
+Checking module sky130_fd_sc_hd__a31oi_2...
+Checking module sky130_fd_sc_hd__and2_1...
+Checking module sky130_fd_sc_hd__and2_2...
+Checking module sky130_fd_sc_hd__and3_1...
+Checking module sky130_fd_sc_hd__and3b_1...
+Checking module sky130_fd_sc_hd__buf_1...
+Checking module sky130_fd_sc_hd__buf_2...
+Checking module sky130_fd_sc_hd__clkbuf_1...
+Checking module sky130_fd_sc_hd__clkbuf_16...
+Checking module sky130_fd_sc_hd__clkbuf_2...
+Checking module sky130_fd_sc_hd__clkbuf_8...
+Checking module sky130_fd_sc_hd__dfxtp_1...
+Checking module sky130_fd_sc_hd__dlygate4sd3_1...
+Checking module sky130_fd_sc_hd__dlymetal6s2s_1...
+Checking module sky130_fd_sc_hd__nand2_1...
+Checking module sky130_fd_sc_hd__nand3_1...
+Checking module sky130_fd_sc_hd__nor2_1...
+Checking module sky130_fd_sc_hd__o21a_1...
+Checking module sky130_fd_sc_hd__o21ai_1...
+Checking module sky130_fd_sc_hd__o311a_1...
+Checking module sky130_fd_sc_hd__o31a_1...
+Checking module sky130_fd_sc_hd__or2_1...
+Checking module sky130_fd_sc_hd__xnor2_1...
+Checking module sky130_fd_sc_hd__xor2_1...
+Checking module tiny_pipe...
+Found and reported 0 problems.
+
+6. Executing FLATTEN pass (flatten design).
+Deleting now unused module sky130_fd_sc_hd__a21o_1.
+Deleting now unused module sky130_fd_sc_hd__a21oi_1.
+Deleting now unused module sky130_fd_sc_hd__a31oi_2.
+Deleting now unused module sky130_fd_sc_hd__and2_1.
+Deleting now unused module sky130_fd_sc_hd__and2_2.
+Deleting now unused module sky130_fd_sc_hd__and3_1.
+Deleting now unused module sky130_fd_sc_hd__and3b_1.
+Deleting now unused module sky130_fd_sc_hd__buf_1.
+Deleting now unused module sky130_fd_sc_hd__buf_2.
+Deleting now unused module sky130_fd_sc_hd__clkbuf_1.
+Deleting now unused module sky130_fd_sc_hd__clkbuf_16.
+Deleting now unused module sky130_fd_sc_hd__clkbuf_2.
+Deleting now unused module sky130_fd_sc_hd__clkbuf_8.
+Deleting now unused module sky130_fd_sc_hd__dfxtp_1.
+Deleting now unused module sky130_fd_sc_hd__dlygate4sd3_1.
+Deleting now unused module sky130_fd_sc_hd__dlymetal6s2s_1.
+Deleting now unused module sky130_fd_sc_hd__nand2_1.
+Deleting now unused module sky130_fd_sc_hd__nand3_1.
+Deleting now unused module sky130_fd_sc_hd__nor2_1.
+Deleting now unused module sky130_fd_sc_hd__o21a_1.
+Deleting now unused module sky130_fd_sc_hd__o21ai_1.
+Deleting now unused module sky130_fd_sc_hd__o311a_1.
+Deleting now unused module sky130_fd_sc_hd__o31a_1.
+Deleting now unused module sky130_fd_sc_hd__or2_1.
+Deleting now unused module sky130_fd_sc_hd__xnor2_1.
+Deleting now unused module sky130_fd_sc_hd__xor2_1.
+<suppressed ~136 debug messages>
+
+7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tiny_pipe..
+Removed 0 unused cells and 74 unused wires.
+<suppressed ~1 debug messages>
+Renaming module \tiny_pipe to \gate.
+
+8. Executing EQUIV_MAKE pass (creating equiv checking module).
+Presumably equivalent wires: v1_q_gold (\v1_q_gold), v1_q_gate (\_165_.IQ_gate) -> v1_q
+Presumably equivalent wires: rst_n_gold (\rst_n_gold), rst_n_gate (\rst_n_gate) -> rst_n
+Presumably equivalent wires: out_y_gold (\out_y_gold), out_y_gate ({ \_164_.IQ_gate \_163_.IQ_gate \_162_.IQ_gate \_161_.IQ_gate \_160_.IQ_gate \_159_.IQ_gate \_158_.IQ_gate \_157_.IQ_gate }) -> out_y
+Presumably equivalent wires: out_valid_gold (\out_valid_gold), out_valid_gate (\_156_.IQ_gate) -> out_valid
+Presumably equivalent wires: in_valid_gold (\in_valid_gold), in_valid_gate (\in_valid_gate) -> in_valid
+Presumably equivalent wires: in_b_gold (\in_b_gold), in_b_gate (\in_b_gate) -> in_b
+Presumably equivalent wires: in_a_gold (\in_a_gold), in_a_gate (\in_a_gate) -> in_a
+Presumably equivalent wires: clk_gold (\clk_gold), clk_gate (\clk_gate) -> clk
+Changing input S of cell $flow/pilot_tiny_macro/tiny_pipe.v:37$ternary$5_gold ($mux): \v1_q_gold -> \v1_q
+Changing input B of cell $procmux$10_gold ($mux): \v1_q_gold -> \v1_q
+
+9. Executing PREP pass.
+
+9.1. Executing HIERARCHY pass (managing design hierarchy).
+
+9.1.1. Analyzing design hierarchy..
+Top module:  \equiv
+
+9.1.2. Analyzing design hierarchy..
+Top module:  \equiv
+Removing unused module `\gate'.
+Removing unused module `\gold'.
+Removed 2 unused modules.
+
+9.2. Executing PROC pass (convert processes to netlists).
+
+9.2.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+9.2.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Removed a total of 0 dead cases.
+
+9.2.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 0 assignments to connections.
+
+9.2.4. Executing PROC_INIT pass (extract init attributes).
+
+9.2.5. Executing PROC_ARST pass (detect async resets in processes).
+
+9.2.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+
+9.2.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+
+9.2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+9.2.9. Executing PROC_DFF pass (convert process syncs to FFs).
+
+9.2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+9.2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+9.2.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module equiv.
+
+9.3. Executing FUTURE pass.
+
+9.4. Executing OPT_EXPR pass (perform const folding).
+Optimizing module equiv.
+
+9.5. Executing CHECK pass (checking for obvious problems).
+Checking module equiv...
+Found and reported 0 problems.
+
+9.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \equiv..
+
+9.7. Executing OPT pass (performing simple optimizations).
+
+9.7.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module equiv.
+
+9.7.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\equiv'.
+Computing hashes of 395 cells of `\equiv'.
+Finding duplicate cells in `\equiv'.
+Computing hashes of 367 cells of `\equiv'.
+Finding duplicate cells in `\equiv'.
+Computing hashes of 366 cells of `\equiv'.
+Finding duplicate cells in `\equiv'.
+<suppressed ~87 debug messages>
+Removed a total of 29 cells.
+
+9.7.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \equiv..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~11 debug messages>
+
+9.7.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \equiv.
+Performed a total of 0 changes.
+
+9.7.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\equiv'.
+Computing hashes of 366 cells of `\equiv'.
+Finding duplicate cells in `\equiv'.
+Removed a total of 0 cells.
+
+9.7.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \equiv..
+Removed 0 unused cells and 29 unused wires.
+<suppressed ~1 debug messages>
+
+9.7.7. Executing OPT_EXPR pass (perform const folding).
+Optimizing module equiv.
+
+9.7.8. Rerunning OPT passes. (Maybe there is more to do..)
+
+9.7.9. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \equiv..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~11 debug messages>
+
+9.7.10. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \equiv.
+Performed a total of 0 changes.
+
+9.7.11. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\equiv'.
+Computing hashes of 366 cells of `\equiv'.
+Finding duplicate cells in `\equiv'.
+Removed a total of 0 cells.
+
+9.7.12. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \equiv..
+
+9.7.13. Executing OPT_EXPR pass (perform const folding).
+Optimizing module equiv.
+
+9.7.14. Finished fast OPT passes. (There is nothing left to do.)
+
+9.8. Executing WREDUCE pass (reducing word size of cells).
+
+9.9. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \equiv..
+
+9.10. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+9.11. Executing OPT pass (performing simple optimizations).
+
+9.11.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module equiv.
+
+9.11.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\equiv'.
+Computing hashes of 366 cells of `\equiv'.
+Finding duplicate cells in `\equiv'.
+Removed a total of 0 cells.
+
+9.11.3. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \equiv..
+
+9.11.4. Finished fast OPT passes.
+
+9.12. Executing SORT pass.
+
+9.13. Printing statistics.
+
+=== equiv ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      617 wires
+      736 wire bits
+      504 public wires
+      595 public wire bits
+        7 ports
+       28 port bits
+      366 cells
+       80   $_AND_
+       26   $_DFF_P_
+       51   $_NOT_
+       50   $_OR_
+        1   $add
+        5   $dff
+       10   $equiv
+        6   $mux
+      136   $scopeinfo
+        1   $xor
+
+9.14. Executing CHECK pass (checking for obvious problems).
+Checking module equiv...
+Found and reported 0 problems.
+
+10. Executing EQUIV_SIMPLE pass.
+Found 10 unproven $equiv cells (3 groups) in equiv:
+  Trying to prove $equiv for \v1_q:
+    success!
+ Grouping SAT models for \out_y:
+  Trying to prove $equiv for \out_y [0]:
+ failed.
+  Trying to prove $equiv for \out_y [1]:
+ failed.
+  Trying to prove $equiv for \out_y [2]:
+ failed.
+  Trying to prove $equiv for \out_y [3]:
+ failed.
+  Trying to prove $equiv for \out_y [4]:
+ failed.
+  Trying to prove $equiv for \out_y [5]:
+ failed.
+  Trying to prove $equiv for \out_y [6]:
+ failed.
+  Trying to prove $equiv for \out_y [7]:
+ failed.
+  Trying to prove $equiv for \out_valid:
+ failed.
+Proved 1 previously unproven $equiv cells.
+
+11. Executing EQUIV_INDUCT pass.
+Found 9 unproven $equiv cells in module equiv:
+  Proving existence of base case for step 1. (3321 clauses over 1336 variables)
+  Proving induction step 1. (7161 clauses over 2827 variables)
+  Proof for induction step failed. Extending to next time step.
+  Proving existence of base case for step 2. (7162 clauses over 2827 variables)
+  Proving induction step 2. (11002 clauses over 4318 variables)
+  Proof for induction step holds. Entire workset of 9 cells proven!
+Proved 9 previously unproven $equiv cells.
+
+12. Executing EQUIV_STATUS pass.
+Found 10 $equiv cells in equiv:
+  Of those cells 10 are proven and 0 are unproven.
+  Equivalence successfully proven!
+
+End of script. Logfile hash: 159167c0f5, time: 0.08s, user: 0.07s, system: 0.02s, MEM: 24.50 MB peak
+Yosys 0.72+113 (git sha1 9e486d9dc, Release, Clang /usr/bin/clang++ 21.1.8)
+Time spent: 35% 2x read_liberty (0 sec), 15% 1x equiv_induct (0 sec), ...

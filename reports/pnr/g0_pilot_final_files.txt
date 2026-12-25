@@ -1,0 +1,21 @@
+total 104
+drwxr-xr-x 18 root root  4096 Thg 12 26 04:29 .
+drwxr-xr-x 78 root root  4096 Thg 12 26 04:29 ..
+drwxr-xr-x  2 root root  4096 Thg 12 26 04:29 def
+drwxr-xr-x  2 root root  4096 Thg 12 26 04:29 gds
+drwxr-xr-x  2 root root  4096 Thg 12 26 04:29 json_h
+drwxr-xr-x  2 root root  4096 Thg 12 26 04:29 klayout_gds
+drwxr-xr-x  2 root root  4096 Thg 12 26 04:29 lef
+drwxr-xr-x 11 root root  4096 Thg 12 26 04:29 lib
+drwxr-xr-x  2 root root  4096 Thg 12 26 04:29 mag
+drwxr-xr-x  2 root root  4096 Thg 12 26 04:29 mag_gds
+-rw-r--r--  1 root root 13986 Thg 12 26 04:29 metrics.csv
+-rw-r--r--  1 root root 16013 Thg 12 26 04:29 metrics.json
+drwxr-xr-x  2 root root  4096 Thg 12 26 04:29 nl
+drwxr-xr-x  2 root root  4096 Thg 12 26 04:29 odb
+drwxr-xr-x  2 root root  4096 Thg 12 26 04:29 pnl
+drwxr-xr-x  2 root root  4096 Thg 12 26 04:29 sdc
+drwxr-xr-x 11 root root  4096 Thg 12 26 04:29 sdf
+drwxr-xr-x  5 root root  4096 Thg 12 26 04:29 spef
+drwxr-xr-x  2 root root  4096 Thg 12 26 04:29 spice
+drwxr-xr-x  2 root root  4096 Thg 12 26 04:29 vh

@@ -1,0 +1,215 @@
+/tmp/sky130_tiny_pipe_timing.v:34: warning: Choosing typ expression.
+/tmp/sky130_tiny_pipe_timing.v:34: warning: Choosing typ expression.
+/tmp/sky130_tiny_pipe_timing.v:35: warning: Choosing typ expression.
+/tmp/sky130_tiny_pipe_timing.v:35: warning: Choosing typ expression.
+/tmp/sky130_tiny_pipe_timing.v:36: warning: Choosing typ expression.
+/tmp/sky130_tiny_pipe_timing.v:36: warning: Choosing typ expression.
+/tmp/sky130_tiny_pipe_timing.v:37: warning: Choosing typ expression.
+/tmp/sky130_tiny_pipe_timing.v:37: warning: Choosing typ expression.
+/tmp/sky130_tiny_pipe_timing.v:38: warning: Choosing typ expression.
+/tmp/sky130_tiny_pipe_timing.v:38: warning: Choosing typ expression.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._148_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._148_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._149_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._149_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._150_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._150_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._151_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._151_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._152_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._152_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._153_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._153_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._154_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._154_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._155_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._155_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._156_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._156_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._157_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._157_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._158_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._158_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._159_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._159_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._160_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._160_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._161_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._161_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._162_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._162_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._163_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._163_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._164_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._164_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._165_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._165_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._166_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._166_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._167_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._167_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._168_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._168_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._169_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._169_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._170_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._170_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._171_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._171_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._172_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._172_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:520: warning: $setuphold window in tb_tiny_pipe_gls.dut._173_ contains no simulation tick; these limits cannot trigger a violation.
+/tmp/sky130_tiny_pipe_timing.v:521: warning: $setuphold window in tb_tiny_pipe_gls.dut._173_ contains no simulation tick; these limits cannot trigger a violation.
+GLS_INFO: calling $sdf_annotate on /tmp/tiny_pipe_nom_tt_reordered.sdf
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:9: Chosen value not defined.
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:11: Chosen value not defined.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1088: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._148_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1089: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._148_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1105: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._149_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1106: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._149_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1122: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._150_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1123: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._150_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1139: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._151_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1140: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._151_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1156: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._152_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1157: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._152_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1173: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._153_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1174: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._153_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1190: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._154_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1191: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._154_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1207: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._155_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1208: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._155_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1224: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._156_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1225: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._156_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1241: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._157_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1242: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._157_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1258: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._158_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1259: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._158_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1275: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._159_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1276: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._159_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1292: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._160_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1293: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._160_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1309: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._161_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1310: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._161_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1326: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._162_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1327: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._162_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1343: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._163_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1344: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._163_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1360: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._164_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1361: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._164_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1377: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._165_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1378: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._165_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1394: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._166_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1395: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._166_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1411: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._167_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1412: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._167_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1428: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._168_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1429: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._168_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1445: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._169_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1446: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._169_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1462: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._170_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1463: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._170_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1479: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._171_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1480: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._171_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1496: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._172_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1497: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._172_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1513: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._173_.
+VPI ERROR: incompatible or late signed SETUPHOLD update
+SDF ERROR: /tmp/tiny_pipe_nom_tt_reordered.sdf:1514: SETUPHOLD limit update did not take effect in tb_tiny_pipe_gls.dut._173_.
+FF148_D_CHG: t=217ps D=0
+FF148_CLK_RISE: t=5317ps D=0 Q=x
+FF148_CK2Q: t=5643ps Q=0 delta=326ps
+FF148_CLK_RISE: t=15317ps D=0 Q=0
+FF148_CLK_RISE: t=25317ps D=0 Q=0
+GLS_MODE: FUNCTIONAL_CHECK
+FF148_CLK_RISE: t=35317ps D=0 Q=0
+FF148_D_CHG: t=40197ps D=1
+FF148_CLK_RISE: t=45317ps D=1 Q=0
+FF148_CK2Q: t=45673ps Q=1 delta=356ps
+GLS_EDGE: t=45808ps top_clk_rel=808ps out_valid=0 out_y=0x60
+GLS_EDGE: t=45810ps top_clk_rel=810ps out_valid=1 out_y=0x60
+GLS_EDGE: t=45810ps top_clk_rel=810ps out_valid=1 out_y=0x61
+GLS_EDGE: t=45814ps top_clk_rel=814ps out_valid=1 out_y=0x65
+GLS_OK: i=1 t=50000ps got=(1,0x65)
+FF148_D_CHG: t=50217ps D=0
+FF148_CLK_RISE: t=55317ps D=0 Q=1
+FF148_CK2Q: t=55643ps Q=0 delta=326ps
+GLS_EDGE: t=55777ps top_clk_rel=777ps out_valid=1 out_y=0x45
+GLS_EDGE: t=55778ps top_clk_rel=778ps out_valid=1 out_y=0x44
+GLS_EDGE: t=55781ps top_clk_rel=781ps out_valid=1 out_y=0x40
+GLS_EDGE: t=55808ps top_clk_rel=808ps out_valid=1 out_y=0x50
+GLS_EDGE: t=55809ps top_clk_rel=809ps out_valid=1 out_y=0x52
+GLS_EDGE: t=55814ps top_clk_rel=814ps out_valid=1 out_y=0x5a
+GLS_OK: i=2 t=60000ps got=(1,0x5a)
+FF148_D_CHG: t=60197ps D=1
+FF148_CLK_RISE: t=65317ps D=1 Q=0
+FF148_CK2Q: t=65673ps Q=1 delta=356ps
+GLS_EDGE: t=65777ps top_clk_rel=777ps out_valid=1 out_y=0x0a
+GLS_EDGE: t=65810ps top_clk_rel=810ps out_valid=1 out_y=0x0b
+GLS_EDGE: t=65814ps top_clk_rel=814ps out_valid=1 out_y=0x0f
+GLS_OK: i=3 t=70000ps got=(1,0x0f)
+FF148_D_CHG: t=70217ps D=0
+FF148_CLK_RISE: t=75317ps D=0 Q=1
+FF148_CK2Q: t=75643ps Q=0 delta=326ps
+GLS_EDGE: t=75778ps top_clk_rel=778ps out_valid=1 out_y=0x0e
+GLS_EDGE: t=75781ps top_clk_rel=781ps out_valid=1 out_y=0x0a
+GLS_EDGE: t=75783ps top_clk_rel=783ps out_valid=1 out_y=0x02
+GLS_EDGE: t=75808ps top_clk_rel=808ps out_valid=1 out_y=0xf2
+GLS_OK: i=4 t=80000ps got=(1,0xf2)
+FF148_CLK_RISE: t=85317ps D=0 Q=0
+GLS_EDGE: t=85777ps top_clk_rel=777ps out_valid=1 out_y=0x02
+GLS_EDGE: t=85778ps top_clk_rel=778ps out_valid=0 out_y=0x02
+GLS_EDGE: t=85778ps top_clk_rel=778ps out_valid=0 out_y=0x00
+GLS_SUMMARY: status=PASS checks=5 mismatches=0
+flow/pilot_tiny_macro/tb_tiny_pipe_gls.v:139: $finish called at 90000 (1ps)
