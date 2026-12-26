@@ -17,3 +17,27 @@ G2a-F4 MEDIUM — chất lượng DV/tái lập. dv/uvm/g2a_uvm_tb.sv:183–222,
 
 Điểm xác nhận: Git/VM trùng 45/45 file đối chiếu, 11/11 RTL hash. Đã đọc log G1 6/6, G2a 11/11 seed 202602, 4 mutant có lỗi thật, BMC+cover 7/40 với 6/3 covers; hai log Questa 42/42, hash 0334246d, negative 112 lỗi đúng loại. Dựng lại bundle trong bộ nhớ khớp cả hai hash CRLF khai báo. Kiểm tra trực tiếp cả 6 run v4 đúng parameter/20ns, p4c4 TT +6.33824/+0.306707 ns OV=0, p8c4 OV=3112. Ủng hộ p4c4 cho lần sửa. Ghi verdict nguyên văn theo quy trình single writer. Lần 2 gửi SHA mới, regression trước/sau từng finding và gắn lại bằng chứng bị ảnh hưởng theo đúng build, không dùng số cũ như kết quả RTL mới.
 ```
+
+## Attempt 2 (`df7c3995e125ef8f0f2dd41701204c7c83509420`) — `PASS_GATE`
+
+Verbatim verdict from Codex (`Review LPDDR4 memory controller`, `codex:01a27a27-9574-7d92-b906-bc4d0f29671e`, `2026-12-26T07:01:16Z`, `ref="81c881"`):
+
+```text
+PASS_GATE | G2a attempt 2 | df7c3995e125ef8f0f2dd41701204c7c83509420 | base 520a2125cf8dac6f1bbda27c9ce0666cd7e27dc5 | v1.0 p4_c4, registered cmd_fire, CHECK_REF_MIN=1, Sky130A trial 20 ns. Đóng G2a-F1..F4 trong phạm vi đã kiểm. Không còn Critical/High chưa xử lý. Phán quyết dựa trên packet và các phép thử độc lập bên dưới, không dựa riêng vào dòng 21/21. Lưu nguyên văn cả phụ lục này vào reports/codex_audits/G2a_codex_audit.md.
+
+F1 CLOSED. Icarus 14.0 -g2005, g2a_sim_top 4×4. Mặc định tRFCab=192, CTRL=0x43. Đọc lại APB tại tREFI=270,280,281 đều CTRL=0x40 ERR_STATUS=1. N=282,283,4164 nhận 1 AR sau REFab đầu, phát 1 RD và trả 8 beat. Đã kiểm thêm log profile N=113, N±1, WR/RD và hai policy.
+F2 CLOSED. Chạy lại độc lập đúng hai stream 1200 CK của attempt 1, ID1 hợp lệ, ID2 lỗi LEN0 liên tục, READY=1. Khi đang bơm, đọc R_good=8 R_err=594 lastgoodCK=103; ghi B_good=1 B_err=594 goodCK=94. Sau drain không mất giao dịch. Log cocotb có stall và LEN255.
+F3 CLOSED với bằng chứng bổ sung. Formal credit k7 6 covers, refresh pipeline trừu tượng BMC42 cover62 3 covers, watchdog DFI max_gap=166/180 (8 REF), negative trễ +1 và im lặng. Không suy rộng thành unbounded proof. BIN-POOL-01, BIN-SCH-03 và RR được bổ sung từ audit độc lập dưới đây.
+F4 CLOSED. Hai bundle dựng lại từ git LF khớp SHA-256 và kích thước 96112/88622 byte. 2 log Questa seed 202602 khớp 42/42, trace_hash=0x03b7df0d. Negative riêng 112 SVA và B_BEFORE_W7 cùng CK169 + B_STAB. Đã kiểm raw 4/4 mutant đúng nguyên nhân, 13/13 cocotb P4C4, 1/1 P4C2 và 12 workload runs. Đã đọc log Questa, không chạy lại Questa.
+
+PHỤ LỤC BẰNG CHỨNG ĐỘC LẬP. Icarus 14.0 -g2005, 20 ns, POR 4 cạnh xuống, đợi 30 CK, APB REF_CFG=(192<<16)|N rồi CTRL=0x43. Sau REFab đầu, 16 AR ID i, addr=i<<12, LEN7 SIZE3 INCR, 4 yêu cầu đầu lấp pool, release RREADY, ghép AR thứ 5 với RLAST thứ 2 bằng cách giữ beat cuối khi chưa tới lượt AR, sau đó drain. Theo dõi bank/row từ ACT→RD, kiểm tra ID còn hiệu lực, dữ liệu zero, RESP, RLAST. Kết quả trực tiếp:
+N=282 AR=16 RLAST=16 cmdRD=16 overlap=1 (CK772 ARID4 RID1) pairMask=ffff error=0
+N=4164 AR=16 RLAST=16 cmdRD=16 overlap=1 (CK4396 ARID4 RID1) pairMask=ffff error=0
+RR bổ sung, tREFI=512, prime đọc bank s=0..7 rồi sau REF xếp 4 AR vào bank (s+5,s+3,s+1,s+4) mod 8. First ACT FCFS=[5,6,7,0,1,2,3,4], FR-FCFS=[1,2,3,4,5,6,7,0]. PASS 16/16, 5 RLAST/run.
+
+Truy xuất: 43/43 tệp nguồn/script đối chiếu Git–VM khớp, 11/11 hash sweep đúng. Tự chạy lại Verilator -Wall và Yosys proc/check -assert/no $dlatch 6/6. Đọc trực tiếp v5 P4C4 50100 stdcells, TT setup +4.85582 hold +0.300683 ns, overflow 0. 5 hàng GRT khác là v4 baseline. Đây là trial, chưa sign-off G2b.
+
+Ghi chú MEDIUM về báo cáo, không chặn gate vì đã kiểm độc lập. scripts/gen_g2a_critical_bins.py:52–55,79–82 và dv/unit/test_g2a_v1.py:603–619: test pool gốc drain 4 B trước AW tiếp theo; nguồn overlap là audit này và cover v1_credit:198. BIN-POOL-02 nghĩa là AWVALID/ARVALID cùng lên, accept luân phiên, còn B+RLAST có thể cùng cạnh. Questa chỉ chứng minh bốn nhóm bank/row có số đếm dương, không claim 16 cross từ Questa, nguồn 16/16 là audit Icarus. Ghi đúng nguồn khi lưu biên bản, ưu tiên siết parser kiểm số >0, BMC và cover phải cùng PASS. Bảy log Git còn giữ bản cũ khác VM (g1_cocotb_e2e, g1_formal_addr_mapper, g1_formal_apb_csr, g1_verilator_lint, g2a_formal_credit, g2a_icarus_lint, g2a_verilator_lint). Đã kiểm kết quả VM cùng đạt, nên đồng bộ log/manifest ở commit bằng chứng. Không claim byte-identical toàn bộ.
+
+Chốt kỹ thuật cho G2b với đúng profile/RTL trên. /goal tự động Codex hiện vẫn usageLimited; phán quyết này không khôi phục /goal. Tuân thủ điều kiện dừng quota và ủy quyền trực tiếp từ user, không push, không tự pass G2b.
+```
