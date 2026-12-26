@@ -3,7 +3,7 @@ SIM ?= verilator
 RTL_DIR = $(CURDIR)/../../rtl
 MOD_DIR = $(CURDIR)/../../models
 POOL_LINES ?= 4
-CQ_DEPTH ?= 2
+CQ_DEPTH ?= 4
 MUT_DEFINE ?=
 
 VERILOG_SOURCES = \

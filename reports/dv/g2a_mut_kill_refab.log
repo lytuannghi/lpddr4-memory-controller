@@ -3,8 +3,8 @@ rm -f results.xml
 mkdir -p sim_build
 /home/student/oss-cad-suite/bin/verilator -cc --exe -Mdir sim_build --top-module g2a_sim_top --timescale 1ns/1ps --vpi --public-flat-rw --prefix Vtop -o Vtop -LDFLAGS "-Wl,-rpath,/home/student/eda_venv/lib/python3.10/site-packages/cocotb/libs -L/home/student/eda_venv/lib/python3.10/site-packages/cocotb/libs -lcocotbvpi_verilator" -I/home/student/lpddr4_work/dv/unit/../../rtl --timing -Wno-WIDTHTRUNC -Wno-WIDTHEXPAND -GPOOL_LINES=4 -GCQ_DEPTH=4 +define+MUT_KILL_REFAB /home/student/lpddr4_work/dv/unit/../../rtl/lpddr4_addr_mapper.v /home/student/lpddr4_work/dv/unit/../../rtl/lpddr4_apb_csr.v /home/student/lpddr4_work/dv/unit/../../rtl/lpddr4_axi_v1_if.v /home/student/lpddr4_work/dv/unit/../../rtl/lpddr4_data_pool.v /home/student/lpddr4_work/dv/unit/../../rtl/lpddr4_bank_queue.v /home/student/lpddr4_work/dv/unit/../../rtl/lpddr4_timing_guard.v /home/student/lpddr4_work/dv/unit/../../rtl/lpddr4_refresh_ctrl.v /home/student/lpddr4_work/dv/unit/../../rtl/lpddr4_scheduler.v /home/student/lpddr4_work/dv/unit/../../rtl/lpddr4_dfi_v1_if.v /home/student/lpddr4_work/dv/unit/../../rtl/lpddr4_mc_top.v /home/student/lpddr4_work/dv/unit/../../models/lpddr4_dram_model.v /home/student/lpddr4_work/dv/unit/g2a_sim_top.v /home/student/eda_venv/lib/python3.10/site-packages/cocotb/share/lib/verilator/verilator.cpp
 - V e r i l a t i o n   R e p o r t: Verilator 5.055 devel rev v5.054-695-gbc9a26663 (mod)
-- Verilator: Built from 1.069 MB sources in 14 modules, into 1.263 MB in 8 C++ files needing 0.000 MB
-- Verilator: Walltime 0.126 s (elab=0.019, cvt=0.083, bld=0.000); cpu 0.126 s on 1 threads; allocated 32.414 MB
+- Verilator: Built from 1.109 MB sources in 14 modules, into 1.302 MB in 8 C++ files needing 0.000 MB
+- Verilator: Walltime 0.117 s (elab=0.017, cvt=0.073, bld=0.000); cpu 0.117 s on 1 threads; allocated 32.953 MB
 make -C sim_build  -f Vtop.mk
 make[1]: Entering directory '/home/student/lpddr4_work/dv/unit/sim_build'
 g++  -I.  -MMD -I/home/student/oss-cad-suite/share/verilator/include -I/home/student/oss-cad-suite/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_DPI=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable  -DVM_PREFIX_INCLUDE="<Vtop.h>" -DVM_PREFIX=Vtop -DVM_PREFIX_INCLUDE_DPI="<Vtop__Dpi.h>"     -Os  -c -o verilator.o /home/student/eda_venv/lib/python3.10/site-packages/cocotb/share/lib/verilator/verilator.cpp
@@ -36,75 +36,98 @@ COCOTB_TEST_MODULES=test_g2a_v1 COCOTB_TESTCASE=  COCOTB_TOPLEVEL=g2a_sim_top TO
      0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /home/student/eda_venv/lib/python3.10/site-packages/cocotb
      0.00ns INFO     cocotb.initialize                  Running on Verilator version 5.055 devel
      0.00ns INFO     cocotb.regression                  Running tests
-     0.00ns INFO     cocotb.regression                  running test_g2a_v1.test_b2b_8plus8_bursts (1/11)
+     0.00ns INFO     cocotb.regression                  running test_g2a_v1.test_b2b_8plus8_bursts (1/13)
                                                             Push 4 consecutive row-hit WR then 4 consecutive row-hit RD -> verify 16-cycle b2b bursts.
   1980.00ns INFO     cocotb.g2a_sim_top                 PASS b2b_8plus8: wr_max_consec=32, rd_max_consec=32
   1980.00ns INFO     cocotb.regression                  test_g2a_v1.test_b2b_8plus8_bursts passed
-  1980.00ns INFO     cocotb.regression                  running test_g2a_v1.test_simultaneous_accept_retire_and_pool_full (2/11)
+  1980.00ns INFO     cocotb.regression                  running test_g2a_v1.test_simultaneous_accept_retire_and_pool_full (2/13)
                                                             Fill pool to max capacity with stalled RREADY/BREADY, then stream 24 tx to stress credits.
  20100.00ns INFO     cocotb.g2a_sim_top                 PASS simultaneous_accept_retire_and_pool_full (24/24 rounds, 0 leak)
  20100.00ns INFO     cocotb.regression                  test_g2a_v1.test_simultaneous_accept_retire_and_pool_full passed
- 20100.00ns INFO     cocotb.regression                  running test_g2a_v1.test_aw_missing_w_hazard_and_no_deadlock (3/11)
+ 20100.00ns INFO     cocotb.regression                  running test_g2a_v1.test_aw_missing_w_hazard_and_no_deadlock (3/13)
                                                             AW0 holds address A without WDATA: 2 younger AR(A) diff-IDs must NOT deadlock CQ_DEPTH=2!
- 24070.00ns INFO     cocotb.g2a_sim_top                 PASS aw_missing_w_hazard_and_no_deadlock (incl. CQ_DEPTH=2 anti-deadlock)
+ 24070.00ns INFO     cocotb.g2a_sim_top                 PASS aw_missing_w_hazard_and_no_deadlock (CQ_DEPTH=4)
  24070.00ns INFO     cocotb.regression                  test_g2a_v1.test_aw_missing_w_hazard_and_no_deadlock passed
- 24070.00ns INFO     cocotb.regression                  running test_g2a_v1.test_simultaneous_aw_ar_and_dual_free_b_rlast (4/11)
+ 24070.00ns INFO     cocotb.regression                  running test_g2a_v1.test_simultaneous_aw_ar_and_dual_free_b_rlast (4/13)
                                                             P0-1 & P0-2 directed tests:
  25960.00ns INFO     cocotb.g2a_sim_top                 PASS simultaneous_aw_ar_and_dual_free_b_rlast
  25960.00ns INFO     cocotb.regression                  test_g2a_v1.test_simultaneous_aw_ar_and_dual_free_b_rlast passed
- 25960.00ns INFO     cocotb.regression                  running test_g2a_v1.test_good_err_good_same_id_ordering (5/11)
+ 25960.00ns INFO     cocotb.regression                  running test_g2a_v1.test_good_err_good_same_id_ordering (5/13)
                                                             P0-4 directed test: good -> error -> good on exact same ID returns OKAY, SLVERR, OKAY in order.
  28190.00ns INFO     cocotb.g2a_sim_top                 PASS good_err_good_same_id_ordering (WR + RD exact OKAY->SLVERR->OKAY)
  28190.00ns INFO     cocotb.regression                  test_g2a_v1.test_good_err_good_same_id_ordering passed
- 28190.00ns INFO     cocotb.regression                  running test_g2a_v1.test_warm_reset_preserves_short_trefi (6/11)
+ 28190.00ns INFO     cocotb.regression                  running test_g2a_v1.test_warm_reset_preserves_short_trefi (6/13)
                                                             Verify warm reset preserves locked tREFI=180 (fires >=2 consecutive REFab in ~450 cycles).
  33340.00ns WARNING  cocotb.regression                  test_g2a_v1.test_warm_reset_preserves_short_trefi failed
                                                         Traceback (most recent call last):
-                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 731, in test_warm_reset_preserves_short_trefi
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 800, in test_warm_reset_preserves_short_trefi
                                                             assert ref_cnt >= 2, f"Warm reset clobbered locked tREFI! ref_cnt={ref_cnt} (expected >=2)"
                                                         AssertionError: Warm reset clobbered locked tREFI! ref_cnt=0 (expected >=2)
                                                         assert 0 >= 2
- 33340.00ns INFO     cocotb.regression                  running test_g2a_v1.test_refab_under_long_axi_stall (7/11)
-                                                            Short tREFI=180 profile with RREADY=0 stalled >500 cycles: REFab MUST still fire on time.
- 39670.01ns WARNING  cocotb.regression                  test_g2a_v1.test_refab_under_long_axi_stall failed
+ 33340.00ns INFO     cocotb.regression                  running test_g2a_v1.test_refab_under_long_axi_stall (7/13)
+                                                            Short tREFI=180 profile with independent DFI watchdog across RREADY=0, BREADY=0,
+ 82940.01ns WARNING  cocotb.regression                  test_g2a_v1.test_refab_under_long_axi_stall failed
                                                         Traceback (most recent call last):
-                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 758, in test_refab_under_long_axi_stall
-                                                            assert (err_st & 0x8) == 0, f"REF deadline warning asserted under stall! err_status=0x{err_st:x}"
-                                                        AssertionError: REF deadline warning asserted under stall! err_status=0x8
-                                                        assert (8 & 8) == 0
- 39670.01ns INFO     cocotb.regression                  running test_g2a_v1.test_frfcfs_vs_fcfs_and_intrabank_fairness (8/11)
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 844, in test_refab_under_long_axi_stall
+                                                            assert (await tb.recv_b()) == (3, 0)
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 488, in recv_b
+                                                            raise AssertionError("B response timeout (possible credit leak / deadlock!)")
+                                                        AssertionError: B response timeout (possible credit leak / deadlock!)
+ 82940.01ns INFO     cocotb.regression                  running test_g2a_v1.test_frfcfs_vs_fcfs_and_intrabank_fairness (8/13)
                                                             Run all 4 public synthetic workloads comparing FCFS vs FR-FCFS, plus hit_cap fairness.
-161230.01ns INFO     cocotb.g2a_sim_top                 PASS frfcfs_vs_fcfs_and_intrabank_fairness (8 runs, cap={0: 'WR_HIT_FIRST', 2: 'PRE_MISS_FIRST'})
-161230.01ns INFO     cocotb.regression                  test_g2a_v1.test_frfcfs_vs_fcfs_and_intrabank_fairness passed
-161230.01ns INFO     cocotb.regression                  running test_g2a_v1.test_tfaw_boundary_profile (9/11)
+309050.01ns WARNING  cocotb.regression                  test_g2a_v1.test_frfcfs_vs_fcfs_and_intrabank_fairness failed
+                                                        Traceback (most recent call last):
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 963, in test_frfcfs_vs_fcfs_and_intrabank_fairness
+                                                            await retire_one_r()
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 954, in retire_one_r
+                                                            raise AssertionError(f"{wl_name}/{mode_name}: R response timeout (pend_r={ {k: len(v) for k, v in pend_r.items() if v} })")
+                                                        AssertionError: refresh_and_stall_stress/FCFS: R response timeout (pend_r={4: 1, 5: 1})
+309050.01ns INFO     cocotb.regression                  running test_g2a_v1.test_tfaw_boundary_profile (9/13)
                                                             Profile tRRD=4, tFAW=100 where tFAW explicitly binds (even with 4-slot pool!).
-163180.01ns INFO     cocotb.g2a_sim_top                 PASS tfaw_boundary_profile: ACT5-ACT1=100 (>=100), acts=[61, 71, 81, 91, 161, 171]
-163180.01ns INFO     cocotb.regression                  test_g2a_v1.test_tfaw_boundary_profile passed
-163180.01ns INFO     cocotb.regression                  running test_g2a_v1.test_hazards_same_id_and_slverr_stress (10/11)
+311000.01ns INFO     cocotb.g2a_sim_top                 PASS tfaw_boundary_profile: ACT5-ACT1=100 (>=100), acts=[61, 71, 81, 91, 161, 171]
+311000.01ns INFO     cocotb.regression                  test_g2a_v1.test_tfaw_boundary_profile passed
+311000.01ns INFO     cocotb.regression                  running test_g2a_v1.test_hazards_same_id_and_slverr_stress (10/13)
                                                             Test RAW/WAR/WAW, same-ID ordering, 256-beat SLVERR both directions, and byte masks.
-172600.01ns INFO     cocotb.g2a_sim_top                 PASS hazards_same_id_and_slverr_stress (RAW+WAR+WAW+256b SLVERR)
-172600.01ns INFO     cocotb.regression                  test_g2a_v1.test_hazards_same_id_and_slverr_stress passed
-172600.01ns INFO     cocotb.regression                  running test_g2a_v1.test_error_wrap_18_same_id_ordering (11/11)
+320420.01ns INFO     cocotb.g2a_sim_top                 PASS hazards_same_id_and_slverr_stress (RAW+WAR+WAW+256b SLVERR)
+320420.01ns INFO     cocotb.regression                  test_g2a_v1.test_hazards_same_id_and_slverr_stress passed
+320420.01ns INFO     cocotb.regression                  running test_g2a_v1.test_error_wrap_18_same_id_ordering (11/13)
                                                             Wrap-free dependency test (Codex catch):
-175250.01ns INFO     cocotb.g2a_sim_top                 PASS error_wrap_18_same_id_ordering (0 wrap-around, 0 overtake)
-175250.01ns INFO     cocotb.regression                  test_g2a_v1.test_error_wrap_18_same_id_ordering passed
-175250.01ns INFO     cocotb.regression                  *******************************************************************************************************************
+323070.01ns INFO     cocotb.g2a_sim_top                 PASS error_wrap_18_same_id_ordering (0 wrap-around, 0 overtake)
+323070.01ns INFO     cocotb.regression                  test_g2a_v1.test_error_wrap_18_same_id_ordering passed
+323070.01ns INFO     cocotb.regression                  running test_g2a_v1.test_ref_trefi_min_bound_and_progress (12/13)
+                                                            G2a-F1: Verify closed-form pre-lock tREFI check rejects livelock values (incl. 270, 280, N-1)
+328870.01ns WARNING  cocotb.regression                  test_g2a_v1.test_ref_trefi_min_bound_and_progress failed
+                                                        Traceback (most recent call last):
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 1290, in test_ref_trefi_min_bound_and_progress
+                                                            assert len(tb.mon.refab_cycles) > refs0, f"{pname}/{mode_name}: 1st REFab missing at tREFI={trefi_val}"
+                                                        AssertionError: default/FCFS: 1st REFab missing at tREFI=282
+                                                        assert 0 > 0
+                                                         +  where 0 = len([])
+                                                         +    where [] = <test_g2a_v1.DFIMonitor object at 0x7233676b1090>.refab_cycles
+                                                         +      where <test_g2a_v1.DFIMonitor object at 0x7233676b1090> = <test_g2a_v1.TB object at 0x7233676b1030>.mon
+328870.01ns INFO     cocotb.regression                  running test_g2a_v1.test_slverr_stream_no_starvation (13/13)
+                                                            G2a-F2: Reproduces Codex continuous SLVERR stream on BOTH RD and WR channels
+335070.01ns INFO     cocotb.g2a_sim_top                 PASS slverr_stream_no_starvation (rd_slverr=16, wr_slverr=16, LEN255=OK)
+335070.01ns INFO     cocotb.regression                  test_g2a_v1.test_slverr_stream_no_starvation passed
+335070.01ns INFO     cocotb.regression                  *******************************************************************************************************************
                                                         ** TEST                                                       STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
                                                         *******************************************************************************************************************
-                                                        ** test_g2a_v1.test_b2b_8plus8_bursts                          PASS        1980.00           0.01     265129.88  **
-                                                        ** test_g2a_v1.test_simultaneous_accept_retire_and_pool_full   PASS       18120.00           0.05     383652.99  **
-                                                        ** test_g2a_v1.test_aw_missing_w_hazard_and_no_deadlock        PASS        3970.00           0.01     352233.95  **
-                                                        ** test_g2a_v1.test_simultaneous_aw_ar_and_dual_free_b_rlast   PASS        1890.00           0.01     309829.67  **
-                                                        ** test_g2a_v1.test_good_err_good_same_id_ordering             PASS        2230.00           0.01     361671.63  **
-                                                        ** test_g2a_v1.test_warm_reset_preserves_short_trefi           FAIL        5150.00           0.01     468108.41  **
-                                                        ** test_g2a_v1.test_refab_under_long_axi_stall                 FAIL        6330.00           0.01     472211.86  **
-                                                        ** test_g2a_v1.test_frfcfs_vs_fcfs_and_intrabank_fairness      PASS      121560.00           0.40     307492.88  **
-                                                        ** test_g2a_v1.test_tfaw_boundary_profile                      PASS        1950.00           0.01     293187.41  **
-                                                        ** test_g2a_v1.test_hazards_same_id_and_slverr_stress          PASS        9420.00           0.03     338941.35  **
-                                                        ** test_g2a_v1.test_error_wrap_18_same_id_ordering             PASS        2650.00           0.01     355032.99  **
+                                                        ** test_g2a_v1.test_b2b_8plus8_bursts                          PASS        1980.00           0.01     252977.50  **
+                                                        ** test_g2a_v1.test_simultaneous_accept_retire_and_pool_full   PASS       18120.00           0.05     386786.42  **
+                                                        ** test_g2a_v1.test_aw_missing_w_hazard_and_no_deadlock        PASS        3970.00           0.01     406302.46  **
+                                                        ** test_g2a_v1.test_simultaneous_aw_ar_and_dual_free_b_rlast   PASS        1890.00           0.01     364871.84  **
+                                                        ** test_g2a_v1.test_good_err_good_same_id_ordering             PASS        2230.00           0.01     360209.02  **
+                                                        ** test_g2a_v1.test_warm_reset_preserves_short_trefi           FAIL        5150.00           0.01     460893.91  **
+                                                        ** test_g2a_v1.test_refab_under_long_axi_stall                 FAIL       49600.00           0.10     481876.01  **
+                                                        ** test_g2a_v1.test_frfcfs_vs_fcfs_and_intrabank_fairness      FAIL      226110.00           0.73     310121.60  **
+                                                        ** test_g2a_v1.test_tfaw_boundary_profile                      PASS        1950.00           0.01     285269.31  **
+                                                        ** test_g2a_v1.test_hazards_same_id_and_slverr_stress          PASS        9420.00           0.03     349381.02  **
+                                                        ** test_g2a_v1.test_error_wrap_18_same_id_ordering             PASS        2650.00           0.01     375593.56  **
+                                                        ** test_g2a_v1.test_ref_trefi_min_bound_and_progress           FAIL        5800.00           0.02     382217.30  **
+                                                        ** test_g2a_v1.test_slverr_stream_no_starvation                PASS        6200.00           0.02     303044.27  **
                                                         *******************************************************************************************************************
-                                                        ** TESTS=11 PASS=9 FAIL=2 SKIP=0                                         175250.01           0.54     322522.78  **
+                                                        ** TESTS=13 PASS=9 FAIL=4 SKIP=0                                         335070.01           1.00     335097.97  **
                                                         *******************************************************************************************************************
 - Verilog $finish
-make: *** [/home/student/eda_venv/lib/python3.10/site-packages/cocotb_tools/makefiles/simulators/Makefile.verilator:74: results.xml] Error 2
+make: *** [/home/student/eda_venv/lib/python3.10/site-packages/cocotb_tools/makefiles/simulators/Makefile.verilator:74: results.xml] Error 4
 make: Leaving directory '/home/student/lpddr4_work/dv/unit'

@@ -102,9 +102,49 @@ def gen_cpu_mix(count: int = 48, seed: int = 404) -> list[MemReq]:
     return reqs
 
 
+def gen_random_mix(count: int = 64, seed: int = 505) -> list[MemReq]:
+    """Deterministic pseudo-random 50/50 read/write across 8 banks, 4 rows, 4 cols with varied IDs."""
+    rng = random.Random(seed)
+    reqs: list[MemReq] = []
+    # Prime 8 lines across banks so initial reads hit known values
+    for b in range(8):
+        addr = (b << ROBACO_BANK_SHIFT)
+        reqs.append(MemReq(True, addr, b, _make_line(rng, addr, b)))
+    for i in range(8, count):
+        bank = rng.randrange(0, 8)
+        row = rng.randrange(0, 4)
+        col = rng.randrange(0, 4)
+        addr = (row << ROBACO_ROW_SHIFT) | (bank << ROBACO_BANK_SHIFT) | (col * LINE_BYTES)
+        is_wr = rng.random() < 0.50
+        rid = rng.randrange(0, 16)
+        data = _make_line(rng, addr, i) if is_wr else b""
+        reqs.append(MemReq(is_wr, addr, rid, data))
+    return reqs
+
+
+def gen_refresh_stall_stress(count: int = 40, seed: int = 606) -> list[MemReq]:
+    """Multi-bank mixed traffic intended to run under short tREFI + periodic AXI stalls."""
+    rng = random.Random(seed)
+    reqs: list[MemReq] = []
+    for b in range(4):
+        addr = (b << ROBACO_BANK_SHIFT)
+        reqs.append(MemReq(True, addr, b, _make_line(rng, addr, b)))
+    for i in range(4, count):
+        bank = i % 8
+        row = (i // 8) % 2
+        col = (i // 2) % 4
+        addr = (row << ROBACO_ROW_SHIFT) | (bank << ROBACO_BANK_SHIFT) | (col * LINE_BYTES)
+        is_wr = (i % 3) == 0
+        data = _make_line(rng, addr, i) if is_wr else b""
+        reqs.append(MemReq(is_wr, addr, i & 0xF, data))
+    return reqs
+
+
 WORKLOAD_REGISTRY = {
     "streaming": gen_streaming,
     "stride_l2_conflict": gen_stride_l2_conflict,
     "ai_burst": gen_ai_burst,
     "cpu_mix": gen_cpu_mix,
+    "random_mix": gen_random_mix,
+    "refresh_and_stall_stress": gen_refresh_stall_stress,
 }

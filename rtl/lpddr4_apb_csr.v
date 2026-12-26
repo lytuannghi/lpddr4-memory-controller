@@ -4,7 +4,8 @@
 `include "lpddr4_mc_defs.vh"
 
 module lpddr4_apb_csr #(
-    parameter [31:0] IP_VERSION = 32'h0001_0001
+    parameter [31:0] IP_VERSION = 32'h0001_0001,
+    parameter        CHECK_REF_MIN = 0
 ) (
     input  wire        clk,
     input  wire        por_rst_n,   // Cold power-on reset (clears everything)
@@ -78,6 +79,43 @@ module lpddr4_apb_csr #(
     wire sw_err_w1c       = apb_wr && (paddr == `CSR_ERR_STATUS);
     wire sw_perf_ctrl_wr  = apb_wr && (paddr == `CSR_PERF_CTRL);
 
+    // Closed-form minimum tREFI guaranteeing forward progress (ACT -> CAS) after REFab
+    // across all active timing constraints + registered cmd_fire pipeline (G2a-F1).
+    wire [10:0] rf_m_tras = {3'd0, cfg_tras};
+    wire [10:0] rf_m_wr   = {3'd0, cfg_wl} + 11'd8 + {3'd0, cfg_twr};
+    wire [10:0] rf_m_rd   = {3'd0, cfg_rl} + 11'd8 + {3'd0, cfg_trtp};
+    wire [10:0] rf_m_max1 = (rf_m_tras > rf_m_wr) ? rf_m_tras : rf_m_wr;
+    wire [10:0] rf_m_max2 = (rf_m_max1 > rf_m_rd) ? rf_m_max1 : rf_m_rd;
+    wire [15:0] rf_quiesce_margin = {5'd0, rf_m_max2} + {8'd0, cfg_trp} + 16'd4;
+
+    wire [15:0] rf_ras_plus_rp = {8'd0, cfg_tras} + {8'd0, cfg_trp};
+    wire [15:0] rf_res_rc  = ({8'd0, cfg_trc}  > rf_ras_plus_rp) ? ({8'd0, cfg_trc}  - rf_ras_plus_rp) : 16'd0;
+    wire [15:0] rf_res_faw = ({8'd0, cfg_tfaw} > rf_ras_plus_rp) ? ({8'd0, cfg_tfaw} - rf_ras_plus_rp) : 16'd0;
+    wire [15:0] rf_res_rrd = ({8'd0, cfg_trrd} > rf_ras_plus_rp) ? ({8'd0, cfg_trrd} - rf_ras_plus_rp) : 16'd0;
+    wire [15:0] rf_rfc_min2 = ({4'd0, cfg_trfcab} > 16'd2) ? {4'd0, cfg_trfcab} : 16'd2;
+    wire [15:0] rf_act_w1 = (rf_rfc_min2 > rf_res_rc)  ? rf_rfc_min2 : rf_res_rc;
+    wire [15:0] rf_act_w2 = (rf_act_w1   > rf_res_faw) ? rf_act_w1   : rf_res_faw;
+    wire [15:0] rf_act_wait = (rf_act_w2 > rf_res_rrd) ? rf_act_w2   : rf_res_rrd;
+
+    wire [15:0] rf_rcd_min2 = ({8'd0, cfg_trcd} > 16'd2) ? {8'd0, cfg_trcd} : 16'd2;
+    wire [15:0] rf_eff_r2w = (({8'd0, cfg_rl} + 16'd8) > ({8'd0, cfg_wl} + {8'd0, cfg_r2w})) ?
+                             (({8'd0, cfg_rl} + 16'd8) - {8'd0, cfg_wl}) : {8'd0, cfg_r2w};
+    wire [15:0] rf_eff_w2r = (({8'd0, cfg_wl} + 16'd8) > ({8'd0, cfg_rl} + {8'd0, cfg_w2r})) ?
+                             (({8'd0, cfg_wl} + 16'd8) - {8'd0, cfg_rl}) : {8'd0, cfg_w2r};
+    wire [15:0] rf_rd_plus_rp = {5'd0, rf_m_rd} + {8'd0, cfg_trp};
+    wire [15:0] rf_wr_plus_rp = {5'd0, rf_m_wr} + {8'd0, cfg_trp};
+    wire [15:0] rf_res_r2w = (rf_eff_r2w > rf_rd_plus_rp) ? (rf_eff_r2w - rf_rd_plus_rp) : 16'd0;
+    wire [15:0] rf_res_w2r = (rf_eff_w2r > rf_wr_plus_rp) ? (rf_eff_w2r - rf_wr_plus_rp) : 16'd0;
+    wire [15:0] rf_cas_w0 = rf_act_wait + rf_rcd_min2;
+    wire [15:0] rf_cas_w1 = (rf_cas_w0 > rf_res_r2w) ? rf_cas_w0 : rf_res_r2w;
+    wire [15:0] rf_cas_wait = (rf_cas_w1 > rf_res_w2r) ? rf_cas_w1 : rf_res_w2r;
+
+    // +1 accounts for worst-case 1-cycle !cmd_fire pipeline collision before CAS issue
+    wire [16:0] min_trefi_17 = {1'b0, rf_quiesce_margin} + {1'b0, rf_cas_wait} + 17'd1;
+    wire        ref_cfg_valid = (CHECK_REF_MIN == 0) || ({1'b0, cfg_trefi} >= min_trefi_17);
+    wire        sw_lock_attempt = apb_wr && !cfg_locked && (paddr == `CSR_CTRL) && pwdata[0];
+    wire        sw_cfg_invalid_lock_err = sw_lock_attempt && !ref_cfg_valid;
+
     // Performance counters & snapshot registers
     reg        perf_snap_freeze;
     reg [31:0] cnt_cycles, cnt_rd, cnt_wr, cnt_hit, cnt_miss, cnt_empty, cnt_refab, cnt_stall;
@@ -133,10 +171,15 @@ module lpddr4_apb_csr #(
             if (apb_wr && !cfg_locked) begin
                 case (paddr)
                     `CSR_CTRL: begin
-                        cfg_locked       <= pwdata[0];
-                        cfg_sched_frfcfs <= pwdata[1];
-                        cfg_hit_cap      <= pwdata[7:4];
-                        cfg_row_policy   <= pwdata[9:8];
+                        if (pwdata[0] && !ref_cfg_valid) begin
+                            // Reject lock on provably livelock-prone tREFI (< min_trefi_17)
+                            cfg_locked <= 1'b0;
+                        end else begin
+                            cfg_locked       <= pwdata[0];
+                            cfg_sched_frfcfs <= pwdata[1];
+                            cfg_hit_cap      <= pwdata[7:4];
+                            cfg_row_policy   <= pwdata[9:8];
+                        end
                     end
                     `CSR_ADDR_MAP_CFG: begin
                         cfg_addr_map_sel <= pwdata[1:0];
@@ -171,7 +214,7 @@ module lpddr4_apb_csr #(
             end
 
             // Sticky ERR_STATUS with strict W1C priority over same-cycle HW set
-            err_status[0] <= (sw_err_w1c && pwdata[0]) ? 1'b0 : (err_status[0] | sw_locked_wr_err);
+            err_status[0] <= (sw_err_w1c && pwdata[0]) ? 1'b0 : (err_status[0] | sw_locked_wr_err | sw_cfg_invalid_lock_err);
             err_status[1] <= (sw_err_w1c && pwdata[1]) ? 1'b0 : (err_status[1] | hw_err_axi_unsup_wr);
             err_status[2] <= (sw_err_w1c && pwdata[2]) ? 1'b0 : (err_status[2] | hw_err_axi_unsup_rd);
             err_status[3] <= (sw_err_w1c && pwdata[3]) ? 1'b0 : (err_status[3] | hw_err_ref_deadline);

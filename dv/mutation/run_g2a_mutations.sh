@@ -6,7 +6,7 @@ OUT_DIR="reports/dv"
 mkdir -p "$OUT_DIR"
 SEED="${RANDOM_SEED:-202602}"
 PL="${POOL_LINES:-4}"
-CQ="${CQ_DEPTH:-2}"
+CQ="${CQ_DEPTH:-4}"
 
 echo "=== [G2a MUTATION SUITE] SEED=$SEED POOL_LINES=$PL CQ_DEPTH=$CQ ==="
 SUMMARY="$OUT_DIR/g2a_mutation_summary.md"
@@ -64,9 +64,9 @@ run_case() {
 }
 
 run_case "baseline"     ""                "clean"                                  ""
-run_case "drop_credit"  "MUT_DROP_CREDIT" "pool credit / deadlock timeout checker" "timeout|credit|deadlock|Expected 4 Bs drained"
+run_case "drop_credit"  "MUT_DROP_CREDIT" "pool credit / timeout AssertionError" "AssertionError:.*(timeout|credit|Expected 4 Bs drained)"
 run_case "trcd_minus1"  "MUT_TRCD_MINUS1" "DFIMonitor tRCD checker"                "tRCD\((RD|WR)\) vio"
-run_case "kill_refab"   "MUT_KILL_REFAB"  "REFab deadline checker"                 "REF deadline warning|Expected >=2 REFab|ref_cnt="
+run_case "kill_refab"   "MUT_KILL_REFAB"  "REFab deadline / watchdog AssertionError" "AssertionError:.*(REF|watchdog|ref_cnt|deadline)"
 run_case "invert_wstrb" "MUT_INVERT_WSTRB" "AXI readback data/byte-enable checker" "mismatch|B2B RD mismatch|RAW mismatch"
 
 echo "=== G2A_MUTATIONS_COMPLETE (4/4 KILLED) ==="

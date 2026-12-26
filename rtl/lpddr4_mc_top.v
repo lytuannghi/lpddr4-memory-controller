@@ -218,7 +218,8 @@ module lpddr4_mc_top #(
                             pool_used_cnt, pool_free_cnt, wr_fetch_active, 1'b0};
 
     lpddr4_apb_csr #(
-        .IP_VERSION(32'h0001_0100)
+        .IP_VERSION(32'h0001_0100),
+        .CHECK_REF_MIN(1)
     ) u_apb_csr (
         .clk               (clk),
         .por_rst_n         (por_rst_n),

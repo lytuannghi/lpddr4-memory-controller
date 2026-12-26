@@ -130,6 +130,10 @@ module lpddr4_axi_v1_if #(
     // Guarantees strictly 1 accept/cycle with ZERO combo AXI input->output path!
     reg arb_prefer_ar_q;
 
+    // Registered bounded 1:1 fair arbitration turns between OKAY pool and SLVERR error streams (G2a-F2)
+    reg b_prefer_good_q;
+    reg r_prefer_good_q;
+
     // AW -> W tracking FIFO (strictly preserves AXI4 W order)
     reg              aw_w_is_err  [0:AWW_DEPTH-1];
     reg [SLOT_W-1:0] aw_w_slot    [0:AWW_DEPTH-1];
@@ -222,12 +226,16 @@ module lpddr4_axi_v1_if #(
     wire rerr_blk_by_pool  = (rerr_wait_pool[rerr_head] != {POOL_LINES{1'b0}});
     wire r_good_blk_by_err = (pool_wait_rerr[r_rsp_slot] != {RERR_DEPTH{1'b0}});
 
-    // B/R launch permissions
-    wire berr_launch   = !s_axi_bvalid && (berr_cnt > 3'd0) && berr_ready[berr_head] && !berr_blk_by_pool;
-    wire b_good_launch = !s_axi_bvalid && !berr_launch && b_rsp_avail && !b_good_blk_by_err;
+    // B/R launch permissions with bounded 1:1 fair arbitration (G2a-F2)
+    wire berr_elig     = !s_axi_bvalid && (berr_cnt > 3'd0) && berr_ready[berr_head] && !berr_blk_by_pool;
+    wire b_good_elig   = !s_axi_bvalid && b_rsp_avail && !b_good_blk_by_err;
+    wire b_good_launch = b_good_elig && (!berr_elig || b_prefer_good_q);
+    wire berr_launch   = berr_elig   && (!b_good_elig || !b_prefer_good_q);
 
-    wire rerr_launch   = !r_active_q && (rerr_cnt > 3'd0) && !rerr_blk_by_pool;
-    wire r_good_launch = !r_active_q && !rerr_launch && r_rsp_avail && !r_good_blk_by_err;
+    wire rerr_elig     = !r_active_q && (rerr_cnt > 3'd0) && !rerr_blk_by_pool;
+    wire r_good_elig   = !r_active_q && r_rsp_avail && !r_good_blk_by_err;
+    wire r_good_launch = r_good_elig && (!rerr_elig || r_prefer_good_q);
+    wire rerr_launch   = rerr_elig   && (!r_good_elig || !r_prefer_good_q);
 
     // Build initial dependency bitmaps combinationally
     reg [POOL_LINES-1:0] new_berr_wait_pool;
@@ -273,6 +281,8 @@ module lpddr4_axi_v1_if #(
     always @(posedge clk) begin
         if (!rst_n) begin
             arb_prefer_ar_q    <= 1'b0;
+            b_prefer_good_q    <= 1'b1;
+            r_prefer_good_q    <= 1'b1;
             aw_w_head          <= 2'd0;
             aw_w_tail          <= 2'd0;
             aw_w_cnt           <= 3'd0;
@@ -325,6 +335,10 @@ module lpddr4_axi_v1_if #(
         end else begin
             // Strict alternating turn keeps AW and AR fair with zero combo path
             arb_prefer_ar_q    <= ~arb_prefer_ar_q;
+            if (b_good_launch)      b_prefer_good_q <= 1'b0;
+            else if (berr_launch)   b_prefer_good_q <= 1'b1;
+            if (r_good_launch)      r_prefer_good_q <= 1'b0;
+            else if (rerr_launch)   r_prefer_good_q <= 1'b1;
             err_unsup_wr_pulse <= 1'b0;
             err_unsup_rd_pulse <= 1'b0;
 

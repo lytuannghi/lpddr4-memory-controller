@@ -47,7 +47,8 @@ typedef enum bit [2:0] {
     OBS_WR_DATA = 3'd1,
     OBS_B_RSP   = 3'd2,
     OBS_RD_REQ  = 3'd3,
-    OBS_R_RSP   = 3'd4
+    OBS_R_RSP   = 3'd4,
+    OBS_B_FIRST = 3'd5
 } obs_kind_e;
 
 class g2a_obs_item extends uvm_sequence_item;
@@ -57,6 +58,7 @@ class g2a_obs_item extends uvm_sequence_item;
     bit [63:0]  data_beats[8];
     bit [7:0]   strb_beats[8];
     bit [1:0]   resp;
+    int         cyc;
     `uvm_object_utils(g2a_obs_item)
     function new(string name = "g2a_obs_item"); super.new(name); endfunction
 endclass
@@ -86,6 +88,8 @@ class g2a_monitor extends uvm_monitor;
     int refab_seen   = 0;
     int r_stall_cyc  = 0;
     int b_stall_cyc  = 0;
+    int cyc_cnt      = 0;
+    bit bvalid_first_seen = 0;
 
     typedef struct { bit [3:0] id; bit [29:0] addr; } aw_meta_t;
     aw_meta_t  aw_q[$];
@@ -117,12 +121,14 @@ class g2a_monitor extends uvm_monitor;
     task run_phase(uvm_phase phase);
         forever begin
             @(posedge vif.clk);
+            cyc_cnt++;
             if (vif.por_rst_n !== 1'b1 || vif.warm_rst_n !== 1'b1) begin
                 aw_q.delete();
                 w_beat_idx = 0;
                 r_beat_idx = 0;
                 prev_bvalid = 0;
                 prev_rvalid = 0;
+                bvalid_first_seen = 0;
                 continue;
             end
 
@@ -201,6 +207,7 @@ class g2a_monitor extends uvm_monitor;
                             item.kind = OBS_WR_DATA;
                             item.id   = m.id;
                             item.addr = m.addr;
+                            item.cyc  = cyc_cnt;
                             for (int i = 0; i < 8; i++) begin
                                 item.data_beats[i] = w_data_cur[i];
                                 item.strb_beats[i] = w_strb_cur[i];
@@ -218,8 +225,25 @@ class g2a_monitor extends uvm_monitor;
                 end
             end
 
+            // Detect FIRST BVALID assertion (independent of BREADY stall, catches same-cycle W7+BVALID!)
+            if (vif.bvalid === 1'b1 && !bvalid_first_seen) begin
+                bvalid_first_seen = 1'b1;
+                if ($isunknown(vif.bid) || $isunknown(vif.bresp)) begin
+                    mon_err_cnt++;
+                    `uvm_error("X_B", "Unknown X/Z on first BVALID payload")
+                end else begin
+                    g2a_obs_item bf = g2a_obs_item::type_id::create("obs_b_first");
+                    bf.kind = OBS_B_FIRST;
+                    bf.id   = vif.bid;
+                    bf.resp = vif.bresp;
+                    bf.cyc  = cyc_cnt;
+                    ap.write(bf);
+                end
+            end
+
             // Observe B handshake
             if (vif.bvalid === 1'b1 && vif.bready === 1'b1) begin
+                bvalid_first_seen = 1'b0;
                 if ($isunknown(vif.bid) || $isunknown(vif.bresp)) begin
                     mon_err_cnt++;
                     `uvm_error("X_B", "Unknown X/Z on B payload")
@@ -228,6 +252,7 @@ class g2a_monitor extends uvm_monitor;
                     item.kind = OBS_B_RSP;
                     item.id   = vif.bid;
                     item.resp = vif.bresp;
+                    item.cyc  = cyc_cnt;
                     ap.write(item);
                 end
             end
@@ -299,6 +324,8 @@ class g2a_scoreboard extends uvm_scoreboard;
     typedef struct {
         bit [29:0] addr;
         bit        w_ready;
+        int        w7_cyc;
+        bit        b_first_ok;
         int        wr_seq;
         bit [63:0] data_beats[8];
         bit [7:0]  strb_beats[8];
@@ -379,12 +406,15 @@ class g2a_scoreboard extends uvm_scoreboard;
         case (item.kind)
             OBS_AW_META: begin
                 exp_wr_t pw;
-                pw.addr    = item.addr;
-                pw.w_ready = 0;
-                pw.wr_seq  = next_wr_seq++;
+                pw.addr       = item.addr;
+                pw.w_ready    = 0;
+                pw.w7_cyc     = -1;
+                pw.b_first_ok = 0;
+                pw.wr_seq     = next_wr_seq++;
                 aw_w_order.push_back(pw);
                 pend_wr[item.id].push_back(pw);
                 sample_cov(1, item.addr);
+                mix_hash({3'd0, item.id, 2'd0, 23'd0});
             end
             OBS_WR_DATA: begin
                 if (aw_w_order.size() == 0) begin
@@ -397,11 +427,13 @@ class g2a_scoreboard extends uvm_scoreboard;
                             if (item.strb_beats[b][k])
                                 mem_bytes[pw.addr + b*8 + k] = item.data_beats[b][k*8 +: 8];
                     committed_wr_seq = pw.wr_seq;
-                    // Mark matching pend_wr entry w_ready=1 (so B cannot return before W7!)
+                    // Mark matching pend_wr entry w_ready=1 with exact W7 cycle timestamp
                     foreach (pend_wr[wid]) begin
                         for (int j = 0; j < pend_wr[wid].size(); j++) begin
-                            if (pend_wr[wid][j].wr_seq == pw.wr_seq)
+                            if (pend_wr[wid][j].wr_seq == pw.wr_seq) begin
                                 pend_wr[wid][j].w_ready = 1;
+                                pend_wr[wid][j].w7_cyc  = item.cyc;
+                            end
                         end
                     end
                     // Resolve any pending reads whose wait_wr_seq <= committed_wr_seq
@@ -415,6 +447,19 @@ class g2a_scoreboard extends uvm_scoreboard;
                     end
                 end
             end
+            OBS_B_FIRST: begin
+                if (!pend_wr.exists(item.id) || pend_wr[item.id].size() == 0) begin
+                    sb_mismatch++;
+                    `uvm_error("B_EARLY_UNEXP", $sformatf("First BVALID for unexpected BID=%0d at cyc=%0d", item.id, item.cyc))
+                end else if (!pend_wr[item.id][0].w_ready || !(pend_wr[item.id][0].w7_cyc < item.cyc)) begin
+                    sb_mismatch++;
+                    `uvm_error("B_BEFORE_W7", $sformatf("Early BVALID BID=%0d at cyc=%0d (w_ready=%0d w7_cyc=%0d)!",
+                               item.id, item.cyc, pend_wr[item.id][0].w_ready, pend_wr[item.id][0].w7_cyc))
+                end else begin
+                    pend_wr[item.id][0].b_first_ok = 1;
+                    mix_hash({3'd5, item.id, item.resp, 23'd0});
+                end
+            end
             OBS_B_RSP: begin
                 if (item.resp !== 2'b00) begin
                     sb_mismatch++;
@@ -424,11 +469,12 @@ class g2a_scoreboard extends uvm_scoreboard;
                     `uvm_error("B_UNEXP", $sformatf("Unexpected BID=%0d", item.id))
                 end else begin
                     exp_wr_t pw = pend_wr[item.id].pop_front();
-                    if (!pw.w_ready) begin
+                    if (!pw.w_ready || !pw.b_first_ok) begin
                         sb_mismatch++;
-                        `uvm_error("B_BEFORE_W7", $sformatf("BID=%0d returned BEFORE W7 completed!", item.id))
+                        `uvm_error("B_BEFORE_W7", $sformatf("BID=%0d completed without valid W7 < first BVALID!", item.id))
                     end else begin
                         sb_pass++;
+                        mix_hash({3'd2, item.id, item.resp, 23'd0});
                     end
                 end
             end
@@ -681,6 +727,10 @@ module tb_g2a_uvm;
 
     g2a_if intf(clk);
 
+    wire [3:0] dut_bid;
+    wire [1:0] dut_bresp;
+    wire       dut_bvalid;
+
     lpddr4_mc_top #(.POOL_LINES(4), .CQ_DEPTH(4)) u_dut (
         .clk(clk), .por_rst_n(intf.por_rst_n), .warm_rst_n(intf.warm_rst_n),
         .psel(intf.psel), .penable(intf.penable), .pwrite(intf.pwrite),
@@ -691,7 +741,7 @@ module tb_g2a_uvm;
         .s_axi_awvalid(intf.awvalid), .s_axi_awready(intf.awready),
         .s_axi_wdata(intf.wdata), .s_axi_wstrb(intf.wstrb), .s_axi_wlast(intf.wlast),
         .s_axi_wvalid(intf.wvalid), .s_axi_wready(intf.wready),
-        .s_axi_bid(intf.bid), .s_axi_bresp(intf.bresp), .s_axi_bvalid(intf.bvalid), .s_axi_bready(intf.bready),
+        .s_axi_bid(dut_bid), .s_axi_bresp(dut_bresp), .s_axi_bvalid(dut_bvalid), .s_axi_bready(intf.bready),
         .s_axi_arid(intf.arid), .s_axi_araddr(intf.araddr), .s_axi_arlen(intf.arlen),
         .s_axi_arsize(intf.arsize), .s_axi_arburst(intf.arburst),
         .s_axi_arvalid(intf.arvalid), .s_axi_arready(intf.arready),
@@ -703,6 +753,17 @@ module tb_g2a_uvm;
         .dfi_wrdata_strb(intf.dfi_wrdata_strb),
         .dfi_rddata_valid(intf.dfi_rddata_valid), .dfi_rddata(intf.dfi_rddata)
     );
+
+`ifdef INJECT_EARLY_BVALID
+    wire inj_early_b = (intf.wvalid === 1'b1) && (intf.wready === 1'b1) && (intf.wlast === 1'b1) && (intf.bready === 1'b0);
+    assign intf.bvalid = dut_bvalid | inj_early_b;
+    assign intf.bid    = inj_early_b ? 4'd0 : dut_bid;
+    assign intf.bresp  = inj_early_b ? 2'b00 : dut_bresp;
+`else
+    assign intf.bvalid = dut_bvalid;
+    assign intf.bid    = dut_bid;
+    assign intf.bresp  = dut_bresp;
+`endif
 
     lpddr4_dram_model #(.MAX_LINES(4096), .RL_CFG(20)) u_dram (
         .clk(clk), .rst_n(intf.por_rst_n), .warm_rst_n(intf.warm_rst_n),

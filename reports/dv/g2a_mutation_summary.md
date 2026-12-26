@@ -5,8 +5,8 @@ Each mutation MUST actually compile, execute Cocotb tests (`running` marker pres
 
 | Variant | Result | Killed By (Exact Checker) |
 | :--- | :---: | :--- |
-| `baseline` (clean) | PASS | Clean baseline (                                                        ** TESTS=11 PASS=11 FAIL=0 SKIP=0                                        175250.01           0.72     242519.68  **) |
-| `drop_credit` (`MUT_DROP_CREDIT`) | **KILLED** | `pool credit / deadlock timeout checker`:                                                         ** test_g2a_v1.test_aw_missing_w_hazard_and_no_deadlock        FAIL       21550.00   |
-| `trcd_minus1` (`MUT_TRCD_MINUS1`) | **KILLED** | `DFIMonitor tRCD checker`:                                                          +  where ['tRCD(WR) vio b0 c=195: 19<20'] = <test_g2a_v1.DFIMonitor object at 0x757 |
-| `kill_refab` (`MUT_KILL_REFAB`) | **KILLED** | `REFab deadline checker`:                                                         AssertionError: REF deadline warning asserted under stall! err_status=0x8 |
-| `invert_wstrb` (`MUT_INVERT_WSTRB`) | **KILLED** | `AXI readback data/byte-enable checker`:                                                         AssertionError: RD mismatch addr=0x2000 got=00000000000000005555555555555555 exp=555 |
+| `baseline` (clean) | PASS | Clean baseline (                                                        ** TESTS=13 PASS=13 FAIL=0 SKIP=0                                        326310.01           0.98     334159.55  **) |
+| `drop_credit` (`MUT_DROP_CREDIT`) | **KILLED** | `pool credit / timeout AssertionError`:                                                         AssertionError: AW handshake timeout addr=0x2000 |
+| `trcd_minus1` (`MUT_TRCD_MINUS1`) | **KILLED** | `DFIMonitor tRCD checker`:                                                          +  where ['tRCD(WR) vio b1 c=80: 19<20', 'tRCD(WR) vio b1 c=231: 19<20', 'tRCD(WR)  |
+| `kill_refab` (`MUT_KILL_REFAB`) | **KILLED** | `REFab deadline / watchdog AssertionError`:                                                         AssertionError: default/FCFS: 1st REFab missing at tREFI=282 |
+| `invert_wstrb` (`MUT_INVERT_WSTRB`) | **KILLED** | `AXI readback data/byte-enable checker`:                                                         AssertionError: RD mismatch addr=0x1000 got=00000000000000000000000000000000 exp=636 |

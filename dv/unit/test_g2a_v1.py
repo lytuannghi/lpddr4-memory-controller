@@ -63,6 +63,65 @@ def pack_u32(*fields: tuple[int, int]) -> int:
     return val
 
 
+def calc_min_trefi(t: dict) -> int:
+    """Closed-form minimum tREFI matching lpddr4_apb_csr.v CHECK_REF_MIN=1."""
+    m_tras = t["tRAS"]
+    m_wr = t["WL"] + 8 + t["tWR"]
+    m_rd = t["RL"] + 8 + t["tRTP"]
+    quiesce_margin = max(m_tras, m_wr, m_rd) + t["tRP"] + 4
+
+    ras_plus_rp = t["tRAS"] + t["tRP"]
+    res_rc = max(0, t["tRC"] - ras_plus_rp)
+    res_faw = max(0, t["tFAW"] - ras_plus_rp)
+    res_rrd = max(0, t["tRRD"] - ras_plus_rp)
+    act_wait = max(max(t["tRFCab"], 2), res_rc, res_faw, res_rrd)
+
+    rcd_min2 = max(t["tRCD"], 2)
+    eff_r2w = max(t["R2W"], t["RL"] + 8 - t["WL"])
+    eff_w2r = max(t["W2R"], t["WL"] + 8 - t["RL"])
+    res_r2w = max(0, eff_r2w - (m_rd + t["tRP"]))
+    res_w2r = max(0, eff_w2r - (m_wr + t["tRP"]))
+    cas_wait = max(act_wait + rcd_min2, res_r2w, res_w2r)
+    return quiesce_margin + cas_wait + 1
+
+
+class DFIRefreshWatchdog:
+    """Independent DFI-observed REFab deadline watchdog (never trusts DUT flags)."""
+
+    def __init__(self) -> None:
+        self.armed = False
+        self.trefi = 0
+        self.last_ref_or_arm = 0
+        self.gaps: list[int] = []
+        self.errors: list[str] = []
+
+    def arm(self, trefi: int, now_cyc: int) -> None:
+        self.armed = True
+        self.trefi = trefi
+        self.last_ref_or_arm = now_cyc
+        self.gaps.clear()
+        self.errors.clear()
+
+    def disarm(self) -> None:
+        self.armed = False
+
+    def on_refab(self, now_cyc: int) -> None:
+        if not self.armed:
+            return
+        gap = now_cyc - self.last_ref_or_arm
+        self.gaps.append(gap)
+        if gap > self.trefi:
+            self.errors.append(f"REFab gap vio at c={now_cyc}: gap={gap} > tREFI={self.trefi}")
+        self.last_ref_or_arm = now_cyc
+
+    def on_cycle(self, now_cyc: int) -> None:
+        if not self.armed:
+            return
+        elapsed = now_cyc - self.last_ref_or_arm
+        if elapsed > self.trefi:
+            self.errors.append(f"REFab missing/late at c={now_cyc}: elapsed={elapsed} > tREFI={self.trefi}")
+
+
 class DFIMonitor:
     """Queue-based DFI protocol/timing monitor driven strictly by cmd_fire events."""
 
@@ -94,6 +153,8 @@ class DFIMonitor:
         self.errors: list[str] = []
         self.timing_errors: list[str] = []
         self.refab_cycles: list[int] = []
+        self.ref_stall_cyc = 0
+        self.ref_wd = DFIRefreshWatchdog()
         self._task = None
 
     def set_cfg(self, cfg: dict) -> None:
@@ -128,10 +189,13 @@ class DFIMonitor:
                 self.last_wr_glob  = -10_000
                 self.last_prea     = -10_000
                 self.last_refab    = -10_000
+                self.ref_wd.disarm()
                 continue
 
             c = self.cycle
             t = self.cfg
+            if self.last_refab >= 0 and c < self.last_refab + t["tRFCab"]:
+                self.ref_stall_cyc += 1
 
             # 1) Check cmd_fire
             if int(self.dut.obs_dfi_cmd_valid.value):
@@ -192,6 +256,7 @@ class DFIMonitor:
                         self.timing_errors.append(f"REFAB tRP(PREA) vio c={c}")
                     self.last_refab = c
                     self.refab_cycles.append(c)
+                    self.ref_wd.on_refab(c)
 
                 elif cmd == DFI_RD:
                     if not self.bank_open[bank]:
@@ -258,6 +323,9 @@ class DFIMonitor:
                 self._rd_consec = 0
                 if self.rd_win_q and c >= self.rd_win_q[0][0]:
                     self.timing_errors.append(f"Missing dfi_rddata_valid beat {self.rd_win_q[0][1]} at c={c}")
+
+            # 4) Independent REFab deadline watchdog check (fires even if next REFab never arrives!)
+            self.ref_wd.on_cycle(c)
 
 
 class TB:
@@ -598,7 +666,8 @@ async def test_aw_missing_w_hazard_and_no_deadlock(dut):
 
     tb.assert_clean_dfi()
     tb.mon.stop()
-    dut._log.info("PASS aw_missing_w_hazard_and_no_deadlock (incl. CQ_DEPTH=2 anti-deadlock)")
+    cq_lbl = os.environ.get("CQ_DEPTH", "runtime")
+    dut._log.info(f"PASS aw_missing_w_hazard_and_no_deadlock (CQ_DEPTH={cq_lbl})")
 
 
 @cocotb.test()
@@ -737,31 +806,58 @@ async def test_warm_reset_preserves_short_trefi(dut):
 
 @cocotb.test()
 async def test_refab_under_long_axi_stall(dut):
-    """Short tREFI=180 profile with RREADY=0 stalled >500 cycles: REFab MUST still fire on time."""
+    """Short tREFI=180 profile with independent DFI watchdog across RREADY=0, BREADY=0,
+    AND missing-W AW stalls. Includes negative self-test verifying 1 CK late & missing REFab."""
+    # Negative self-test of independent watchdog (1 CK late AND missing REFab!)
+    neg_wd = DFIRefreshWatchdog()
+    neg_wd.arm(trefi=100, now_cyc=0)
+    neg_wd.on_refab(101)
+    assert len(neg_wd.errors) == 1 and "101 > tREFI=100" in neg_wd.errors[0], f"Watchdog missed +1 CK: {neg_wd.errors}"
+    neg_wd.arm(trefi=100, now_cyc=0)
+    neg_wd.on_cycle(101)
+    assert len(neg_wd.errors) == 1 and "missing/late" in neg_wd.errors[0], f"Watchdog missed silence: {neg_wd.errors}"
+
     short_t = dict(DEF_TIMING)
     short_t["tREFI"] = 180
     short_t["tRFCab"] = 24
     tb = await _start_tb(dut, sched_frfcfs=1, timing=short_t)
+    tb.mon.ref_wd.arm(short_t["tREFI"], tb.mon.cycle)
 
-    # Write + read with RREADY stalled for 520 cycles (> 2.5 x tREFI!)
+    # 1) RREADY=0 stall for 420 cycles (> 2x tREFI)
     await tb.do_write(0x0000_0000, bytes([0x7E] * 64), awid=1)
     tb.dut.s_axi_rready.value = 0
     await tb.send_ar(0x0000_0000, arid=2)
-    for _ in range(520):
+    for _ in range(420):
         await RisingEdge(tb.dut.clk)
     tb.dut.s_axi_rready.value = 1
     rid, resps, rdata = await tb.recv_r_burst()
     assert rid == 2 and all(r == 0 for r in resps) and rdata == bytes([0x7E] * 64)
 
+    # 2) BREADY=0 stall + missing-W AW for 420 cycles (> 2x tREFI)
+    tb.dut.s_axi_bready.value = 0
+    await tb.send_aw(0x0000_1000, awid=3)
+    await tb.send_w_burst(bytes([0x5A] * 64))
+    await tb.send_aw(0x0000_2000, awid=4)  # missing WDATA!
+    for _ in range(420):
+        await RisingEdge(tb.dut.clk)
+    tb.dut.s_axi_bready.value = 1
+    assert (await tb.recv_b()) == (3, 0)
+    await tb.send_w_burst(bytes([0x3C] * 64))
+    assert (await tb.recv_b()) == (4, 0)
+
+    wd_errs = list(tb.mon.ref_wd.errors)
+    wd_gaps = list(tb.mon.ref_wd.gaps)
+    tb.mon.ref_wd.disarm()
     err_st = await tb.apb_read(CSR_ERR_STATUS)
     ref_cnt = await tb.apb_read(CSR_PERF_REFAB_CNT)
+    assert not wd_errs, f"Independent DFI REFab watchdog FAILED: {wd_errs[:5]}"
+    assert len(wd_gaps) >= 4 and all(g <= short_t["tREFI"] for g in wd_gaps), f"Bad REFab gaps: {wd_gaps}"
     assert (err_st & 0x8) == 0, f"REF deadline warning asserted under stall! err_status=0x{err_st:x}"
-    assert ref_cnt >= 2, f"Expected >=2 REFab fired during 520-cycle AXI stall, got {ref_cnt}"
-    assert len(tb.mon.refab_cycles) >= 2, f"DFI saw {len(tb.mon.refab_cycles)} REFab"
+    assert ref_cnt >= 4, f"Expected >=4 REFab during R/B/missing-W stalls, got {ref_cnt}"
 
     tb.assert_clean_dfi()
     tb.mon.stop()
-    dut._log.info(f"PASS refab_under_long_axi_stall: refab_cnt={ref_cnt}, err_status=0x{err_st:x}")
+    dut._log.info(f"PASS refab_under_long_axi_stall: refab_cnt={ref_cnt}, max_gap={max(wd_gaps)}/{short_t['tREFI']}, neg_wd=OK")
 
 
 @cocotb.test()
@@ -774,11 +870,19 @@ async def test_frfcfs_vs_fcfs_and_intrabank_fairness(dut):
     rows = []
     for wl_name, gen_fn in WORKLOAD_REGISTRY.items():
         reqs = gen_fn()
+        is_ref_stress = (wl_name == "refresh_and_stall_stress")
+        wl_timing = dict(DEF_TIMING)
+        if is_ref_stress:
+            wl_timing["tREFI"] = 180
+            wl_timing["tRFCab"] = 24
         for mode_name, mode_bit in (("FCFS", 0), ("FR-FCFS", 1)):
             await tb.reset(warm_only=False)
-            await tb.configure_and_lock(sched_frfcfs=mode_bit, hit_cap=4, map_sel=0)
+            await tb.configure_and_lock(sched_frfcfs=mode_bit, hit_cap=4, map_sel=0, timing=wl_timing)
             await tb.apb_write(CSR_PERF_CTRL, 0x2)  # clear perf counters
             tb.mon.refab_cycles.clear()
+            tb.mon.ref_stall_cyc = 0
+            if is_ref_stress:
+                tb.mon.ref_wd.arm(wl_timing["tREFI"], tb.mon.cycle)
             start_cyc = tb.mon.cycle
 
             # Background passive B & R collectors so NO handshake is missed while driving AW/W/AR!
@@ -789,6 +893,8 @@ async def test_frfcfs_vs_fcfs_and_intrabank_fairness(dut):
             async def b_collector() -> None:
                 while not stop_col:
                     await RisingEdge(tb.dut.clk)
+                    if is_ref_stress:
+                        tb.dut.s_axi_bready.value = 0 if (tb.mon.cycle % 17 in (0, 1, 2)) else 1
                     if int(tb.dut.s_axi_bvalid.value) and int(tb.dut.s_axi_bready.value):
                         b_rx_q.append((tb.mon.cycle, int(tb.dut.s_axi_bid.value), int(tb.dut.s_axi_bresp.value)))
 
@@ -797,6 +903,8 @@ async def test_frfcfs_vs_fcfs_and_intrabank_fairness(dut):
                 resps: list[int] = []
                 while not stop_col:
                     await RisingEdge(tb.dut.clk)
+                    if is_ref_stress:
+                        tb.dut.s_axi_rready.value = 0 if (tb.mon.cycle % 13 in (0, 1, 2)) else 1
                     if int(tb.dut.s_axi_rvalid.value) and int(tb.dut.s_axi_rready.value):
                         rid = int(tb.dut.s_axi_rid.value)
                         rbeats.extend(int(tb.dut.s_axi_rdata.value).to_bytes(8, "little"))
@@ -882,6 +990,11 @@ async def test_frfcfs_vs_fcfs_and_intrabank_fairness(dut):
             stop_col = True
             bc_task.cancel()
             rc_task.cancel()
+            tb.dut.s_axi_bready.value = 1
+            tb.dut.s_axi_rready.value = 1
+            if is_ref_stress:
+                assert not tb.mon.ref_wd.errors, f"{wl_name}/{mode_name}: watchdog failed {tb.mon.ref_wd.errors[:3]}"
+                tb.mon.ref_wd.disarm()
 
             await tb.apb_write(CSR_PERF_CTRL, 0x1)  # freeze snapshot
             cyc   = await tb.apb_read(CSR_PERF_CYCLES)
@@ -892,6 +1005,7 @@ async def test_frfcfs_vs_fcfs_and_intrabank_fairness(dut):
             emp_c = await tb.apb_read(CSR_PERF_ROW_EMPTY)
             ref_c = await tb.apb_read(CSR_PERF_REFAB_CNT)
             st_c  = await tb.apb_read(CSR_PERF_AXI_STALL)
+            ref_st_c = tb.mon.ref_stall_cyc
             assert hit_c + mis_c + emp_c == rd_c + wr_c, (
                 f"{wl_name}/{mode_name}: hit+miss+empty={hit_c+mis_c+emp_c} != rd+wr={rd_c+wr_c}"
             )
@@ -901,7 +1015,7 @@ async def test_frfcfs_vs_fcfs_and_intrabank_fairness(dut):
             lat_sorted = sorted(latencies)
             p95 = lat_sorted[int(0.95 * (len(lat_sorted) - 1))] if lat_sorted else 0
             worst = lat_sorted[-1] if lat_sorted else 0
-            rows.append((wl_name, mode_name, cyc, rd_c, wr_c, hit_c, mis_c, emp_c, ref_c, st_c, bw_gbs, p95, worst))
+            rows.append((wl_name, mode_name, cyc, rd_c, wr_c, hit_c, mis_c, emp_c, ref_c, ref_st_c, st_c, bw_gbs, p95, worst))
 
     # Intra-bank fairness A/B proof: force miss+hits to contend simultaneously behind hit_streak=2
     # Compare DFI PRE(bank 0) order under hit_cap=0 (unbounded hits first) vs hit_cap=2 (miss preempts!)
@@ -950,15 +1064,15 @@ async def test_frfcfs_vs_fcfs_and_intrabank_fairness(dut):
     lines = [
         "# Gate G2a — Public Synthetic Workloads (`FCFS` vs `FR-FCFS`)",
         "",
-        "Physical clock reference: `100 MHz` (`10 ns`/cycle, ideal peak `0.8 GB/s`). Driver backlog: `outstanding <= 3`. Denominator uses frozen `PERF_CYCLES` snapshot.",
+        "Synthetic clock reference: `100 MHz` (`10 ns`/cycle, ideal peak `0.8 GB/s`); scales linearly to physical Sky130A `50 MHz` (`20.0 ns`/cycle, ideal peak `0.4 GB/s`). Driver backlog: `outstanding <= 3`. Denominator uses frozen `PERF_CYCLES` snapshot.",
         f"Intra-bank fairness `hit_cap` observation (bank 0 miss vs hit contention): `cap=0 -> {first_pre_vs_wr[0]}`, `cap=2 -> {first_pre_vs_wr[2]}`.",
         "",
-        "| Workload | Mode | Cycles | RD | WR | Hit | Miss | Empty | REFab | Stall Cyc | BW (`GB/s`) | p95 Lat | Worst Lat |",
-        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
+        "| Workload | Mode | Cycles | RD | WR | Hit | Miss | Empty | REFab | Ref Stall Cyc | AXI Stall Cyc | BW (`GB/s` @100M) | p95 Lat | Worst Lat |",
+        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
     ]
     for r in rows:
         lines.append(
-            f"| `{r[0]}` | `{r[1]}` | {r[2]} | {r[3]} | {r[4]} | {r[5]} | {r[6]} | {r[7]} | {r[8]} | {r[9]} | {r[10]:.4f} | {r[11]} | {r[12]} |"
+            f"| `{r[0]}` | `{r[1]}` | {r[2]} | {r[3]} | {r[4]} | {r[5]} | {r[6]} | {r[7]} | {r[8]} | {r[9]} | {r[10]} | {r[11]:.4f} | {r[12]} | {r[13]} |"
         )
     out_md.write_text("\n".join(lines) + "\n")
     tb.mon.stop()
@@ -1119,3 +1233,215 @@ async def test_error_wrap_18_same_id_ordering(dut):
     tb.assert_clean_dfi()
     tb.mon.stop()
     dut._log.info("PASS error_wrap_18_same_id_ordering (0 wrap-around, 0 overtake)")
+
+
+@cocotb.test()
+async def test_ref_trefi_min_bound_and_progress(dut):
+    """G2a-F1: Verify closed-form pre-lock tREFI check rejects livelock values (incl. 270, 280, N-1)
+    and guarantees forward progress + deadline for BOTH RD and WR under FCFS & FR-FCFS at N and N+1
+    across TWO distinct timing profiles (no hardcoded 281!)."""
+    cocotb.start_soon(Clock(dut.clk, 10, unit="ns").start())
+    tb = TB(dut)
+    tb.mon.start()
+
+    prof_def = dict(DEF_TIMING)
+    prof_alt = {
+        "tRP": 14, "tRCD": 12, "tRAS": 30, "tRC": 44,
+        "RL": 20, "WL": 8, "tWR": 12, "tRTP": 6,
+        "R2W": 24, "W2R": 20, "tRRD": 8, "tFAW": 32, "tCCD": 8,
+        "tREFI": 4164, "tRFCab": 48,
+    }
+    n_def = calc_min_trefi(prof_def)
+    n_alt = calc_min_trefi(prof_alt)
+    assert n_def == 282, f"Expected default min_trefi=282, got {n_def}"
+    assert n_alt != n_def
+
+    # 1) Reject Codex repro values (270, 280, N-1) on default profile AND N-1 on alt profile
+    for pname, prof, bad_vals in (
+        ("default", prof_def, (270, 280, n_def - 1)),
+        ("alt",     prof_alt, (n_alt - 1,)),
+    ):
+        for bad in bad_vals:
+            t = dict(prof); t["tREFI"] = bad
+            await tb.reset(warm_only=False)
+            await tb.configure_and_lock(sched_frfcfs=1, hit_cap=4, timing=t)
+            st = await tb.apb_read(CSR_STATUS)
+            err = await tb.apb_read(CSR_ERR_STATUS)
+            assert (st & 0x1) == 0, f"{pname}: tREFI={bad} (< min) should NOT lock! STATUS=0x{st:x}"
+            assert (err & 0x1) == 1, f"{pname}: tREFI={bad} (< min) should set ERR_STATUS[0]! ERR=0x{err:x}"
+
+    # 2) Forward progress + independent deadline watchdog at N and N+1 for BOTH RD/WR & FCFS/FR-FCFS
+    for pname, prof, n_val in (("default", prof_def, n_def), ("alt", prof_alt, n_alt)):
+        for trefi_val in (n_val, n_val + 1):
+            for mode_name, mode_bit in (("FCFS", 0), ("FR-FCFS", 1)):
+                t = dict(prof); t["tREFI"] = trefi_val
+                await tb.reset(warm_only=False)
+                await tb.configure_and_lock(sched_frfcfs=mode_bit, hit_cap=4, timing=t)
+                st = await tb.apb_read(CSR_STATUS)
+                assert (st & 0x1) == 1, f"{pname}/{mode_name}: tREFI={trefi_val} should lock!"
+                tb.mon.ref_wd.arm(trefi_val, tb.mon.cycle)
+
+                # Wait for 1st REFab on DFI, then immediately submit WR and RD!
+                refs0 = len(tb.mon.refab_cycles)
+                for _ in range(trefi_val + 40):
+                    await RisingEdge(tb.dut.clk)
+                    if len(tb.mon.refab_cycles) > refs0:
+                        break
+                assert len(tb.mon.refab_cycles) > refs0, f"{pname}/{mode_name}: 1st REFab missing at tREFI={trefi_val}"
+
+                pat = bytes([0x63] * 64)
+                await tb.do_write(0x0000_1000, pat, awid=1)
+                got = await tb.do_read(0x0000_1000, arid=2)
+                assert got == pat, f"{pname}/{mode_name} tREFI={trefi_val}: RD mismatch"
+                assert not tb.mon.ref_wd.errors, f"{pname}/{mode_name} tREFI={trefi_val}: wd={tb.mon.ref_wd.errors}"
+                tb.mon.ref_wd.disarm()
+                tb.assert_clean_dfi()
+
+    tb.mon.stop()
+    dut._log.info(f"PASS ref_trefi_min_bound_and_progress (default N={n_def}, alt N={n_alt}, N-1 rejected, N/N+1 RD+WR FCFS/FR PASS)")
+
+
+@cocotb.test()
+async def test_slverr_stream_no_starvation(dut):
+    """G2a-F2: Reproduces Codex continuous SLVERR stream on BOTH RD and WR channels
+    (LEN=0, LEN=255, and intermittent BREADY/RREADY stalls). Valid ID1 transaction MUST
+    complete OKAY WHILE the ID2 SLVERR stream is still actively pumping!"""
+    tb = await _start_tb(dut, sched_frfcfs=1)
+    good_addr = 0x0000_1000
+    good_pat = bytes([0xC5] * 64)
+    await tb.do_write(good_addr, good_pat, awid=1)
+
+    # 1) Read channel: valid ID1 + continuous ID2 SLVERR (LEN=0) with intermittent RREADY stall
+    rd_okay_seen = 0
+    rd_slverr_seen = 0
+    stop_rd_pump = False
+
+    async def rd_err_pump():
+        while not stop_rd_pump:
+            await tb.send_ar(0x4000_1000, arid=2, arlen=0, arsize=3, arburst=1)
+
+    async def rd_mon_rx():
+        nonlocal rd_okay_seen, rd_slverr_seen, stop_rd_pump
+        rbeats = bytearray()
+        cur_resps: list[int] = []
+        cur_id = -1
+        while not stop_rd_pump or rd_okay_seen == 0:
+            await RisingEdge(tb.dut.clk)
+            tb.dut.s_axi_rready.value = 0 if (tb.mon.cycle % 7 == 0) else 1
+            if int(tb.dut.s_axi_rvalid.value) and int(tb.dut.s_axi_rready.value):
+                rid = int(tb.dut.s_axi_rid.value)
+                resp = int(tb.dut.s_axi_rresp.value)
+                if not cur_resps:
+                    cur_id = rid
+                else:
+                    assert rid == cur_id, f"R interleave detected: {cur_id} vs {rid}"
+                rbeats.extend(int(tb.dut.s_axi_rdata.value).to_bytes(8, "little"))
+                cur_resps.append(resp)
+                if int(tb.dut.s_axi_rlast.value):
+                    if cur_id == 1:
+                        assert all(r == 0 for r in cur_resps) and bytes(rbeats) == good_pat
+                        rd_okay_seen += 1
+                        stop_rd_pump = True
+                    else:
+                        assert all(r == 2 for r in cur_resps)
+                        rd_slverr_seen += 1
+                    rbeats = bytearray()
+                    cur_resps = []
+
+    await tb.send_ar(good_addr, arid=1, arlen=7, arsize=3, arburst=1)
+    p_task = cocotb.start_soon(rd_err_pump())
+    m_task = cocotb.start_soon(rd_mon_rx())
+    for _ in range(800):
+        await RisingEdge(tb.dut.clk)
+        if rd_okay_seen >= 1:
+            break
+    stop_rd_pump = True
+    p_task.cancel()
+    m_task.cancel()
+    tb.dut.s_axi_rready.value = 1
+    assert rd_okay_seen == 1, f"READ STARVATION: ID1 OKAY not served under ID2 SLVERR stream (slverr={rd_slverr_seen})"
+
+    # Drain any in-flight R error responses cleanly before write test
+    await tb.reset(warm_only=False)
+    await tb.configure_and_lock(sched_frfcfs=1, hit_cap=4)
+
+    # 2) Write channel: valid ID1 + continuous ID2 SLVERR (LEN=0) with intermittent BREADY stall
+    wr_okay_seen = 0
+    wr_slverr_seen = 0
+    stop_wr_pump = False
+
+    async def wr_err_pump():
+        while not stop_wr_pump:
+            await tb.send_aw(0x4000_1000, awid=2, awlen=0, awsize=3, awburst=1)
+            await tb.send_w_burst(bytes([0xEE] * 8), n_beats=1)
+
+    async def wr_mon_rx():
+        nonlocal wr_okay_seen, wr_slverr_seen, stop_wr_pump
+        while not stop_wr_pump or wr_okay_seen == 0:
+            await RisingEdge(tb.dut.clk)
+            tb.dut.s_axi_bready.value = 0 if (tb.mon.cycle % 7 == 0) else 1
+            if int(tb.dut.s_axi_bvalid.value) and int(tb.dut.s_axi_bready.value):
+                bid = int(tb.dut.s_axi_bid.value)
+                bresp = int(tb.dut.s_axi_bresp.value)
+                if bid == 1:
+                    assert bresp == 0
+                    wr_okay_seen += 1
+                    stop_wr_pump = True
+                else:
+                    assert bresp == 2
+                    wr_slverr_seen += 1
+
+    await tb.send_aw(good_addr, awid=1, awlen=7, awsize=3, awburst=1)
+    await tb.send_w_burst(good_pat)
+    wp_task = cocotb.start_soon(wr_err_pump())
+    wm_task = cocotb.start_soon(wr_mon_rx())
+    for _ in range(800):
+        await RisingEdge(tb.dut.clk)
+        if wr_okay_seen >= 1:
+            break
+    stop_wr_pump = True
+    wp_task.cancel()
+    wm_task.cancel()
+    tb.dut.s_axi_bready.value = 1
+    assert wr_okay_seen == 1, f"WRITE STARVATION: ID1 OKAY not served under ID2 SLVERR stream (slverr={wr_slverr_seen})"
+
+    # 3) Also check LEN=255 SLVERR does not starve a concurrent valid transaction (background collector captures beat 0!)
+    await tb.reset(warm_only=False)
+    await tb.configure_and_lock(sched_frfcfs=1, hit_cap=4)
+    await tb.do_write(good_addr, good_pat, awid=1)
+    rx_255: list[tuple[int, int, int]] = []
+    stop_255 = False
+
+    async def col_255():
+        cur_id = -1
+        cur_resps: list[int] = []
+        while not stop_255:
+            await RisingEdge(tb.dut.clk)
+            if int(tb.dut.s_axi_rvalid.value) and int(tb.dut.s_axi_rready.value):
+                rid = int(tb.dut.s_axi_rid.value)
+                resp = int(tb.dut.s_axi_rresp.value)
+                if not cur_resps:
+                    cur_id = rid
+                else:
+                    assert rid == cur_id, f"LEN=255 R interleave: {cur_id} vs {rid}"
+                cur_resps.append(resp)
+                if int(tb.dut.s_axi_rlast.value):
+                    assert all(x == cur_resps[0] for x in cur_resps)
+                    rx_255.append((cur_id, len(cur_resps), cur_resps[0]))
+                    cur_resps = []
+
+    c255_task = cocotb.start_soon(col_255())
+    await tb.send_ar(0x4000_1000, arid=2, arlen=255, arsize=3, arburst=1)
+    await tb.send_ar(good_addr, arid=1, arlen=7, arsize=3, arburst=1)
+    for _ in range(1000):
+        await RisingEdge(tb.dut.clk)
+        if len(rx_255) >= 2:
+            break
+    stop_255 = True
+    c255_task.cancel()
+    ids_resps = set(rx_255)
+    assert (1, 8, 0) in ids_resps and (2, 256, 2) in ids_resps, f"LEN=255 mixed check failed: {ids_resps}"
+
+    tb.assert_clean_dfi()
+    tb.mon.stop()
+    dut._log.info(f"PASS slverr_stream_no_starvation (rd_slverr={rd_slverr_seen}, wr_slverr={wr_slverr_seen}, LEN255=OK)")

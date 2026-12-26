@@ -3,8 +3,8 @@ rm -f results.xml
 mkdir -p sim_build
 /home/student/oss-cad-suite/bin/verilator -cc --exe -Mdir sim_build --top-module g2a_sim_top --timescale 1ns/1ps --vpi --public-flat-rw --prefix Vtop -o Vtop -LDFLAGS "-Wl,-rpath,/home/student/eda_venv/lib/python3.10/site-packages/cocotb/libs -L/home/student/eda_venv/lib/python3.10/site-packages/cocotb/libs -lcocotbvpi_verilator" -I/home/student/lpddr4_work/dv/unit/../../rtl --timing -Wno-WIDTHTRUNC -Wno-WIDTHEXPAND -GPOOL_LINES=4 -GCQ_DEPTH=4 +define+MUT_TRCD_MINUS1 /home/student/lpddr4_work/dv/unit/../../rtl/lpddr4_addr_mapper.v /home/student/lpddr4_work/dv/unit/../../rtl/lpddr4_apb_csr.v /home/student/lpddr4_work/dv/unit/../../rtl/lpddr4_axi_v1_if.v /home/student/lpddr4_work/dv/unit/../../rtl/lpddr4_data_pool.v /home/student/lpddr4_work/dv/unit/../../rtl/lpddr4_bank_queue.v /home/student/lpddr4_work/dv/unit/../../rtl/lpddr4_timing_guard.v /home/student/lpddr4_work/dv/unit/../../rtl/lpddr4_refresh_ctrl.v /home/student/lpddr4_work/dv/unit/../../rtl/lpddr4_scheduler.v /home/student/lpddr4_work/dv/unit/../../rtl/lpddr4_dfi_v1_if.v /home/student/lpddr4_work/dv/unit/../../rtl/lpddr4_mc_top.v /home/student/lpddr4_work/dv/unit/../../models/lpddr4_dram_model.v /home/student/lpddr4_work/dv/unit/g2a_sim_top.v /home/student/eda_venv/lib/python3.10/site-packages/cocotb/share/lib/verilator/verilator.cpp
 - V e r i l a t i o n   R e p o r t: Verilator 5.055 devel rev v5.054-695-gbc9a26663 (mod)
-- Verilator: Built from 1.070 MB sources in 14 modules, into 1.264 MB in 8 C++ files needing 0.000 MB
-- Verilator: Walltime 0.113 s (elab=0.018, cvt=0.070, bld=0.000); cpu 0.113 s on 1 threads; allocated 32.422 MB
+- Verilator: Built from 1.109 MB sources in 14 modules, into 1.303 MB in 8 C++ files needing 0.000 MB
+- Verilator: Walltime 0.100 s (elab=0.016, cvt=0.062, bld=0.000); cpu 0.100 s on 1 threads; allocated 32.965 MB
 make -C sim_build  -f Vtop.mk
 make[1]: Entering directory '/home/student/lpddr4_work/dv/unit/sim_build'
 g++  -I.  -MMD -I/home/student/oss-cad-suite/share/verilator/include -I/home/student/oss-cad-suite/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_DPI=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable  -DVM_PREFIX_INCLUDE="<Vtop.h>" -DVM_PREFIX=Vtop -DVM_PREFIX_INCLUDE_DPI="<Vtop__Dpi.h>"     -Os  -c -o verilator.o /home/student/eda_venv/lib/python3.10/site-packages/cocotb/share/lib/verilator/verilator.cpp
@@ -36,147 +36,173 @@ COCOTB_TEST_MODULES=test_g2a_v1 COCOTB_TESTCASE=  COCOTB_TOPLEVEL=g2a_sim_top TO
      0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /home/student/eda_venv/lib/python3.10/site-packages/cocotb
      0.00ns INFO     cocotb.initialize                  Running on Verilator version 5.055 devel
      0.00ns INFO     cocotb.regression                  Running tests
-     0.00ns INFO     cocotb.regression                  running test_g2a_v1.test_b2b_8plus8_bursts (1/11)
+     0.00ns INFO     cocotb.regression                  running test_g2a_v1.test_b2b_8plus8_bursts (1/13)
                                                             Push 4 consecutive row-hit WR then 4 consecutive row-hit RD -> verify 16-cycle b2b bursts.
   1970.00ns WARNING  cocotb.regression                  test_g2a_v1.test_b2b_8plus8_bursts failed
                                                         Traceback (most recent call last):
-                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 503, in test_b2b_8plus8_bursts
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 571, in test_b2b_8plus8_bursts
                                                             tb.assert_clean_dfi()
-                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 455, in assert_clean_dfi
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 523, in assert_clean_dfi
                                                             assert not self.mon.timing_errors, f"DFI timing errors: {self.mon.timing_errors[:5]}"
                                                         AssertionError: DFI timing errors: ['tRCD(WR) vio b0 c=80: 19<20']
                                                         assert not ['tRCD(WR) vio b0 c=80: 19<20']
-                                                         +  where ['tRCD(WR) vio b0 c=80: 19<20'] = <test_g2a_v1.DFIMonitor object at 0x757a8f13eb60>.timing_errors
-                                                         +    where <test_g2a_v1.DFIMonitor object at 0x757a8f13eb60> = <test_g2a_v1.TB object at 0x757a8f13eb00>.mon
-  1970.00ns INFO     cocotb.regression                  running test_g2a_v1.test_simultaneous_accept_retire_and_pool_full (2/11)
+                                                         +  where ['tRCD(WR) vio b0 c=80: 19<20'] = <test_g2a_v1.DFIMonitor object at 0x73b369bfafb0>.timing_errors
+                                                         +    where <test_g2a_v1.DFIMonitor object at 0x73b369bfafb0> = <test_g2a_v1.TB object at 0x73b369bfb8b0>.mon
+  1970.00ns INFO     cocotb.regression                  running test_g2a_v1.test_simultaneous_accept_retire_and_pool_full (2/13)
                                                             Fill pool to max capacity with stalled RREADY/BREADY, then stream 24 tx to stress credits.
  20010.00ns WARNING  cocotb.regression                  test_g2a_v1.test_simultaneous_accept_retire_and_pool_full failed
                                                         Traceback (most recent call last):
-                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 553, in test_simultaneous_accept_retire_and_pool_full
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 621, in test_simultaneous_accept_retire_and_pool_full
                                                             tb.assert_clean_dfi()
-                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 455, in assert_clean_dfi
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 523, in assert_clean_dfi
                                                             assert not self.mon.timing_errors, f"DFI timing errors: {self.mon.timing_errors[:5]}"
                                                         AssertionError: DFI timing errors: ['tRCD(WR) vio b0 c=80: 19<20', 'tRCD(WR) vio b1 c=91: 19<20', 'tRCD(WR) vio b2 c=102: 19<20', 'tRCD(WR) vio b3 c=113: 19<20', 'tRCD(WR) vio b4 c=484: 19<20']
                                                         assert not ['tRCD(WR) vio b0 c=80: 19<20', 'tRCD(WR) vio b1 c=91: 19<20', 'tRCD(WR) vio b2 c=102: 19<20', 'tRCD(WR) vio b3 c=113: 19<20', 'tRCD(WR) vio b4 c=484: 19<20', 'tRCD(WR) vio b5 c=582: 19<20', ...]
-                                                         +  where ['tRCD(WR) vio b0 c=80: 19<20', 'tRCD(WR) vio b1 c=91: 19<20', 'tRCD(WR) vio b2 c=102: 19<20', 'tRCD(WR) vio b3 c=113: 19<20', 'tRCD(WR) vio b4 c=484: 19<20', 'tRCD(WR) vio b5 c=582: 19<20', ...] = <test_g2a_v1.DFIMonitor object at 0x757a8f13e830>.timing_errors
-                                                         +    where <test_g2a_v1.DFIMonitor object at 0x757a8f13e830> = <test_g2a_v1.TB object at 0x757a8f13fbe0>.mon
- 20010.00ns INFO     cocotb.regression                  running test_g2a_v1.test_aw_missing_w_hazard_and_no_deadlock (3/11)
+                                                         +  where ['tRCD(WR) vio b0 c=80: 19<20', 'tRCD(WR) vio b1 c=91: 19<20', 'tRCD(WR) vio b2 c=102: 19<20', 'tRCD(WR) vio b3 c=113: 19<20', 'tRCD(WR) vio b4 c=484: 19<20', 'tRCD(WR) vio b5 c=582: 19<20', ...] = <test_g2a_v1.DFIMonitor object at 0x73b369c484f0>.timing_errors
+                                                         +    where <test_g2a_v1.DFIMonitor object at 0x73b369c484f0> = <test_g2a_v1.TB object at 0x73b369c48490>.mon
+ 20010.00ns INFO     cocotb.regression                  running test_g2a_v1.test_aw_missing_w_hazard_and_no_deadlock (3/13)
                                                             AW0 holds address A without WDATA: 2 younger AR(A) diff-IDs must NOT deadlock CQ_DEPTH=2!
  23940.00ns WARNING  cocotb.regression                  test_g2a_v1.test_aw_missing_w_hazard_and_no_deadlock failed
                                                         Traceback (most recent call last):
-                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 599, in test_aw_missing_w_hazard_and_no_deadlock
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 667, in test_aw_missing_w_hazard_and_no_deadlock
                                                             tb.assert_clean_dfi()
-                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 455, in assert_clean_dfi
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 523, in assert_clean_dfi
                                                             assert not self.mon.timing_errors, f"DFI timing errors: {self.mon.timing_errors[:5]}"
                                                         AssertionError: DFI timing errors: ['tRCD(WR) vio b0 c=80: 19<20', 'tRCD(WR) vio b1 c=130: 19<20']
                                                         assert not ['tRCD(WR) vio b0 c=80: 19<20', 'tRCD(WR) vio b1 c=130: 19<20']
-                                                         +  where ['tRCD(WR) vio b0 c=80: 19<20', 'tRCD(WR) vio b1 c=130: 19<20'] = <test_g2a_v1.DFIMonitor object at 0x757a8f1b07c0>.timing_errors
-                                                         +    where <test_g2a_v1.DFIMonitor object at 0x757a8f1b07c0> = <test_g2a_v1.TB object at 0x757a8f1b0760>.mon
- 23940.00ns INFO     cocotb.regression                  running test_g2a_v1.test_simultaneous_aw_ar_and_dual_free_b_rlast (4/11)
+                                                         +  where ['tRCD(WR) vio b0 c=80: 19<20', 'tRCD(WR) vio b1 c=130: 19<20'] = <test_g2a_v1.DFIMonitor object at 0x73b369c48d60>.timing_errors
+                                                         +    where <test_g2a_v1.DFIMonitor object at 0x73b369c48d60> = <test_g2a_v1.TB object at 0x73b369c48d00>.mon
+ 23940.00ns INFO     cocotb.regression                  running test_g2a_v1.test_simultaneous_aw_ar_and_dual_free_b_rlast (4/13)
                                                             P0-1 & P0-2 directed tests:
  25820.00ns WARNING  cocotb.regression                  test_g2a_v1.test_simultaneous_aw_ar_and_dual_free_b_rlast failed
                                                         Traceback (most recent call last):
-                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 671, in test_simultaneous_aw_ar_and_dual_free_b_rlast
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 740, in test_simultaneous_aw_ar_and_dual_free_b_rlast
                                                             tb.assert_clean_dfi()
-                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 455, in assert_clean_dfi
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 523, in assert_clean_dfi
                                                             assert not self.mon.timing_errors, f"DFI timing errors: {self.mon.timing_errors[:5]}"
                                                         AssertionError: DFI timing errors: ['tRCD(WR) vio b1 c=80: 19<20']
                                                         assert not ['tRCD(WR) vio b1 c=80: 19<20']
-                                                         +  where ['tRCD(WR) vio b1 c=80: 19<20'] = <test_g2a_v1.DFIMonitor object at 0x757a8f1b0ee0>.timing_errors
-                                                         +    where <test_g2a_v1.DFIMonitor object at 0x757a8f1b0ee0> = <test_g2a_v1.TB object at 0x757a8f1b0e80>.mon
- 25820.00ns INFO     cocotb.regression                  running test_g2a_v1.test_good_err_good_same_id_ordering (5/11)
+                                                         +  where ['tRCD(WR) vio b1 c=80: 19<20'] = <test_g2a_v1.DFIMonitor object at 0x73b369c49510>.timing_errors
+                                                         +    where <test_g2a_v1.DFIMonitor object at 0x73b369c49510> = <test_g2a_v1.TB object at 0x73b36a001300>.mon
+ 25820.00ns INFO     cocotb.regression                  running test_g2a_v1.test_good_err_good_same_id_ordering (5/13)
                                                             P0-4 directed test: good -> error -> good on exact same ID returns OKAY, SLVERR, OKAY in order.
  28030.00ns WARNING  cocotb.regression                  test_g2a_v1.test_good_err_good_same_id_ordering failed
                                                         Traceback (most recent call last):
-                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 710, in test_good_err_good_same_id_ordering
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 779, in test_good_err_good_same_id_ordering
                                                             tb.assert_clean_dfi()
-                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 455, in assert_clean_dfi
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 523, in assert_clean_dfi
                                                             assert not self.mon.timing_errors, f"DFI timing errors: {self.mon.timing_errors[:5]}"
                                                         AssertionError: DFI timing errors: ['tRCD(WR) vio b0 c=84: 19<20', 'tRCD(WR) vio b1 c=123: 19<20']
                                                         assert not ['tRCD(WR) vio b0 c=84: 19<20', 'tRCD(WR) vio b1 c=123: 19<20']
-                                                         +  where ['tRCD(WR) vio b0 c=84: 19<20', 'tRCD(WR) vio b1 c=123: 19<20'] = <test_g2a_v1.DFIMonitor object at 0x757a8f1b11b0>.timing_errors
-                                                         +    where <test_g2a_v1.DFIMonitor object at 0x757a8f1b11b0> = <test_g2a_v1.TB object at 0x757a8f13ece0>.mon
- 28030.00ns INFO     cocotb.regression                  running test_g2a_v1.test_warm_reset_preserves_short_trefi (6/11)
+                                                         +  where ['tRCD(WR) vio b0 c=84: 19<20', 'tRCD(WR) vio b1 c=123: 19<20'] = <test_g2a_v1.DFIMonitor object at 0x73b369c48d90>.timing_errors
+                                                         +    where <test_g2a_v1.DFIMonitor object at 0x73b369c48d90> = <test_g2a_v1.TB object at 0x73b369c493c0>.mon
+ 28030.00ns INFO     cocotb.regression                  running test_g2a_v1.test_warm_reset_preserves_short_trefi (6/13)
                                                             Verify warm reset preserves locked tREFI=180 (fires >=2 consecutive REFab in ~450 cycles).
  33180.00ns INFO     cocotb.g2a_sim_top                 PASS warm_reset_preserves_short_trefi: ref_cnt=3
  33180.00ns INFO     cocotb.regression                  test_g2a_v1.test_warm_reset_preserves_short_trefi passed
- 33180.00ns INFO     cocotb.regression                  running test_g2a_v1.test_refab_under_long_axi_stall (7/11)
-                                                            Short tREFI=180 profile with RREADY=0 stalled >500 cycles: REFab MUST still fire on time.
- 39510.01ns WARNING  cocotb.regression                  test_g2a_v1.test_refab_under_long_axi_stall failed
+ 33180.00ns INFO     cocotb.regression                  running test_g2a_v1.test_refab_under_long_axi_stall (7/13)
+                                                            Short tREFI=180 profile with independent DFI watchdog across RREADY=0, BREADY=0,
+ 44210.01ns WARNING  cocotb.regression                  test_g2a_v1.test_refab_under_long_axi_stall failed
                                                         Traceback (most recent call last):
-                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 762, in test_refab_under_long_axi_stall
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 858, in test_refab_under_long_axi_stall
                                                             tb.assert_clean_dfi()
-                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 455, in assert_clean_dfi
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 523, in assert_clean_dfi
                                                             assert not self.mon.timing_errors, f"DFI timing errors: {self.mon.timing_errors[:5]}"
-                                                        AssertionError: DFI timing errors: ['tRCD(WR) vio b0 c=80: 19<20']
-                                                        assert not ['tRCD(WR) vio b0 c=80: 19<20']
-                                                         +  where ['tRCD(WR) vio b0 c=80: 19<20'] = <test_g2a_v1.DFIMonitor object at 0x757a8f1b0700>.timing_errors
-                                                         +    where <test_g2a_v1.DFIMonitor object at 0x757a8f1b0700> = <test_g2a_v1.TB object at 0x757a8f1b00a0>.mon
- 39510.01ns INFO     cocotb.regression                  running test_g2a_v1.test_frfcfs_vs_fcfs_and_intrabank_fairness (8/11)
+                                                        AssertionError: DFI timing errors: ['tRCD(WR) vio b0 c=80: 19<20', 'tRCD(WR) vio b1 c=560: 19<20', 'tRCD(WR) vio b2 c=1080: 19<20']
+                                                        assert not ['tRCD(WR) vio b0 c=80: 19<20', 'tRCD(WR) vio b1 c=560: 19<20', 'tRCD(WR) vio b2 c=1080: 19<20']
+                                                         +  where ['tRCD(WR) vio b0 c=80: 19<20', 'tRCD(WR) vio b1 c=560: 19<20', 'tRCD(WR) vio b2 c=1080: 19<20'] = <test_g2a_v1.DFIMonitor object at 0x73b369c49d50>.timing_errors
+                                                         +    where <test_g2a_v1.DFIMonitor object at 0x73b369c49d50> = <test_g2a_v1.TB object at 0x73b369c49cf0>.mon
+ 44210.01ns INFO     cocotb.regression                  running test_g2a_v1.test_frfcfs_vs_fcfs_and_intrabank_fairness (8/13)
                                                             Run all 4 public synthetic workloads comparing FCFS vs FR-FCFS, plus hit_cap fairness.
- 44910.01ns WARNING  cocotb.regression                  test_g2a_v1.test_frfcfs_vs_fcfs_and_intrabank_fairness failed
+ 49610.01ns WARNING  cocotb.regression                  test_g2a_v1.test_frfcfs_vs_fcfs_and_intrabank_fairness failed
                                                         Traceback (most recent call last):
-                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 898, in test_frfcfs_vs_fcfs_and_intrabank_fairness
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 1012, in test_frfcfs_vs_fcfs_and_intrabank_fairness
                                                             tb.assert_clean_dfi()
-                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 455, in assert_clean_dfi
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 523, in assert_clean_dfi
                                                             assert not self.mon.timing_errors, f"DFI timing errors: {self.mon.timing_errors[:5]}"
                                                         AssertionError: DFI timing errors: ['tRCD(WR) vio b0 c=82: 19<20']
                                                         assert not ['tRCD(WR) vio b0 c=82: 19<20']
-                                                         +  where ['tRCD(WR) vio b0 c=82: 19<20'] = <test_g2a_v1.DFIMonitor object at 0x757a8f1b1d20>.timing_errors
-                                                         +    where <test_g2a_v1.DFIMonitor object at 0x757a8f1b1d20> = <test_g2a_v1.TB object at 0x757a8f1b1cc0>.mon
- 44910.01ns INFO     cocotb.regression                  running test_g2a_v1.test_tfaw_boundary_profile (9/11)
+                                                         +  where ['tRCD(WR) vio b0 c=82: 19<20'] = <test_g2a_v1.DFIMonitor object at 0x73b369c4a710>.timing_errors
+                                                         +    where <test_g2a_v1.DFIMonitor object at 0x73b369c4a710> = <test_g2a_v1.TB object at 0x73b369c4a6b0>.mon
+ 49610.01ns INFO     cocotb.regression                  running test_g2a_v1.test_tfaw_boundary_profile (9/13)
                                                             Profile tRRD=4, tFAW=100 where tFAW explicitly binds (even with 4-slot pool!).
- 46850.01ns WARNING  cocotb.regression                  test_g2a_v1.test_tfaw_boundary_profile failed
+ 51550.01ns WARNING  cocotb.regression                  test_g2a_v1.test_tfaw_boundary_profile failed
                                                         Traceback (most recent call last):
-                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 1012, in test_tfaw_boundary_profile
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 1126, in test_tfaw_boundary_profile
                                                             tb.assert_clean_dfi()
-                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 455, in assert_clean_dfi
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 523, in assert_clean_dfi
                                                             assert not self.mon.timing_errors, f"DFI timing errors: {self.mon.timing_errors[:5]}"
                                                         AssertionError: DFI timing errors: ['tRCD(WR) vio b0 c=64: 3<4', 'tRCD(WR) vio b1 c=74: 3<4', 'tRCD(WR) vio b2 c=84: 3<4', 'tRCD(WR) vio b3 c=94: 3<4', 'tRCD(WR) vio b4 c=164: 3<4']
                                                         assert not ['tRCD(WR) vio b0 c=64: 3<4', 'tRCD(WR) vio b1 c=74: 3<4', 'tRCD(WR) vio b2 c=84: 3<4', 'tRCD(WR) vio b3 c=94: 3<4', 'tRCD(WR) vio b4 c=164: 3<4', 'tRCD(WR) vio b5 c=174: 3<4']
-                                                         +  where ['tRCD(WR) vio b0 c=64: 3<4', 'tRCD(WR) vio b1 c=74: 3<4', 'tRCD(WR) vio b2 c=84: 3<4', 'tRCD(WR) vio b3 c=94: 3<4', 'tRCD(WR) vio b4 c=164: 3<4', 'tRCD(WR) vio b5 c=174: 3<4'] = <test_g2a_v1.DFIMonitor object at 0x757a8f1b3400>.timing_errors
-                                                         +    where <test_g2a_v1.DFIMonitor object at 0x757a8f1b3400> = <test_g2a_v1.TB object at 0x757a8f1b33a0>.mon
- 46850.01ns INFO     cocotb.regression                  running test_g2a_v1.test_hazards_same_id_and_slverr_stress (10/11)
+                                                         +  where ['tRCD(WR) vio b0 c=64: 3<4', 'tRCD(WR) vio b1 c=74: 3<4', 'tRCD(WR) vio b2 c=84: 3<4', 'tRCD(WR) vio b3 c=94: 3<4', 'tRCD(WR) vio b4 c=164: 3<4', 'tRCD(WR) vio b5 c=174: 3<4'] = <test_g2a_v1.DFIMonitor object at 0x73b369c4a6e0>.timing_errors
+                                                         +    where <test_g2a_v1.DFIMonitor object at 0x73b369c4a6e0> = <test_g2a_v1.TB object at 0x73b369c4a7a0>.mon
+ 51550.01ns INFO     cocotb.regression                  running test_g2a_v1.test_hazards_same_id_and_slverr_stress (10/13)
                                                             Test RAW/WAR/WAW, same-ID ordering, 256-beat SLVERR both directions, and byte masks.
- 56250.01ns WARNING  cocotb.regression                  test_g2a_v1.test_hazards_same_id_and_slverr_stress failed
+ 60950.01ns WARNING  cocotb.regression                  test_g2a_v1.test_hazards_same_id_and_slverr_stress failed
                                                         Traceback (most recent call last):
-                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 1074, in test_hazards_same_id_and_slverr_stress
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 1188, in test_hazards_same_id_and_slverr_stress
                                                             tb.assert_clean_dfi()
-                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 455, in assert_clean_dfi
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 523, in assert_clean_dfi
                                                             assert not self.mon.timing_errors, f"DFI timing errors: {self.mon.timing_errors[:5]}"
                                                         AssertionError: DFI timing errors: ['tRCD(WR) vio b2 c=80: 19<20']
                                                         assert not ['tRCD(WR) vio b2 c=80: 19<20']
-                                                         +  where ['tRCD(WR) vio b2 c=80: 19<20'] = <test_g2a_v1.DFIMonitor object at 0x757a8f1b1930>.timing_errors
-                                                         +    where <test_g2a_v1.DFIMonitor object at 0x757a8f1b1930> = <test_g2a_v1.TB object at 0x757a8f1b1a20>.mon
- 56250.01ns INFO     cocotb.regression                  running test_g2a_v1.test_error_wrap_18_same_id_ordering (11/11)
+                                                         +  where ['tRCD(WR) vio b2 c=80: 19<20'] = <test_g2a_v1.DFIMonitor object at 0x73b369c499f0>.timing_errors
+                                                         +    where <test_g2a_v1.DFIMonitor object at 0x73b369c499f0> = <test_g2a_v1.TB object at 0x73b369c49660>.mon
+ 60950.01ns INFO     cocotb.regression                  running test_g2a_v1.test_error_wrap_18_same_id_ordering (11/13)
                                                             Wrap-free dependency test (Codex catch):
- 58890.01ns WARNING  cocotb.regression                  test_g2a_v1.test_error_wrap_18_same_id_ordering failed
+ 63590.01ns WARNING  cocotb.regression                  test_g2a_v1.test_error_wrap_18_same_id_ordering failed
                                                         Traceback (most recent call last):
-                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 1119, in test_error_wrap_18_same_id_ordering
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 1233, in test_error_wrap_18_same_id_ordering
                                                             tb.assert_clean_dfi()
-                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 455, in assert_clean_dfi
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 523, in assert_clean_dfi
                                                             assert not self.mon.timing_errors, f"DFI timing errors: {self.mon.timing_errors[:5]}"
                                                         AssertionError: DFI timing errors: ['tRCD(WR) vio b0 c=195: 19<20']
                                                         assert not ['tRCD(WR) vio b0 c=195: 19<20']
-                                                         +  where ['tRCD(WR) vio b0 c=195: 19<20'] = <test_g2a_v1.DFIMonitor object at 0x757a8f1b1ea0>.timing_errors
-                                                         +    where <test_g2a_v1.DFIMonitor object at 0x757a8f1b1ea0> = <test_g2a_v1.TB object at 0x757a8f1b3310>.mon
- 58890.01ns INFO     cocotb.regression                  *******************************************************************************************************************
+                                                         +  where ['tRCD(WR) vio b0 c=195: 19<20'] = <test_g2a_v1.DFIMonitor object at 0x73b369c485e0>.timing_errors
+                                                         +    where <test_g2a_v1.DFIMonitor object at 0x73b369c485e0> = <test_g2a_v1.TB object at 0x73b369c488e0>.mon
+ 63590.01ns INFO     cocotb.regression                  running test_g2a_v1.test_ref_trefi_min_bound_and_progress (12/13)
+                                                            G2a-F1: Verify closed-form pre-lock tREFI check rejects livelock values (incl. 270, 280, N-1)
+ 73450.01ns WARNING  cocotb.regression                  test_g2a_v1.test_ref_trefi_min_bound_and_progress failed
+                                                        Traceback (most recent call last):
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 1298, in test_ref_trefi_min_bound_and_progress
+                                                            tb.assert_clean_dfi()
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 523, in assert_clean_dfi
+                                                            assert not self.mon.timing_errors, f"DFI timing errors: {self.mon.timing_errors[:5]}"
+                                                        AssertionError: DFI timing errors: ['tRCD(WR) vio b1 c=680: 19<20', 'tRCD(RD) vio b1 c=949: 19<20']
+                                                        assert not ['tRCD(WR) vio b1 c=680: 19<20', 'tRCD(RD) vio b1 c=949: 19<20']
+                                                         +  where ['tRCD(WR) vio b1 c=680: 19<20', 'tRCD(RD) vio b1 c=949: 19<20'] = <test_g2a_v1.DFIMonitor object at 0x73b369c4bdc0>.timing_errors
+                                                         +    where <test_g2a_v1.DFIMonitor object at 0x73b369c4bdc0> = <test_g2a_v1.TB object at 0x73b369c4bd60>.mon
+ 73450.01ns INFO     cocotb.regression                  running test_g2a_v1.test_slverr_stream_no_starvation (13/13)
+                                                            G2a-F2: Reproduces Codex continuous SLVERR stream on BOTH RD and WR channels
+ 79650.01ns WARNING  cocotb.regression                  test_g2a_v1.test_slverr_stream_no_starvation failed
+                                                        Traceback (most recent call last):
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 1445, in test_slverr_stream_no_starvation
+                                                            tb.assert_clean_dfi()
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 523, in assert_clean_dfi
+                                                            assert not self.mon.timing_errors, f"DFI timing errors: {self.mon.timing_errors[:5]}"
+                                                        AssertionError: DFI timing errors: ['tRCD(WR) vio b1 c=80: 19<20', 'tRCD(WR) vio b1 c=231: 19<20', 'tRCD(WR) vio b1 c=332: 19<20']
+                                                        assert not ['tRCD(WR) vio b1 c=80: 19<20', 'tRCD(WR) vio b1 c=231: 19<20', 'tRCD(WR) vio b1 c=332: 19<20']
+                                                         +  where ['tRCD(WR) vio b1 c=80: 19<20', 'tRCD(WR) vio b1 c=231: 19<20', 'tRCD(WR) vio b1 c=332: 19<20'] = <test_g2a_v1.DFIMonitor object at 0x73b369c98760>.timing_errors
+                                                         +    where <test_g2a_v1.DFIMonitor object at 0x73b369c98760> = <test_g2a_v1.TB object at 0x73b369c98700>.mon
+ 79650.01ns INFO     cocotb.regression                  *******************************************************************************************************************
                                                         ** TEST                                                       STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
                                                         *******************************************************************************************************************
-                                                        ** test_g2a_v1.test_b2b_8plus8_bursts                          FAIL        1970.00           0.01     262379.31  **
-                                                        ** test_g2a_v1.test_simultaneous_accept_retire_and_pool_full   FAIL       18040.00           0.05     388757.97  **
-                                                        ** test_g2a_v1.test_aw_missing_w_hazard_and_no_deadlock        FAIL        3930.00           0.01     359607.07  **
-                                                        ** test_g2a_v1.test_simultaneous_aw_ar_and_dual_free_b_rlast   FAIL        1880.00           0.01     353303.43  **
-                                                        ** test_g2a_v1.test_good_err_good_same_id_ordering             FAIL        2210.00           0.01     338860.54  **
-                                                        ** test_g2a_v1.test_warm_reset_preserves_short_trefi           PASS        5150.00           0.01     468269.73  **
-                                                        ** test_g2a_v1.test_refab_under_long_axi_stall                 FAIL        6330.00           0.01     463225.49  **
-                                                        ** test_g2a_v1.test_frfcfs_vs_fcfs_and_intrabank_fairness      FAIL        5400.00           0.02     254041.47  **
-                                                        ** test_g2a_v1.test_tfaw_boundary_profile                      FAIL        1940.00           0.01     282262.86  **
-                                                        ** test_g2a_v1.test_hazards_same_id_and_slverr_stress          FAIL        9400.00           0.03     341735.62  **
-                                                        ** test_g2a_v1.test_error_wrap_18_same_id_ordering             FAIL        2640.00           0.01     385269.29  **
+                                                        ** test_g2a_v1.test_b2b_8plus8_bursts                          FAIL        1970.00           0.01     265785.50  **
+                                                        ** test_g2a_v1.test_simultaneous_accept_retire_and_pool_full   FAIL       18040.00           0.05     396616.57  **
+                                                        ** test_g2a_v1.test_aw_missing_w_hazard_and_no_deadlock        FAIL        3930.00           0.01     395119.62  **
+                                                        ** test_g2a_v1.test_simultaneous_aw_ar_and_dual_free_b_rlast   FAIL        1880.00           0.01     366161.32  **
+                                                        ** test_g2a_v1.test_good_err_good_same_id_ordering             FAIL        2210.00           0.01     375043.61  **
+                                                        ** test_g2a_v1.test_warm_reset_preserves_short_trefi           PASS        5150.00           0.01     461926.58  **
+                                                        ** test_g2a_v1.test_refab_under_long_axi_stall                 FAIL       11030.00           0.02     450121.41  **
+                                                        ** test_g2a_v1.test_frfcfs_vs_fcfs_and_intrabank_fairness      FAIL        5400.00           0.02     255774.77  **
+                                                        ** test_g2a_v1.test_tfaw_boundary_profile                      FAIL        1940.00           0.01     306459.28  **
+                                                        ** test_g2a_v1.test_hazards_same_id_and_slverr_stress          FAIL        9400.00           0.03     357201.89  **
+                                                        ** test_g2a_v1.test_error_wrap_18_same_id_ordering             FAIL        2640.00           0.01     380045.97  **
+                                                        ** test_g2a_v1.test_ref_trefi_min_bound_and_progress           FAIL        9860.00           0.02     432728.23  **
+                                                        ** test_g2a_v1.test_slverr_stream_no_starvation                FAIL        6200.00           0.02     278683.04  **
                                                         *******************************************************************************************************************
-                                                        ** TESTS=11 PASS=1 FAIL=10 SKIP=0                                         58890.01           0.17     347497.68  **
+                                                        ** TESTS=13 PASS=1 FAIL=12 SKIP=0                                         79650.01           0.22     358665.86  **
                                                         *******************************************************************************************************************
 - Verilog $finish
-make: *** [/home/student/eda_venv/lib/python3.10/site-packages/cocotb_tools/makefiles/simulators/Makefile.verilator:74: results.xml] Error 10
+make: *** [/home/student/eda_venv/lib/python3.10/site-packages/cocotb_tools/makefiles/simulators/Makefile.verilator:74: results.xml] Error 12
 make: Leaving directory '/home/student/lpddr4_work/dv/unit'
