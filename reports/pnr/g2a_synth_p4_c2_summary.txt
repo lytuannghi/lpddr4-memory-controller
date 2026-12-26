@@ -1,0 +1,90 @@
+      508        - port bits
+    24479  2.5E+05 cells
+        9        -   $scopeinfo
+        2   22.522   sky130_fd_sc_hd__a2111o_1
+       34  297.786   sky130_fd_sc_hd__a2111oi_0
+        9   78.826   sky130_fd_sc_hd__a211o_1
+      120  900.864   sky130_fd_sc_hd__a211oi_1
+        1    10.01   sky130_fd_sc_hd__a21bo_1
+      150  1126.08   sky130_fd_sc_hd__a21boi_0
+       24  180.173   sky130_fd_sc_hd__a21o_1
+     2398  1.2E+04   sky130_fd_sc_hd__a21oi_1
+      115 1.15E+03   sky130_fd_sc_hd__a221o_1
+      153 1.34E+03   sky130_fd_sc_hd__a221oi_1
+      465 4.65E+03   sky130_fd_sc_hd__a222oi_1
+       57  499.229   sky130_fd_sc_hd__a22o_1
+      268  2011.93   sky130_fd_sc_hd__a22oi_1
+        3   26.275   sky130_fd_sc_hd__a2bb2oi_1
+       16  140.134   sky130_fd_sc_hd__a311oi_1
+        7   61.309   sky130_fd_sc_hd__a31o_1
+      131  819.536   sky130_fd_sc_hd__a31oi_1
+       45  450.432   sky130_fd_sc_hd__a32o_1
+       49  429.162   sky130_fd_sc_hd__a32oi_1
+        1    10.01   sky130_fd_sc_hd__a41o_1
+       13  113.859   sky130_fd_sc_hd__a41oi_1
+      179 1.12E+03   sky130_fd_sc_hd__and2_0
+      339 2.12E+03   sky130_fd_sc_hd__and3_1
+        4   35.034   sky130_fd_sc_hd__and3b_1
+       36  315.302   sky130_fd_sc_hd__and4_1
+        1    10.01   sky130_fd_sc_hd__and4b_1
+      276 1.04E+03   sky130_fd_sc_hd__clkinv_1
+     1213 2.43E+04   sky130_fd_sc_hd__dfxtp_1
+     3265  9.8E+04   sky130_fd_sc_hd__edfxtp_1
+      101  631.856   sky130_fd_sc_hd__lpflow_inputiso1p_1
+      216 1.35E+03   sky130_fd_sc_hd__lpflow_isobufsrc_1
+       43  430.413   sky130_fd_sc_hd__maj3_1
+      126 1.42E+03   sky130_fd_sc_hd__mux2_1
+      461 4.61E+03   sky130_fd_sc_hd__mux2i_1
+      857 1.93E+04   sky130_fd_sc_hd__mux4_2
+     2834 1.06E+04   sky130_fd_sc_hd__nand2_1
+      227 1.42E+03   sky130_fd_sc_hd__nand2b_1
+      919  4.6E+03   sky130_fd_sc_hd__nand3_1
+      332  2492.39   sky130_fd_sc_hd__nand3b_1
+      143  894.608   sky130_fd_sc_hd__nand4_1
+       16  140.134   sky130_fd_sc_hd__nand4b_1
+        1   11.261   sky130_fd_sc_hd__nand4bb_1
+     2936  1.1E+04   sky130_fd_sc_hd__nor2_1
+       29  181.424   sky130_fd_sc_hd__nor2b_1
+      465 2.33E+03   sky130_fd_sc_hd__nor3_1
+       25   187.68   sky130_fd_sc_hd__nor3b_1
+      199 1.24E+03   sky130_fd_sc_hd__nor4_1
+       11   96.342   sky130_fd_sc_hd__nor4b_1
+        2   20.019   sky130_fd_sc_hd__nor4bb_1
+        7   78.826   sky130_fd_sc_hd__o2111a_1
+       45  394.128   sky130_fd_sc_hd__o2111ai_1
+        8   80.077   sky130_fd_sc_hd__o211a_1
+       73  548.026   sky130_fd_sc_hd__o211ai_1
+      134 1.01E+03   sky130_fd_sc_hd__o21a_1
+     1728 8.65E+03   sky130_fd_sc_hd__o21ai_0
+        6   45.043   sky130_fd_sc_hd__o21bai_1
+       16  180.173   sky130_fd_sc_hd__o221a_1
+      158 1.38E+03   sky130_fd_sc_hd__o221ai_1
+       10   87.584   sky130_fd_sc_hd__o22a_1
+     1773 1.11E+04   sky130_fd_sc_hd__o22ai_1
+        6    52.55   sky130_fd_sc_hd__o2bb2ai_1
+       10   87.584   sky130_fd_sc_hd__o311ai_0
+       47  411.645   sky130_fd_sc_hd__o31a_1
+       43   322.81   sky130_fd_sc_hd__o31ai_1
+        4   40.038   sky130_fd_sc_hd__o32a_1
+       32  280.269   sky130_fd_sc_hd__o32ai_1
+       16  140.134   sky130_fd_sc_hd__o41ai_1
+       48  300.288   sky130_fd_sc_hd__or3_1
+        3   26.275   sky130_fd_sc_hd__or3b_1
+       33  247.738   sky130_fd_sc_hd__or4_1
+      526 4.61E+03   sky130_fd_sc_hd__xnor2_1
+      427 3.74E+03   sky130_fd_sc_hd__xor2_1
+
+   Area for cell type $scopeinfo is unknown!
+
+   Chip area for module '\lpddr4_mc_top': 250111.126400
+     of which used for sequential elements: 122327.321600 (48.91%)
+
+19. Executing LTP pass (find longest path).
+
+Longest topological path in lpddr4_mc_top (length=0):
+    0: $abc$207891$new_n126
+
+Warnings: 10 unique messages, 19 total
+End of script. Logfile hash: 8a0da0037b, time: 11.77s, user: 9.88s, system: 0.36s, MEM: 164.99 MB peak
+Yosys 0.72+113 (git sha1 9e486d9dc, Release, Clang /usr/bin/clang++ 21.1.8)
+Time spent: 48% 2x abc (8 sec), 14% 79x opt_expr (2 sec), ...

@@ -12,6 +12,7 @@ Thumbs.db
 .DS_Store
 
 # Simulation & build outputs
+build/
 *.vcd
 *.fst
 *.ghw
@@ -28,6 +29,7 @@ results.xml
 
 # OpenLane 2 / EDA run directories (keep curated summaries/logs in reports/)
 flow/**/runs/
+reports/pnr/g2a_grt_*_openlane.log
 *.sby_work/
 *_bmc/
 *_cover/

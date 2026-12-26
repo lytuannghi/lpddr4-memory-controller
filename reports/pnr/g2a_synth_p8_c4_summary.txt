@@ -1,0 +1,90 @@
+       17  148.893   sky130_fd_sc_hd__a211o_1
+      106  795.763   sky130_fd_sc_hd__a211oi_1
+        1    10.01   sky130_fd_sc_hd__a21bo_1
+       36  270.259   sky130_fd_sc_hd__a21boi_0
+       34  255.245   sky130_fd_sc_hd__a21o_1
+     5887 2.95E+04   sky130_fd_sc_hd__a21oi_1
+       92  920.883   sky130_fd_sc_hd__a221o_1
+      533 4.67E+03   sky130_fd_sc_hd__a221oi_1
+     1235 1.24E+04   sky130_fd_sc_hd__a222oi_1
+      278 2.43E+03   sky130_fd_sc_hd__a22o_1
+      971 7.29E+03   sky130_fd_sc_hd__a22oi_1
+       13  113.859   sky130_fd_sc_hd__a2bb2oi_1
+        6   60.058   sky130_fd_sc_hd__a311o_1
+       58  507.987   sky130_fd_sc_hd__a311oi_1
+       14  122.618   sky130_fd_sc_hd__a31o_1
+      220  1376.32   sky130_fd_sc_hd__a31oi_1
+       23  230.221   sky130_fd_sc_hd__a32o_1
+       79  691.914   sky130_fd_sc_hd__a32oi_1
+        4   40.038   sky130_fd_sc_hd__a41o_1
+       15  131.376   sky130_fd_sc_hd__a41oi_1
+      238 1.49E+03   sky130_fd_sc_hd__and2_0
+     1212 7.58E+03   sky130_fd_sc_hd__and3_1
+       44   385.37   sky130_fd_sc_hd__and3b_1
+      102  893.357   sky130_fd_sc_hd__and4_1
+        3   30.029   sky130_fd_sc_hd__and4b_1
+      560  2.1E+03   sky130_fd_sc_hd__clkinv_1
+     1377 2.76E+04   sky130_fd_sc_hd__dfxtp_1
+     5757 1.73E+05   sky130_fd_sc_hd__edfxtp_1
+      348 2.18E+03   sky130_fd_sc_hd__lpflow_inputiso1p_1
+      215  1345.04   sky130_fd_sc_hd__lpflow_isobufsrc_1
+       31  310.298   sky130_fd_sc_hd__maj3_1
+      160  1.8E+03   sky130_fd_sc_hd__mux2_1
+      872 8.73E+03   sky130_fd_sc_hd__mux2i_1
+     1679 3.78E+04   sky130_fd_sc_hd__mux4_2
+     3019 1.13E+04   sky130_fd_sc_hd__nand2_1
+      258 1.61E+03   sky130_fd_sc_hd__nand2b_1
+     1437 7.19E+03   sky130_fd_sc_hd__nand3_1
+      393  2950.33   sky130_fd_sc_hd__nand3b_1
+      345  2158.32   sky130_fd_sc_hd__nand4_1
+       32  280.269   sky130_fd_sc_hd__nand4b_1
+        2   22.522   sky130_fd_sc_hd__nand4bb_1
+     4275  1.6E+04   sky130_fd_sc_hd__nor2_1
+       34  212.704   sky130_fd_sc_hd__nor2b_1
+      597 2.99E+03   sky130_fd_sc_hd__nor3_1
+      132   990.95   sky130_fd_sc_hd__nor3b_1
+      294 1.84E+03   sky130_fd_sc_hd__nor4_1
+       18  157.651   sky130_fd_sc_hd__nor4b_1
+        9   90.086   sky130_fd_sc_hd__nor4bb_1
+       10  112.608   sky130_fd_sc_hd__o2111a_1
+       76  665.638   sky130_fd_sc_hd__o2111ai_1
+        6   60.058   sky130_fd_sc_hd__o211a_1
+      200  1501.44   sky130_fd_sc_hd__o211ai_1
+      139 1.04E+03   sky130_fd_sc_hd__o21a_1
+     2528 1.27E+04   sky130_fd_sc_hd__o21ai_0
+        1    10.01   sky130_fd_sc_hd__o21ba_1
+       10   75.072   sky130_fd_sc_hd__o21bai_1
+       37   416.65   sky130_fd_sc_hd__o221a_1
+      431  3774.87   sky130_fd_sc_hd__o221ai_1
+       29  253.994   sky130_fd_sc_hd__o22a_1
+     2941 1.84E+04   sky130_fd_sc_hd__o22ai_1
+        1    10.01   sky130_fd_sc_hd__o2bb2a_1
+        9   78.826   sky130_fd_sc_hd__o2bb2ai_1
+       11  110.106   sky130_fd_sc_hd__o311a_1
+       31   271.51   sky130_fd_sc_hd__o311ai_0
+       51  446.678   sky130_fd_sc_hd__o31a_1
+       59  442.925   sky130_fd_sc_hd__o31ai_1
+        2   20.019   sky130_fd_sc_hd__o32a_1
+       39  341.578   sky130_fd_sc_hd__o32ai_1
+        7   61.309   sky130_fd_sc_hd__o41ai_1
+      163 1.02E+03   sky130_fd_sc_hd__or3_1
+        8   70.067   sky130_fd_sc_hd__or3b_1
+       49  367.853   sky130_fd_sc_hd__or4_1
+        3   30.029   sky130_fd_sc_hd__or4b_1
+      739 6.47E+03   sky130_fd_sc_hd__xnor2_1
+      629 5.51E+03   sky130_fd_sc_hd__xor2_1
+
+   Area for cell type $scopeinfo is unknown!
+
+   Chip area for module '\lpddr4_mc_top': 429839.750400
+     of which used for sequential elements: 200442.240000 (46.63%)
+
+19. Executing LTP pass (find longest path).
+
+Longest topological path in lpddr4_mc_top (length=0):
+    0: $abc$423566$new_n203
+
+Warnings: 10 unique messages, 19 total
+End of script. Logfile hash: 3733e8ab0c, time: 27.33s, user: 24.14s, system: 0.67s, MEM: 305.77 MB peak
+Yosys 0.72+113 (git sha1 9e486d9dc, Release, Clang /usr/bin/clang++ 21.1.8)
+Time spent: 41% 2x abc (16 sec), 17% 82x opt_expr (6 sec), ...

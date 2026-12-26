@@ -1,101 +1,101 @@
-SBY  4:48:35 [apb_csr_bmc] Removing directory '/home/student/lpddr4_work/dv/formal/apb_csr_bmc'.
-SBY  4:48:35 [apb_csr_bmc] Copy '/home/student/lpddr4_work/dv/formal/../../rtl/lpddr4_mc_defs.vh' to '/home/student/lpddr4_work/dv/formal/apb_csr_bmc/src/lpddr4_mc_defs.vh'.
-SBY  4:48:35 [apb_csr_bmc] Copy '/home/student/lpddr4_work/dv/formal/../../rtl/lpddr4_apb_csr.v' to '/home/student/lpddr4_work/dv/formal/apb_csr_bmc/src/lpddr4_apb_csr.v'.
-SBY  4:48:35 [apb_csr_bmc] Copy '/home/student/lpddr4_work/dv/formal/apb_csr_formal.sv' to '/home/student/lpddr4_work/dv/formal/apb_csr_bmc/src/apb_csr_formal.sv'.
-SBY  4:48:35 [apb_csr_bmc] engine_0: smtbmc z3
-SBY  4:48:35 [apb_csr_cover] Removing directory '/home/student/lpddr4_work/dv/formal/apb_csr_cover'.
-SBY  4:48:35 [apb_csr_cover] Copy '/home/student/lpddr4_work/dv/formal/../../rtl/lpddr4_mc_defs.vh' to '/home/student/lpddr4_work/dv/formal/apb_csr_cover/src/lpddr4_mc_defs.vh'.
-SBY  4:48:35 [apb_csr_cover] Copy '/home/student/lpddr4_work/dv/formal/../../rtl/lpddr4_apb_csr.v' to '/home/student/lpddr4_work/dv/formal/apb_csr_cover/src/lpddr4_apb_csr.v'.
-SBY  4:48:35 [apb_csr_cover] Copy '/home/student/lpddr4_work/dv/formal/apb_csr_formal.sv' to '/home/student/lpddr4_work/dv/formal/apb_csr_cover/src/apb_csr_formal.sv'.
-SBY  4:48:35 [apb_csr_cover] engine_0: smtbmc z3
-SBY  4:48:35 [apb_csr_bmc] base: starting process "cd apb_csr_bmc/src; yosys -ql ../model/design.log ../model/design.ys"
-SBY  4:48:35 [apb_csr_cover] base: starting process "cd apb_csr_cover/src; yosys -ql ../model/design.log ../model/design.ys"
-SBY  4:48:36 [apb_csr_bmc] base: finished (returncode=0)
-SBY  4:48:36 [apb_csr_cover] base: finished (returncode=0)
-SBY  4:48:36 [apb_csr_bmc] prep: starting process "cd apb_csr_bmc/model; yosys -ql design_prep.log design_prep.ys"
-SBY  4:48:36 [apb_csr_cover] prep: starting process "cd apb_csr_cover/model; yosys -ql design_prep.log design_prep.ys"
-SBY  4:48:36 [apb_csr_bmc] prep: finished (returncode=0)
-SBY  4:48:36 [apb_csr_cover] prep: finished (returncode=0)
-SBY  4:48:36 [apb_csr_bmc] smt2: starting process "cd apb_csr_bmc/model; yosys -ql design_smt2.log design_smt2.ys"
-SBY  4:48:36 [apb_csr_cover] smt2: starting process "cd apb_csr_cover/model; yosys -ql design_smt2.log design_smt2.ys"
-SBY  4:48:36 [apb_csr_bmc] smt2: finished (returncode=0)
-SBY  4:48:36 [apb_csr_cover] smt2: finished (returncode=0)
-SBY  4:48:36 [apb_csr_bmc] engine_0: starting process "cd apb_csr_bmc; yosys-smtbmc -s z3 --presat --noprogress -t 12  --append 0 --dump-vcd engine_0/trace.vcd --dump-yw engine_0/trace.yw --dump-vlogtb engine_0/trace_tb.v --dump-smtc engine_0/trace.smtc model/design_smt2.smt2"
-SBY  4:48:36 [apb_csr_cover] engine_0: starting process "cd apb_csr_cover; yosys-smtbmc -s z3 --presat -c --noprogress -t 12  --append 0 --dump-vcd engine_0/trace%.vcd --dump-yw engine_0/trace%.yw --dump-vlogtb engine_0/trace%_tb.v --dump-smtc engine_0/trace%.smtc model/design_smt2.smt2"
-SBY  4:48:36 [apb_csr_bmc] engine_0: ##   0:00:00  Solver: z3
-SBY  4:48:36 [apb_csr_cover] engine_0: ##   0:00:00  Solver: z3
-SBY  4:48:36 [apb_csr_cover] engine_0: ##   0:00:00  Checking cover reachability in step 0..
-SBY  4:48:36 [apb_csr_cover] engine_0: ##   0:00:00  Checking cover reachability in step 1..
-SBY  4:48:36 [apb_csr_cover] engine_0: ##   0:00:00  Checking cover reachability in step 2..
-SBY  4:48:36 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assumptions in step 0..
-SBY  4:48:36 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assertions in step 0..
-SBY  4:48:36 [apb_csr_cover] engine_0: ##   0:00:00  Reached cover statement in step 2 at apb_csr_formal: apb_csr_formal.sv:101.13-101.115 (_witness_.check_apb_csr_formal_sv_101_cover_118)
-SBY  4:48:36 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assumptions in step 1..
-SBY  4:48:36 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace0.vcd
-SBY  4:48:36 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assertions in step 1..
-SBY  4:48:36 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assumptions in step 2..
-SBY  4:48:36 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace0_tb.v
-SBY  4:48:36 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assertions in step 2..
-SBY  4:48:36 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assumptions in step 3..
-SBY  4:48:36 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace0.smtc
-SBY  4:48:36 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace0.yw
-SBY  4:48:36 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assertions in step 3..
-SBY  4:48:36 [apb_csr_cover] engine_0: ##   0:00:00  Checking cover reachability in step 2..
-SBY  4:48:36 [apb_csr_cover] engine_0: ##   0:00:00  Checking cover reachability in step 3..
-SBY  4:48:36 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assumptions in step 4..
-SBY  4:48:36 [apb_csr_cover] engine_0: ##   0:00:00  Checking cover reachability in step 4..
-SBY  4:48:36 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assertions in step 4..
-SBY  4:48:36 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assumptions in step 5..
-SBY  4:48:36 [apb_csr_cover] engine_0: ##   0:00:00  Reached cover statement in step 4 at apb_csr_formal: apb_csr_formal.sv:98.13-98.59 (_witness_.check_apb_csr_formal_sv_98_cover_108)
-SBY  4:48:36 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace1.vcd
-SBY  4:48:36 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assertions in step 5..
-SBY  4:48:36 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace1_tb.v
-SBY  4:48:36 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assumptions in step 6..
-SBY  4:48:36 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace1.smtc
-SBY  4:48:36 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace1.yw
-SBY  4:48:36 [apb_csr_cover] engine_0: ##   0:00:00  Checking cover reachability in step 4..
-SBY  4:48:36 [apb_csr_cover] engine_0: ##   0:00:00  Reached cover statement in step 4 at apb_csr_formal: apb_csr_formal.sv:99.13-99.74 (_witness_.check_apb_csr_formal_sv_99_cover_111)
-SBY  4:48:36 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace2.vcd
-SBY  4:48:36 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assertions in step 6..
-SBY  4:48:36 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assumptions in step 7..
-SBY  4:48:36 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace2_tb.v
-SBY  4:48:36 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace2.smtc
-SBY  4:48:36 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assertions in step 7..
-SBY  4:48:36 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace2.yw
-SBY  4:48:36 [apb_csr_cover] engine_0: ##   0:00:00  Checking cover reachability in step 4..
-SBY  4:48:36 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assumptions in step 8..
-SBY  4:48:36 [apb_csr_cover] engine_0: ##   0:00:00  Reached cover statement in step 4 at apb_csr_formal: apb_csr_formal.sv:100.13-100.41 (_witness_.check_apb_csr_formal_sv_100_cover_116)
-SBY  4:48:36 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace3.vcd
-SBY  4:48:36 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assertions in step 8..
-SBY  4:48:36 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace3_tb.v
-SBY  4:48:36 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assumptions in step 9..
-SBY  4:48:36 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace3.smtc
-SBY  4:48:36 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace3.yw
-SBY  4:48:36 [apb_csr_cover] engine_0: ##   0:00:00  Status: passed
-SBY  4:48:36 [apb_csr_cover] engine_0: finished (returncode=0)
-SBY  4:48:36 [apb_csr_cover] engine_0: Status returned by engine: pass
-SBY  4:48:36 [apb_csr_cover] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:00 (0)
-SBY  4:48:36 [apb_csr_cover] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:00 (0)
-SBY  4:48:36 [apb_csr_cover] summary: engine_0 (smtbmc z3) returned pass
-SBY  4:48:36 [apb_csr_cover] summary: cover trace: apb_csr_cover/engine_0/trace0.vcd
-SBY  4:48:36 [apb_csr_cover] summary:   reached cover statement apb_csr_formal._witness_.check_apb_csr_formal_sv_101_cover_118 at apb_csr_formal.sv:101.13-101.115 step 2
-SBY  4:48:36 [apb_csr_cover] summary: cover trace: apb_csr_cover/engine_0/trace1.vcd
-SBY  4:48:36 [apb_csr_cover] summary:   reached cover statement apb_csr_formal._witness_.check_apb_csr_formal_sv_98_cover_108 at apb_csr_formal.sv:98.13-98.59 step 4
-SBY  4:48:36 [apb_csr_cover] summary: cover trace: apb_csr_cover/engine_0/trace2.vcd
-SBY  4:48:36 [apb_csr_cover] summary:   reached cover statement apb_csr_formal._witness_.check_apb_csr_formal_sv_99_cover_111 at apb_csr_formal.sv:99.13-99.74 step 4
-SBY  4:48:36 [apb_csr_cover] summary: cover trace: apb_csr_cover/engine_0/trace3.vcd
-SBY  4:48:36 [apb_csr_cover] summary:   reached cover statement apb_csr_formal._witness_.check_apb_csr_formal_sv_100_cover_116 at apb_csr_formal.sv:100.13-100.41 step 4
-SBY  4:48:36 [apb_csr_cover] DONE (PASS, rc=0)
-SBY  4:48:36 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assertions in step 9..
-SBY  4:48:36 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assumptions in step 10..
-SBY  4:48:36 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assertions in step 10..
-SBY  4:48:36 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assumptions in step 11..
-SBY  4:48:36 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assertions in step 11..
-SBY  4:48:36 [apb_csr_bmc] engine_0: ##   0:00:00  Status: passed
-SBY  4:48:36 [apb_csr_bmc] engine_0: finished (returncode=0)
-SBY  4:48:36 [apb_csr_bmc] engine_0: Status returned by engine: pass
-SBY  4:48:36 [apb_csr_bmc] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:00 (0)
-SBY  4:48:36 [apb_csr_bmc] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:00 (0)
-SBY  4:48:36 [apb_csr_bmc] summary: engine_0 (smtbmc z3) returned pass
-SBY  4:48:36 [apb_csr_bmc] summary: engine_0 did not produce any traces
-SBY  4:48:36 [apb_csr_bmc] DONE (PASS, rc=0)
+SBY 11:35:56 [apb_csr_bmc] Removing directory '/home/student/lpddr4_work/dv/formal/apb_csr_bmc'.
+SBY 11:35:56 [apb_csr_bmc] Copy '/home/student/lpddr4_work/dv/formal/../../rtl/lpddr4_mc_defs.vh' to '/home/student/lpddr4_work/dv/formal/apb_csr_bmc/src/lpddr4_mc_defs.vh'.
+SBY 11:35:56 [apb_csr_bmc] Copy '/home/student/lpddr4_work/dv/formal/../../rtl/lpddr4_apb_csr.v' to '/home/student/lpddr4_work/dv/formal/apb_csr_bmc/src/lpddr4_apb_csr.v'.
+SBY 11:35:56 [apb_csr_bmc] Copy '/home/student/lpddr4_work/dv/formal/apb_csr_formal.sv' to '/home/student/lpddr4_work/dv/formal/apb_csr_bmc/src/apb_csr_formal.sv'.
+SBY 11:35:56 [apb_csr_bmc] engine_0: smtbmc z3
+SBY 11:35:56 [apb_csr_cover] Removing directory '/home/student/lpddr4_work/dv/formal/apb_csr_cover'.
+SBY 11:35:56 [apb_csr_cover] Copy '/home/student/lpddr4_work/dv/formal/../../rtl/lpddr4_mc_defs.vh' to '/home/student/lpddr4_work/dv/formal/apb_csr_cover/src/lpddr4_mc_defs.vh'.
+SBY 11:35:56 [apb_csr_cover] Copy '/home/student/lpddr4_work/dv/formal/../../rtl/lpddr4_apb_csr.v' to '/home/student/lpddr4_work/dv/formal/apb_csr_cover/src/lpddr4_apb_csr.v'.
+SBY 11:35:56 [apb_csr_cover] Copy '/home/student/lpddr4_work/dv/formal/apb_csr_formal.sv' to '/home/student/lpddr4_work/dv/formal/apb_csr_cover/src/apb_csr_formal.sv'.
+SBY 11:35:56 [apb_csr_cover] engine_0: smtbmc z3
+SBY 11:35:56 [apb_csr_bmc] base: starting process "cd apb_csr_bmc/src; yosys -ql ../model/design.log ../model/design.ys"
+SBY 11:35:56 [apb_csr_cover] base: starting process "cd apb_csr_cover/src; yosys -ql ../model/design.log ../model/design.ys"
+SBY 11:35:56 [apb_csr_bmc] base: finished (returncode=0)
+SBY 11:35:56 [apb_csr_bmc] prep: starting process "cd apb_csr_bmc/model; yosys -ql design_prep.log design_prep.ys"
+SBY 11:35:56 [apb_csr_cover] base: finished (returncode=0)
+SBY 11:35:56 [apb_csr_cover] prep: starting process "cd apb_csr_cover/model; yosys -ql design_prep.log design_prep.ys"
+SBY 11:35:56 [apb_csr_cover] prep: finished (returncode=0)
+SBY 11:35:56 [apb_csr_cover] smt2: starting process "cd apb_csr_cover/model; yosys -ql design_smt2.log design_smt2.ys"
+SBY 11:35:56 [apb_csr_bmc] prep: finished (returncode=0)
+SBY 11:35:56 [apb_csr_bmc] smt2: starting process "cd apb_csr_bmc/model; yosys -ql design_smt2.log design_smt2.ys"
+SBY 11:35:56 [apb_csr_cover] smt2: finished (returncode=0)
+SBY 11:35:56 [apb_csr_cover] engine_0: starting process "cd apb_csr_cover; yosys-smtbmc -s z3 --presat -c --noprogress -t 12  --append 0 --dump-vcd engine_0/trace%.vcd --dump-yw engine_0/trace%.yw --dump-vlogtb engine_0/trace%_tb.v --dump-smtc engine_0/trace%.smtc model/design_smt2.smt2"
+SBY 11:35:56 [apb_csr_bmc] smt2: finished (returncode=0)
+SBY 11:35:56 [apb_csr_bmc] engine_0: starting process "cd apb_csr_bmc; yosys-smtbmc -s z3 --presat --noprogress -t 12  --append 0 --dump-vcd engine_0/trace.vcd --dump-yw engine_0/trace.yw --dump-vlogtb engine_0/trace_tb.v --dump-smtc engine_0/trace.smtc model/design_smt2.smt2"
+SBY 11:35:56 [apb_csr_cover] engine_0: ##   0:00:00  Solver: z3
+SBY 11:35:56 [apb_csr_bmc] engine_0: ##   0:00:00  Solver: z3
+SBY 11:35:56 [apb_csr_cover] engine_0: ##   0:00:00  Checking cover reachability in step 0..
+SBY 11:35:56 [apb_csr_cover] engine_0: ##   0:00:00  Checking cover reachability in step 1..
+SBY 11:35:56 [apb_csr_cover] engine_0: ##   0:00:00  Checking cover reachability in step 2..
+SBY 11:35:56 [apb_csr_cover] engine_0: ##   0:00:00  Reached cover statement in step 2 at apb_csr_formal: apb_csr_formal.sv:101.13-101.115 (_witness_.check_apb_csr_formal_sv_101_cover_118)
+SBY 11:35:56 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace0.vcd
+SBY 11:35:56 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace0_tb.v
+SBY 11:35:56 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace0.smtc
+SBY 11:35:56 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace0.yw
+SBY 11:35:56 [apb_csr_cover] engine_0: ##   0:00:00  Checking cover reachability in step 2..
+SBY 11:35:56 [apb_csr_cover] engine_0: ##   0:00:00  Checking cover reachability in step 3..
+SBY 11:35:56 [apb_csr_cover] engine_0: ##   0:00:00  Checking cover reachability in step 4..
+SBY 11:35:56 [apb_csr_cover] engine_0: ##   0:00:00  Reached cover statement in step 4 at apb_csr_formal: apb_csr_formal.sv:98.13-98.59 (_witness_.check_apb_csr_formal_sv_98_cover_108)
+SBY 11:35:56 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace1.vcd
+SBY 11:35:56 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace1_tb.v
+SBY 11:35:56 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace1.smtc
+SBY 11:35:56 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace1.yw
+SBY 11:35:56 [apb_csr_cover] engine_0: ##   0:00:00  Checking cover reachability in step 4..
+SBY 11:35:56 [apb_csr_cover] engine_0: ##   0:00:00  Reached cover statement in step 4 at apb_csr_formal: apb_csr_formal.sv:99.13-99.74 (_witness_.check_apb_csr_formal_sv_99_cover_111)
+SBY 11:35:56 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace2.vcd
+SBY 11:35:56 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace2_tb.v
+SBY 11:35:56 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace2.smtc
+SBY 11:35:56 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace2.yw
+SBY 11:35:56 [apb_csr_cover] engine_0: ##   0:00:00  Checking cover reachability in step 4..
+SBY 11:35:56 [apb_csr_cover] engine_0: ##   0:00:00  Reached cover statement in step 4 at apb_csr_formal: apb_csr_formal.sv:100.13-100.41 (_witness_.check_apb_csr_formal_sv_100_cover_116)
+SBY 11:35:56 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace3.vcd
+SBY 11:35:56 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assumptions in step 0..
+SBY 11:35:56 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace3_tb.v
+SBY 11:35:56 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assertions in step 0..
+SBY 11:35:56 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace3.smtc
+SBY 11:35:56 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace3.yw
+SBY 11:35:56 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assumptions in step 1..
+SBY 11:35:56 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assertions in step 1..
+SBY 11:35:56 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assumptions in step 2..
+SBY 11:35:56 [apb_csr_cover] engine_0: ##   0:00:00  Status: passed
+SBY 11:35:56 [apb_csr_cover] engine_0: finished (returncode=0)
+SBY 11:35:56 [apb_csr_cover] engine_0: Status returned by engine: pass
+SBY 11:35:56 [apb_csr_cover] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY 11:35:56 [apb_csr_cover] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY 11:35:56 [apb_csr_cover] summary: engine_0 (smtbmc z3) returned pass
+SBY 11:35:56 [apb_csr_cover] summary: cover trace: apb_csr_cover/engine_0/trace0.vcd
+SBY 11:35:56 [apb_csr_cover] summary:   reached cover statement apb_csr_formal._witness_.check_apb_csr_formal_sv_101_cover_118 at apb_csr_formal.sv:101.13-101.115 step 2
+SBY 11:35:56 [apb_csr_cover] summary: cover trace: apb_csr_cover/engine_0/trace1.vcd
+SBY 11:35:56 [apb_csr_cover] summary:   reached cover statement apb_csr_formal._witness_.check_apb_csr_formal_sv_98_cover_108 at apb_csr_formal.sv:98.13-98.59 step 4
+SBY 11:35:56 [apb_csr_cover] summary: cover trace: apb_csr_cover/engine_0/trace2.vcd
+SBY 11:35:56 [apb_csr_cover] summary:   reached cover statement apb_csr_formal._witness_.check_apb_csr_formal_sv_99_cover_111 at apb_csr_formal.sv:99.13-99.74 step 4
+SBY 11:35:56 [apb_csr_cover] summary: cover trace: apb_csr_cover/engine_0/trace3.vcd
+SBY 11:35:56 [apb_csr_cover] summary:   reached cover statement apb_csr_formal._witness_.check_apb_csr_formal_sv_100_cover_116 at apb_csr_formal.sv:100.13-100.41 step 4
+SBY 11:35:56 [apb_csr_cover] DONE (PASS, rc=0)
+SBY 11:35:56 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assertions in step 2..
+SBY 11:35:56 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assumptions in step 3..
+SBY 11:35:56 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assertions in step 3..
+SBY 11:35:56 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assumptions in step 4..
+SBY 11:35:56 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assertions in step 4..
+SBY 11:35:56 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assumptions in step 5..
+SBY 11:35:56 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assertions in step 5..
+SBY 11:35:56 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assumptions in step 6..
+SBY 11:35:56 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assertions in step 6..
+SBY 11:35:56 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assumptions in step 7..
+SBY 11:35:56 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assertions in step 7..
+SBY 11:35:56 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assumptions in step 8..
+SBY 11:35:56 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assertions in step 8..
+SBY 11:35:56 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assumptions in step 9..
+SBY 11:35:56 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assertions in step 9..
+SBY 11:35:56 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assumptions in step 10..
+SBY 11:35:56 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assertions in step 10..
+SBY 11:35:56 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assumptions in step 11..
+SBY 11:35:56 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assertions in step 11..
+SBY 11:35:56 [apb_csr_bmc] engine_0: ##   0:00:00  Status: passed
+SBY 11:35:56 [apb_csr_bmc] engine_0: finished (returncode=0)
+SBY 11:35:56 [apb_csr_bmc] engine_0: Status returned by engine: pass
+SBY 11:35:56 [apb_csr_bmc] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY 11:35:56 [apb_csr_bmc] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY 11:35:56 [apb_csr_bmc] summary: engine_0 (smtbmc z3) returned pass
+SBY 11:35:56 [apb_csr_bmc] summary: engine_0 did not produce any traces
+SBY 11:35:56 [apb_csr_bmc] DONE (PASS, rc=0)

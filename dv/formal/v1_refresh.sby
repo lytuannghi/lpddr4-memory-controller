@@ -1,0 +1,21 @@
+[tasks]
+bmc
+cover
+
+[options]
+bmc: mode bmc
+bmc: depth 40
+cover: mode cover
+cover: depth 40
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+read -formal -I. lpddr4_mc_defs.vh lpddr4_refresh_ctrl.v v1_refresh.sv
+prep -top v1_refresh_formal
+
+[files]
+../../rtl/lpddr4_mc_defs.vh
+../../rtl/lpddr4_refresh_ctrl.v
+v1_refresh.sv

@@ -1,0 +1,188 @@
+# Gate G2a — Siemens Questa 2025.2 UVM 1.2 + SVA (PASS1)
+# Source: EDA Playground (https://www.edaplayground.com), Tools: Siemens Questa 2025.2, UVM 1.2
+# design.sv sha256:    9AFD19A971F9A10053DF4B28D62C26C12C523947429B413825A807C56D7DBB8D
+# testbench.sv sha256: 5534D3B095C2429EE8199AE1111A432645922EDCC96E9D9ADA00B223526BB0CE
+# cov_merge: INCLUDE_PASS1
+#
+[2026-12-26 04:44:11 UTC] qrun -batch -access=rw+/. -uvmhome uvm-1.2 -mfcu design.sv testbench.sv '-voptargs=+acc=npr' '-sv_seed' '202602'  -do  " run -all; exit"
+QuestaSim-64 qrun 2025.2 Utility 2025.05 May 31 2025
+Start time: 23:44:12 on Dec 25,2026
+qrun -batch -access=rw+/. -uvmhome uvm-1.2 -mfcu design.sv testbench.sv -voptargs="+acc=npr" -sv_seed 202602 -do " run -all; exit"
+** Note: (qrun-220) 'modelsim.ini' is used as the ini file.
+Creating library 'qrun.out/work'.
+Mapping library 'mtiUvm' to 'qrun.out/work'.
+** Note: (vmap-220) 'modelsim.ini' is used as the ini file.
+QuestaSim-64 vlog 2025.2 Compiler 2025.05 May 31 2025
+Start time: 23:44:12 on Dec 25,2026
+vlog -mfcu -ccflags "-Wno-missing-declarations" -ccflags "-Wno-maybe-uninitialized" -ccflags "-Wno-return-type" -ccflags "-DQUESTA" /usr/share/questa/questasim/verilog_src/uvm-1.2/src/dpi/uvm_dpi.cc /usr/share/questa/questasim/verilog_src/uvm-1.2/src/uvm_pkg.sv /usr/share/questa/questasim/verilog_src/questa_uvm_pkg-1.2/src/questa_uvm_pkg.sv design.sv testbench.sv -work qrun.out/work "+incdir+/usr/share/questa/questasim/verilog_src/uvm-1.2/src" -statslog qrun.out/stats_log -csession=incr
+** Note: (vlog-220) 'modelsim.ini' is used as the ini file.
+-- Compiling package uvm_pkg (uvm-1.2 Built-in)
+-- Compiling package questa_uvm_pkg
+-- Importing package uvm_pkg (uvm-1.2 Built-in)
+-- Compiling module lpddr4_addr_mapper
+-- Compiling module lpddr4_apb_csr
+-- Compiling module lpddr4_axi_v1_if
+-- Compiling module lpddr4_data_pool
+-- Compiling module lpddr4_bank_queue
+-- Compiling module lpddr4_timing_guard
+-- Compiling module lpddr4_refresh_ctrl
+-- Compiling module lpddr4_scheduler
+-- Compiling module lpddr4_dfi_v1_if
+-- Compiling module lpddr4_mc_top
+-- Compiling module lpddr4_dram_model
+-- Compiling module lpddr4_dfi_sva
+-- Compiling package uvm_pkg_sv_unit
+-- Importing package uvm_pkg (uvm-1.2 Built-in)
+-- Compiling interface g2a_if
+-- Compiling module tb_g2a_uvm
+
+Top level modules:
+	tb_g2a_uvm
+** Note: (vlog-7082) For C/C++ auto compile, choosing compiler /usr/bin/g++ set from the PATH environment variable.
+-- Compiling DPI/PLI C++ file /usr/share/questa/questasim/verilog_src/uvm-1.2/src/dpi/uvm_dpi.cc
+End time: 23:44:14 on Dec 25,2026, Elapsed time: 0:00:02
+Errors: 0, Warnings: 0
+QuestaSim-64 vopt 2025.2 Compiler 2025.05 May 31 2025
+** Warning: (vopt-10587) Some optimizations are turned off because the +acc switch is in effect. This will cause your simulation to run slowly. Please use -access/-debug to maintain needed visibility. The +acc switch would be deprecated in a future release.
+Start time: 23:44:14 on Dec 25,2026
+vopt -access=rw+/. -mfcu "+acc=npr" -findtoplevels qrun.out/work+2+ -work qrun.out/work -statslog qrun.out/stats_log -csession=incr -o qrun_opt -csessionid=3
+** Note: (vopt-220) 'modelsim.ini' is used as the ini file.
+
+Top level modules:
+	tb_g2a_uvm
+
+Analyzing design...
+-- Loading module tb_g2a_uvm
+-- Loading package questa_uvm_pkg
+-- Loading interface g2a_if
+-- Loading module lpddr4_mc_top
+-- Loading module lpddr4_apb_csr
+-- Loading module lpddr4_addr_mapper
+-- Loading module lpddr4_axi_v1_if
+-- Loading module lpddr4_data_pool
+-- Loading module lpddr4_bank_queue
+-- Loading module lpddr4_timing_guard
+-- Loading module lpddr4_refresh_ctrl
+-- Loading module lpddr4_scheduler
+-- Loading module lpddr4_dfi_v1_if
+-- Loading module lpddr4_dram_model
+-- Loading module lpddr4_dfi_sva
+Optimizing 18 design-units (inlining 0/14 module instances):
+-- Optimizing package uvm_pkg (uvm-1.2 Built-in)(fast)
+-- Optimizing package questa_uvm_pkg(fast)
+-- Optimizing package uvm_pkg_sv_unit(fast)
+-- Optimizing module lpddr4_dfi_sva(fast)
+-- Optimizing module lpddr4_axi_v1_if(fast)
+-- Optimizing module lpddr4_scheduler(fast)
+-- Optimizing module lpddr4_data_pool(fast)
+-- Optimizing module lpddr4_bank_queue(fast)
+-- Optimizing module lpddr4_timing_guard(fast)
+-- Optimizing module lpddr4_mc_top(fast)
+-- Optimizing module lpddr4_dram_model(fast)
+-- Optimizing module lpddr4_apb_csr(fast)
+-- Optimizing module lpddr4_dfi_v1_if(fast)
+-- Optimizing module lpddr4_refresh_ctrl(fast)
+-- Optimizing module tb_g2a_uvm(fast)
+-- Optimizing module lpddr4_addr_mapper(fast)
+-- Optimizing interface g2a_if(fast__2)
+-- Optimizing interface g2a_if(fast)
+Optimized design name is qrun_opt
+End time: 23:44:19 on Dec 25,2026, Elapsed time: 0:00:05
+Errors: 0, Warnings: 1
+# ** Note: (vsim-220) 'modelsim.ini' is used as the ini file.
+# vsim -batch -sv_seed 202602 -lib qrun.out/work -do " run -all; exit" -statslog qrun.out/stats_log qrun_opt -appendlog -l qrun.log
+# Start time: 23:44:19 on Dec 25,2026
+# Loading /tmp/root@8ff0bef3b236_dpi_34/linux_x86_64_gcc-11/export_tramp.so
+# //  Questa Sim-64
+# //  Version 2025.2 linux_x86_64 May 31 2025
+# //
+# // Unpublished work. Copyright 2025 Siemens
+# //
+# // This material contains trade secrets or otherwise confidential information
+# // owned by Siemens Industry Software Inc. or its affiliates (collectively,
+# // "SISW"), or its licensors. Access to and use of this information is strictly
+# // limited as set forth in the Customer's applicable agreements with SISW.
+# //
+# // This material may not be copied, distributed, or otherwise disclosed outside
+# // of the Customer's facilities without the express written permission of SISW,
+# // and may not be used in any way not expressly authorized by SISW.
+# //
+# Loading sv_std.std
+# Loading work.g2a_if(fast)
+# Loading work.uvm_pkg(fast)
+# Loading work.uvm_pkg_sv_unit(fast)
+# Loading work.questa_uvm_pkg(fast)
+# Loading work.tb_g2a_uvm(fast)
+# Loading work.g2a_if(fast__2)
+# Loading work.lpddr4_mc_top(fast)
+# Loading work.lpddr4_apb_csr(fast)
+# Loading work.lpddr4_addr_mapper(fast)
+# Loading work.lpddr4_axi_v1_if(fast)
+# Loading work.lpddr4_data_pool(fast)
+# Loading work.lpddr4_bank_queue(fast)
+# Loading work.lpddr4_timing_guard(fast)
+# Loading work.lpddr4_refresh_ctrl(fast)
+# Loading work.lpddr4_scheduler(fast)
+# Loading work.lpddr4_dfi_v1_if(fast)
+# Loading work.lpddr4_dram_model(fast)
+# Loading work.lpddr4_dfi_sva(fast)
+# ** Note: (vsim-7082) For C/C++ auto compile, choosing compiler /usr/bin/g++ set from the PATH environment variable.
+# Compiling /tmp/root@8ff0bef3b236_dpi_34/linux_x86_64_gcc-11/exportwrapper.c
+# Loading /tmp/root@8ff0bef3b236_dpi_34/linux_x86_64_gcc-11/vsim_auto_compile.so
+#
+# run -all
+# UVM_INFO /usr/share/questa/questasim/verilog_src/uvm-1.2/src/base/uvm_root.svh(392) @ 0: reporter [UVM/RELNOTES]
+# ----------------------------------------------------------------
+# UVM-1.2
+# (C) 2007-2014 Mentor Graphics Corporation
+# (C) 2007-2014 Cadence Design Systems, Inc.
+# (C) 2006-2014 Synopsys, Inc.
+# (C) 2011-2013 Cypress Semiconductor Corp.
+# (C) 2013-2014 NVIDIA Corporation
+# ----------------------------------------------------------------
+#
+#   ***********       IMPORTANT RELEASE NOTES         ************
+#
+#   You are using a version of the UVM library that has been compiled
+#   with `UVM_NO_DEPRECATED undefined.
+#   See http://www.eda.org/svdb/view.php?id=3313 for more details.
+#
+#   You are using a version of the UVM library that has been compiled
+#   with `UVM_OBJECT_DO_NOT_NEED_CONSTRUCTOR undefined.
+#   See http://www.eda.org/svdb/view.php?id=3770 for more details.
+#
+#       (Specify +UVM_NO_RELNOTES to turn off this notice)
+#
+# UVM_INFO /usr/share/questa/questasim/verilog_src/questa_uvm_pkg-1.2/src/questa_uvm_pkg.sv(277) @ 0: reporter [Questa UVM] QUESTA_UVM-1.2.3
+# UVM_INFO /usr/share/questa/questasim/verilog_src/questa_uvm_pkg-1.2/src/questa_uvm_pkg.sv(278) @ 0: reporter [Questa UVM]  questa_uvm::init(+struct)
+# UVM_INFO @ 0: reporter [RNTST] Running test g2a_test...
+# [G2A_SUMMARY] sb_pass=42 exp_pass=42 sb_mismatch=0 mon_err=0 pending=0 aw_q=0 w_b=0 r_b=0 b_stall=6 r_stall=6 uvm_err=0 sva_fail=0 proc_fail=0 dram_err=0 cg_cov=100.00 trace_hash=0x0334246d
+# [G2A_BINS] wr=24 rd=18 b0_3=25 b4_7=17 row0=24 row1=18 refab=11 cov_act=45 cov_wr=24 cov_rd=18 cov_refab=11
+# G2A_UVM_PASS
+# UVM_INFO /usr/share/questa/questasim/verilog_src/uvm-1.2/src/base/uvm_objection.svh(1270) @ 24745000: reporter [TEST_DONE] 'run' phase is ready to proceed to the 'extract' phase
+# UVM_INFO /usr/share/questa/questasim/verilog_src/uvm-1.2/src/base/uvm_report_server.svh(847) @ 24745000: reporter [UVM/REPORT/SERVER]
+# --- UVM Report Summary ---
+#
+# ** Report counts by severity
+# UVM_INFO :    5
+# UVM_WARNING :    0
+# UVM_ERROR :    0
+# UVM_FATAL :    0
+# ** Report counts by id
+# [Questa UVM]     2
+# [RNTST]     1
+# [TEST_DONE]     1
+# [UVM/RELNOTES]     1
+#
+# ** Note: $finish    : /usr/share/questa/questasim/verilog_src/uvm-1.2/src/base/uvm_root.svh(517)
+#    Time: 24745 ns  Iteration: 70  Instance: /tb_g2a_uvm
+# End time: 23:44:21 on Dec 25,2026, Elapsed time: 0:00:02
+# Errors: 0, Warnings: 0
+End time: 23:44:21 on Dec 25,2026, Elapsed time: 0:00:09
+*** Summary *********************************************
+    qrun: Errors:   0, Warnings:   0
+    vlog: Errors:   0, Warnings:   0
+    vopt: Errors:   0, Warnings:   1
+    vsim: Errors:   0, Warnings:   0
+  Totals: Errors:   0, Warnings:   1
+Done

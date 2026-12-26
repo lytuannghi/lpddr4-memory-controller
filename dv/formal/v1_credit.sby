@@ -1,0 +1,21 @@
+[tasks]
+bmc
+cover
+
+[options]
+bmc: mode bmc
+bmc: depth 7
+cover: mode cover
+cover: depth 7
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+read -formal -I. lpddr4_mc_defs.vh lpddr4_data_pool.v v1_credit.sv
+prep -top v1_credit_formal
+
+[files]
+../../rtl/lpddr4_mc_defs.vh
+../../rtl/lpddr4_data_pool.v
+v1_credit.sv

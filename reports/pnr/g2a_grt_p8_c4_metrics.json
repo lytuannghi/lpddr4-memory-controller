@@ -1,0 +1,16 @@
+{
+  "run_tag": "g2a_grt_p8_c4",
+  "openlane_rc": 0,
+  "sta_corner": "nom_tt_025C_1v80 (trial estimate)",
+  "design__instance__count__stdcell": 81810,
+  "design__die__area": 1697360,
+  "design__instance__utilization_pct": 38.53,
+  "timing__setup__ws__tt": 5.15134,
+  "timing__setup__tns__tt": 0,
+  "timing__hold__ws__tt": 0.308399,
+  "timing__hold__tns__tt": 0,
+  "grt__wirelength_um": 6234950,
+  "grt__overflow__total": 3112,
+  "grt__overflow__detail": "7/9/3112",
+  "grt_sta_status": "PASS"
+}

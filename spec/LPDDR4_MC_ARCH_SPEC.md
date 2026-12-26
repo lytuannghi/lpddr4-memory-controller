@@ -144,3 +144,30 @@
 - **Valid Timing Configuration Domain (G1 Qualification Scope):**
   - **G1 qualifies strictly the default Phase-0 `CK` profile** (`tRP=20, tRCD=20, tRAS=45, tRC=65, RL=20, WL=10, tWR=20, tRTP=8, R2W=25, W2R=30, tRRD=11, tFAW=43, tCCD=8, tREFI=4164, tRFCab=192`).
   - Arbitrary non-default CSR timing values (including `WL < 3` and dynamic `RL != 20`, since `lpddr4_dram_model` fixes `RL_CFG=20`) are **outside G1 qualification** and tracked for G2a `timing_guard` (which uses 10-bit arithmetic for `WL + 8 + tWR` and enforces `tREFI >= tRFCab + max_quiesce_cycles`).
+
+
+---
+
+## 7. Gate G2a (`v1.0`) Multi-Bank Microarchitecture & Timing Closure Contract
+
+- **Module Hierarchy (`rtl/lpddr4_mc_top.v`, pure Verilog-2005, strict `-Wall` 0 warnings, `0 $dlatch`):**
+  - `lpddr4_apb_csr` (`IP_VERSION = 32'h0001_0100`): locked config preservation across `warm_rst_n`.
+  - `lpddr4_addr_mapper`: 4 bijective modes (`RoBaCo`, `RoCoBa`, `RoBaCo-XOR`, `RoBaCo-XOR1`), `[5:0]` invariant.
+  - `lpddr4_axi_v1_if`: multi-outstanding AXI4 slave subset with:
+    - Registered alternating round-robin turn (`arb_prefer_ar_q`): strictly 1 accept/cycle, **zero** combinational AXI input→output path, zero dropped `AR` on simultaneous `AW+AR`.
+    - Dual retire ports (`free_wr_*` on `B`, `free_rd_*` on `RLAST`) so simultaneous `B` and `RLAST` both retire cleanly with zero replay.
+    - **Wrap-free live-entry dependency bitmaps** (`berr_wait_pool`, `rerr_wait_pool`, `pool_wait_berr`, `pool_wait_rerr`) preserving exact same-ID `good ↔ error` order even across 18/32+ intervening errors on other IDs.
+  - `lpddr4_data_pool`: shared `POOL_LINES × 64 B` storage with beat-level WR/RD muxes (avoids duplicating 512 b registers), single-delta popcount `used_cnt`, `POOL_LINES × POOL_LINES` age matrix (no wrap-around), global `RAW`/`WAR`/`WAW` hazard blocking (including `AW` missing `WDATA`), and same-ID ordering.
+  - `lpddr4_bank_queue`: 8 per-bank metadata queues (`CQ_DEPTH`), holding only `slot_idx`; enqueues strictly hazard-free ready entries (`!slot_hazard_blk[ep]`). When `CQ_DEPTH >= POOL_LINES` (e.g. `(4,4)`), per-bank reservation is mathematically guaranteed on `ACCEPT`.
+  - `lpddr4_timing_guard`: 10-bit countdown timers enforcing `tRCD, tRP, tRAS, tRC, tRRD, tFAW(4-entry), tCCD(>=8), R2W, W2R, WL+8+tWR, tRTP, tRFCab`. Loads `D - 2` (`sub2_10`/`sub2_12`) to compensate for the 1-stage registered `cmd_fire` pipeline and clamps programmable `R2W`/`W2R` so `eff_r2w + WL >= RL + 8` and `eff_w2r + RL >= WL + 8`.
+  - `lpddr4_refresh_ctrl`: hard-deadline `REFab` with `quiesce_margin = max(tRAS, WL+8+tWR, RL+8+tRTP) + tRP + 4`, independent of AXI `R`/`B` stalls and missing `WDATA`; reloads locked `cfg_trefi - 1` on reset and while `!init_done` (preserving locked `tREFI` across warm reset).
+  - `lpddr4_scheduler`: strict priority `Init PREA > REFab/PREA > CAS > ACT > PRE`; supports `FCFS` (oldest eligible per-bank head) and `FR-FCFS` (row-hit priority + intra-bank `hit_cap` fairness + 8-bank RR). **1-stage registered `cmd_fire` output pipeline** breaks the `slot_row → scheduler → dfi_row/timing_guard` critical path; Stage 1 gated by `!cmd_fire` prevents duplicate commands.
+  - `lpddr4_dfi_v1_if`: 4-deep WR/RD command FIFOs exporting `dfi_wr_fifo_room`/`dfi_rd_fifo_room` backpressure to scheduler; keeps `dfi_wr_busy` asserted through registered `dfi_wrdata_en` beat 7; supports zero-gap back-to-back 8+8 (and 32-cycle) bursts at `tCCD=8`.
+- **SW Preconditions & Qualification Notes:**
+  - `tREFI` SW precondition: SW **must** program `tREFI > tRFCab + quiesce_margin + 8` so forward progress exists between refresh windows. (HW does not reject `tREFI=0` in `v1.0`.)
+  - `v1_refresh.sv` formal proof uses a **compositional abstract worst-case envelope** (`WL=RL=2, busy=10, tREFI=28, depth=40`), which is **not** a runtime CSR profile.
+  - **Sky130A Physical Clock Target:** Updated from initial `100 MHz` (`10.0 ns`) exploration to honest **`50 MHz` (`20.0 ns`)** trial target after pre-pipeline `p2_c2` measured `-4.215 ns` TT reg-out / `-3.053 ns` TT reg-reg at `10.0 ns` (Logic `CK` `LPDDR4-2133` cycle profile and synthetic `100 MHz` workload reference clock in `reports/dv/g2a_v1_workloads.md` remain strictly separate; bandwidth scales linearly with clock; final 9-corner sign-off locked in Gate `G2b`).
+- **Locked Verification Configuration (`v1.0`):** `POOL_LINES = 4`, `CQ_DEPTH = 4` (`p4_c4`, confirmed by 6/6 Sky130A sweep `reports/pnr/g2a_sky130_sweep.md`, `g2a_sweep_rtl_sha256.txt` matching 11/11 RTL files; pending Codex `PASS_GATE G2a`):
+  - Yosys Sky130A synth: `26,678` cells, `4,526` FFs (`46.68%` seq area), `264,095.79 µm²` cell area.
+  - OpenLane 2.3.10 trial GRT + post-GRT STA (`--to OpenROAD.STAMidPNR-3`, `nom_tt_025C_1v80` TT estimate @ `20.0 ns / 50 MHz`): `49,541` stdcells, `1,045,830 µm²` die area, `37.70%` util, **`Setup WS TT = +6.33824 ns`**, **`Hold WS TT = +0.306707 ns`**, `wirelength = 2,794,500 µm`, **`GRT overflow = 0 (0/0/0)`**.
+  - Why not `p8_c4`? `81,810` stdcells (`1,697,360 µm²`) hits **`GRT overflow = 3,112 (7/9/3112)`** (Sky130A routing congestion wall). `p4_c4` also guarantees `CQ_DEPTH >= POOL_LINES`.
