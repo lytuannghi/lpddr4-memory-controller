@@ -32,3 +32,37 @@ G2b-F4 MEDIUM — flow/gls/run_g2b_gls.sh:195–204,218–225 chỉ in một s�
 ```text
 Bổ sung độc lập F1, không đổi verdict. Đã truy DEF r7 + pin shapes/orientation LEF sky130A, đơn vị µm. cfg_trtp[5] DEF:491115 diode LI (182.850,344.590) → M2 dọc tới (182.850,347.310) → M1 tới _22505_/A (184.230,347.310). net3771 DEF:845782 diode (306.590,513.570) → M1 tới (307.050,513.570) → M2 tới fanout3754/A (307.050,515.610). _06967_ DEF:273786 diode (657.110,445.570) → M1/M2/M3 → M4 dọc tại x=658.260 y=446.420..452.540 → M3/M2 tới fanout666/A (657.570,450.330). Đủ chứng cứ cụ thể nhánh đều đi cao hơn lớp lỗi, có thể dùng cho before/after. Cân nhắc target diode cùng row và ngắn tới chân trên lớp ≤M1/≤M3 hoặc chia phần kim loại dài ở phía gate, xác minh lại bằng checker sau DRT.
 ```
+
+---
+
+# Codex Gatekeeper Audit — Gate G2b Attempt 2 (`PASS_GATE`)
+
+- **Date:** 2026-12-27
+- **Gate:** `G2b` (`v1.0` Sky130A Hard Macro Sign-Off, `p4_c4`, `20.0 MHz / 50.0 ns`)
+- **Audited Commit / Local Tag:** `d81d00a967629edd19415f871b523843566b5453` (`v1.0-gds` — LOCAL ONLY, no `git push`)
+- **Audited Run:** `g2b_v1_p4c4_20mhz_r9_ant0`
+- **Verdict:** **`PASS_GATE`** (`G2b-F1..F4 CLOSED`)
+
+## Verbatim Verdict
+
+```text
+PASS_GATE | G2b attempt 2 | d81d00a967629edd19415f871b523843566b5453 | v1.0 p4_c4 | Sky130A sky130_fd_sc_hd | 20 MHz / 50 ns | g2b_v1_p4c4_20mhz_r9_ant0
+
+Phạm vi phê duyệt theo MASTER_EXECUTION_PLAN §6 G2b.1–G2b.4 cho hard macro giáo dục trên PDK thử nghiệm. Được lưu biên bản riêng, gắn tag LOCAL v1.0-gds trỏ đúng d81d00a967629edd19415f871b523843566b5453 theo G2b.5, cập nhật sổ tay và mở G3a. Không push, không release công khai. Không chuyển G3b trước PASS_GATE G3a.
+
+Đã đối chiếu parent 4b8365a, tree sạch, RTL và reports/dv không đổi so với df7c399, 11/11 RTL SHA khớp. 23 file đổi, tối đa 261622 B, không phát hiện file EDA nặng/rò nguồn riêng trong diff. 40/40 file trong tập kiểm tra commit so với VM khớp byte, 27/27 artifact khớp manifest, có GDS/LEF/LIB/SPEF/SDF/NL. Tôi kiểm tra trực tiếp các bước chạy, scripts, DEF, netlist, raw reports/logs và hash trên VM, không tự chạy lại toàn bộ flow từ checkout trống.
+
+F1 CLOSED. r9/38/1 264e3fb7... → iter1 2804297a... → iter4 c26b91fe... khớp ODB đầu vào sign-off. 170/239 → 116/139 → 11/13 → 1/2 → 0/0 net/pin. Tự đo DEF iter4 và final sau fill cùng 37926 dây ROUTED, cùng kết nối và hình học tín hiệu, 0 di chuyển cell cũ, tổng 2422003.52 µm, 327402 vias. DRT-0199 cuối 0, stage 01 chính thức antenna 0/0, Magic/KLayout DRC 0, XOR 0, Netgen LVS match uniquely, 30-misc-reportmanufacturability cả 3 Passed. Không miễn antenna.
+
+F2 CLOSED theo tiêu chí của G2b. 9/9 sau RCX, setup WS nhỏ nhất +9.685870 ns, hold +0.168570 ns, TNS 0, 0 setup/hold vio. Trên bản d81d00a chấp nhận tồn dư SDC đã khai báo cho phạm vi educational G2b, không áp dụng tự động cho G5. max_ss có 1123 slew / 307 cap / 662 fanout, clk input 1.243564 > 0.75 ns. Kiểm chéo 9 corner bằng thư viện tương ứng, không thấy pin cell vượt max_transition/max_capacitance trong các hàng SDC vi phạm được đánh giá, cổng clk xét riêng. Không coi là 0 vi phạm điện tổng thể, không tuyên bố production/tapeout, 24.81 MHz chỉ là ước tính.
+
+F3 CLOSED. Cấp ngoại lệ đúng 4 tie trên 9/9 corner: pready=1 (4353.HI), pslverr=0 (4350.LO), s_axi_bresp[0]=0 (4351.LO), s_axi_rresp[0]=0 (4352.LO). Không endpoint động bỏ sót. s_axi_wlast là pin đầu vào đơn không tải duy nhất như rtl/lpddr4_axi_v1_if.v:111, spec §4.1. 0 critical disconnected.
+
+LEC đạt G2b.1. Đã đối chiếu cả hai raw ABC CEC positive equivalent và mutant __ffd_0000 NOT EQUIVALENT, 4524/4524 FF đúng cực clock, 9098 port sau cut. Hash synth 1ee2d8de..., postroute 5582018d..., logic e99e1275.... Kiểm tra cấu trúc bổ sung sau quy đổi 36 buffer mới, loại cell vật lý thêm vào, không thấy thay đổi kết nối gốc hoặc 4 assign.
+
+F4 CLOSED ở mức G0.4. Zero-delay và TT cell-delay PASS 33/33, 0 mismatch, 4 refresh gap tối đa 93/125. Đã so toàn bộ 111025 arc IOPATH/SETUP/HOLD theo instance giữa SDF gốc và dẫn xuất. Q falling _44052_ đo 311 ps khớp 311 ps, 0 setup violation bình thường, 16 khi tiêm lỗi đúng đối tượng. Bỏ 97162 INTERCONNECT, 9040 cặp lỗi cập nhật mỗi log khớp chính xác tập dòng HOLD âm. GLS không chứng minh full timing, STA SPEF là bằng chứng riêng.
+
+Ghi chú tài liệu không chặn G2b. reports/pnr/g2b_attempt2_before_after.md:114–117 thiếu bước tạo r9 trên checkout sạch, scripts/run_g2b_ant0_eco.sh:22–28 đòi ODB và report r9. Bổ sung trước lệnh ECO: RUN_TAG=g2b_v1_p4c4_20mhz_r9 bash scripts/run_g2b_openlane.sh trong thư mục run mới, không xóa bằng chứng. git diff --check báo 8 dòng trailing whitespace chỉ trong reports/pnr/g2b_v1_signoff_extract.txt. Sửa tài liệu ở commit tiếp theo, giữ nguyên SHA/tag đã duyệt. G6 cần thực chạy lại quy trình public theo kế hoạch.
+
+G3a chỉ thêm timeout T, so A/B cùng input trace, config và seed, có đối chứng T tắt so v1.0. Định nghĩa mốc tính idle theo cmd_fire, ưu tiên khi row-hit tới đúng hạn, không đếm PRE nếu chưa fire. Kiểm T−1/T/T+1, tRAS/tWR/tRTP, xung đột refresh deadline, reset và R/B stall. Gửi packet G3a sau khi có bằng chứng.
+```

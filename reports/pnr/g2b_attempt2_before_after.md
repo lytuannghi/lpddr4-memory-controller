@@ -113,6 +113,9 @@
   - `out_odb` (`eco_r9_ant0/lpddr4_mc_top.odb`, `ECO_MODE=incremental` `iter4`): `c26b91fe9c7e6a6f02f89e4647393a550f9fb4204f1db241f3bd61dd577b836f`
 - **Exact Clean-Checkout Reproduction Commands:**
   ```bash
+  # 0. Build clean electrical baseline r9 first (required for r9/38/1 ODB and r9/42 antenna report)
+  RUN_TAG=g2b_v1_p4c4_20mhz_r9 bash scripts/run_g2b_openlane.sh
+
   # 1. Full hybrid ECO (iter1 global GRT+DRT from r9/38/1 -> iter2..4 incremental FIXED-wire DRT) + official OpenLane sign-off
   RESET_ECO=1 bash scripts/run_g2b_ant0_eco.sh
   # (or resume from verified iter1 checkpoint matching eco_state.json['iter']==1: START_ITER=2 bash scripts/run_g2b_ant0_eco.sh)
