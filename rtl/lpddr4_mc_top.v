@@ -79,7 +79,7 @@ module lpddr4_mc_top #(
     wire [7:0]  cfg_trp, cfg_trcd, cfg_tras, cfg_trc, cfg_rl, cfg_wl, cfg_twr, cfg_trtp;
     wire [7:0]  cfg_r2w, cfg_w2r, cfg_trrd, cfg_tfaw, cfg_tccd;
     wire [15:0] cfg_trefi;
-    wire [11:0] cfg_trfcab;
+    wire [11:0] cfg_trfcab, cfg_idle_timeout;
     wire [3:0]  err_status;
 
     // Post-reset automatic PREA + tRP init FSM (forward-declare cmd_fire/cmd_type cleanly)
@@ -212,13 +212,13 @@ module lpddr4_mc_top #(
     wire [14:0]  cmd_row;
     wire [5:0]   cmd_col;
     wire [SLOT_W-1:0] cmd_slot, classify_slot;
-    wire         perf_ev_row_hit, perf_ev_row_miss, perf_ev_row_empty;
+    wire         perf_ev_row_hit, perf_ev_row_miss, perf_ev_row_empty, perf_ev_idle_pre;
 
-    wire _unused_top_ok = &{1'b0, cfg_row_policy, err_status, map_byte_off,
+    wire _unused_top_ok = &{1'b0, err_status, map_byte_off,
                             pool_used_cnt, pool_free_cnt, wr_fetch_active, 1'b0};
 
     lpddr4_apb_csr #(
-        .IP_VERSION(32'h0001_0100),
+        .IP_VERSION(32'h0002_0001),
         .CHECK_REF_MIN(1)
     ) u_apb_csr (
         .clk               (clk),
@@ -245,10 +245,12 @@ module lpddr4_mc_top #(
         .perf_ev_row_empty (perf_ev_row_empty),
         .perf_ev_refab     (perf_ev_refab),
         .perf_ev_axi_stall (axi_stall_event),
+        .perf_ev_idle_pre  (perf_ev_idle_pre),
         .cfg_locked        (cfg_locked),
         .cfg_sched_frfcfs  (cfg_sched_frfcfs),
         .cfg_hit_cap       (cfg_hit_cap),
         .cfg_row_policy    (cfg_row_policy),
+        .cfg_idle_timeout  (cfg_idle_timeout),
         .cfg_addr_map_sel  (cfg_addr_map_sel),
         .cfg_trp           (cfg_trp),
         .cfg_trcd          (cfg_trcd),
@@ -508,6 +510,8 @@ module lpddr4_mc_top #(
         .init_req_prea    (init_req_prea),
         .cfg_sched_frfcfs (cfg_sched_frfcfs),
         .cfg_hit_cap      (cfg_hit_cap),
+        .cfg_row_policy   (cfg_row_policy),
+        .cfg_idle_timeout (cfg_idle_timeout),
         .ref_quiesce      (ref_quiesce),
         .ref_req_prea     (ref_req_prea),
         .ref_req_refab    (ref_req_refab),
@@ -521,6 +525,7 @@ module lpddr4_mc_top #(
         .dfi_rd_fifo_room (dfi_rd_fifo_room),
         .slot_valid       (slot_valid),
         .slot_is_wr       (slot_is_wr),
+        .slot_wdata_ready (slot_wdata_ready),
         .slot_issued      (slot_issued),
         .slot_done        (slot_done),
         .slot_classified  (slot_classified),
@@ -542,7 +547,8 @@ module lpddr4_mc_top #(
         .classify_slot    (classify_slot),
         .perf_ev_row_hit  (perf_ev_row_hit),
         .perf_ev_row_miss (perf_ev_row_miss),
-        .perf_ev_row_empty(perf_ev_row_empty)
+        .perf_ev_row_empty(perf_ev_row_empty),
+        .perf_ev_idle_pre (perf_ev_idle_pre)
     );
 
     lpddr4_dfi_v1_if #(

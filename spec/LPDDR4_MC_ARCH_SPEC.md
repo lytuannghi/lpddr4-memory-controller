@@ -203,3 +203,31 @@
     - *Honest G0.4 Scope Note:* Test 2 omits `97,162` top-level `INTERCONNECT` arcs (Icarus `14.0` `O(N²)` `$sdf_annotate` hang) and `9,040` negative `HOLD` lines are ignored by Icarus; interconnect RC delay & negative `HOLD` are covered by 9-corner OpenSTA SPEF sign-off.
   - **Test 3 — Intentional Setup Violation Self-Test (`reports/gls/g2b_gls_timing_viol_summary.txt`):** `sdf_syntax_errors=0`, **`setup_violations=16`**, **`target_hit=PASS`** (hits `u_axi_if`/`u_apb_csr` FFs).
 - **Superseded Attempt 1 (`r7`, `4b8365a`):** Preserved in `reports/codex_audits/G2b_codex_audit.md` and compared side-by-side in `reports/pnr/g2b_attempt2_before_after.md` (`3/3` antenna, `49,476` diodes, `104`/`14` Liberty slew/cap).
+
+---
+
+## 9. Gate G3a (`v2.0` Stage 1) — Adaptive Idle-Row Precharge Timeout (`T`)
+
+- **IP Version:** `32'h0002_0001` (`lpddr4_mc_top`).
+- **New CSR Registers (`lpddr4_apb_csr.v`, locked with `CTRL.lock`, preserved across `warm_rst_n` when locked, cleared on `por_rst_n`):**
+  - `0x01C` `CSR_POLICY_CFG_0` (RW/Lock): `[11:0] cfg_idle_timeout` (`T` cycles, reset `0`; locked writes ignored and set `ERR_STATUS[0]=1`).
+  - `0x004` `CSR_CTRL[9:8]` `cfg_row_policy`: `2'd0 = ROW_POLICY_OPEN` (default, timeout disabled), `2'd1 = ROW_POLICY_TIMEOUT`.
+  - `0x060` `CSR_PERF_IDLE_PRE_CNT` (RO, warm-resettable, snapshot-freezable/clearable): counts `PRE` commands fired specifically by idle-row timeout (`perf_ev_idle_pre`, aligned 1:1 with registered `cmd_fire`).
+- **Idle Timer & Arbitration Semantics (`lpddr4_scheduler.v`):**
+  - **Per-bank 12-bit saturating counter (`idle_cnt_q[0:7]`):** Anchored strictly on `cmd_fire`. Resets to `0` on `!rst_n`, `!bank_open[b]`, `PREA`, or any `cmd_fire` (`ACT`/`RD`/`WR`/`PRE`) targeting bank `b`; increments each cycle while bank `b` remains open and idle.
+  - **Disable condition:** Disabled when `cfg_row_policy != ROW_POLICY_TIMEOUT` OR `cfg_idle_timeout == 0` (verified byte/cycle-identical parity with `v1.0` default: `1,070 == 1,070` cycles in Cocotb, `11,384 == 11,384` cycles in Codex's independent `v1.0-gds` parity bench).
+  - **Pipeline compensation & minimum gap:** `eff_idle_thresh = (T >= 2) ? (T - 2) : 0`. Observed DFI `cmd_fire -> PRE` gap equals `max(2, T, tRAS, tRTP, WL + 8 + tWR)` when uncontended.
+  - **Ready-hit protection (no `ACT->PRE->ACT` thrash):** `bk_has_ready_hit[b]` checks ALL valid, unissued, undone, data-ready pool slots targeting `(bank b, open row)` — suppressing timeout `PRE` even at `T = 1` while `tRCD`/`R2W`/`W2R`/`tCCD` blocks `CAS`.
+  - **Strict priority order:** `Init PREA > REFab > Ref PREA > !ref_quiesce:(CAS > ACT > Demand Miss-PRE > Idle-Row Timeout PRE)`. Timeout `PRE` never dequeues a slot, never asserts `classify_fire`, and never increments `PERF_ROW_MISS`.
+  - **Exact arbitration edge boundary (due to 1-stage registered `cmd_fire`):**
+    - `AR`/`AW` accepted at `<= c_last + T - 2` (`slot_valid == 1` before Stage-1 arbitration edge `c_last + T - 1`): **queued hit BEATS timeout `PRE`** (`idle_pre == 0`, `row_hit` increments).
+    - `AR`/`AW` accepted on exact arbitration edge `c_last + T - 1` (same edge timeout `PRE` is registered): **already-arbitrated `PRE` fires at `c_last + T`** (`idle_pre == 1`), and the new request observes `ROW_EMPTY`.
+    - `AR`/`AW` accepted at `>= c_last + T`: observes `PRE` at `c_last + T` and `ROW_EMPTY`.
+- **Verification & A/B Summary (`reports/dv/g3a_cocotb_timeout.log`, `reports/dv/g3a_ab_comparison.md`):**
+  - Verilator `-Wall` (6/6 configs): `0` warnings; Icarus `-Wall -g2005`: clean; Yosys: `0 $dlatch`; SymbiYosys formal (`apb_csr`, `v1_credit`, `v1_refresh`): `3/3 PASS` (incl. `CSR_POLICY_CFG_0` locked stability & warm-reset cover).
+  - `test_g3a_timeout`: **`7/7 PASS`** (`T`-off parity, exact `T=64/65` boundary sweep `T-2`/`T-1`/`>=T`, `T=1` zero-thrash + `WR->PRE=38`/`tRAS=45`, contention no-phantom count `b1 RD` at `+128` delaying `b0 PRE` to `+130`, short-`tREFI` refresh+stall stress `idle_pre + miss == obs_dfi_pre`, warm-reset lock, 32-run A/B matrix).
+  - Full regression parity: `G1 E2E` **`6/6 PASS`**, `G2a p4_c4` **`13/13 PASS`**.
+  - Key A/B trade-offs (`100 MHz` synthetic sim ref — separate from `20.0 MHz` Sky130A hard macro):
+    - *Win (`sparse_bank_conflict`, `gap=96`):* `G3a_Open (T=off)` `2,946 cyc / 79.78 CK` (`17 miss / 1 empty`) → `T=32/64`: **`2,626 cyc / 62.00 CK`** (`1 miss / 17 empty / 16 idle PRE`, `-22.3%` latency).
+    - *Win (`refresh_and_stall_stress`):* `910 cyc / 102.62 CK` → `T=64`: **`778 cyc / 88.12 CK`** (`32 → 0 miss`, `-14.5%` cycles).
+    - *Honest trade-off (`sparse_row_hit`, `gap=96`):* `2,252 cyc / 41.00 CK` (`19 hit`) → `T=32/64`: `2,572 cyc / 57.00 CK` (`3 hit / 17 empty`, `+39.0%` latency when locality exceeds `T`).

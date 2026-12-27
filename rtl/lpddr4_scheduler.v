@@ -18,6 +18,8 @@ module lpddr4_scheduler #(
     // Mode configuration
     input  wire                        cfg_sched_frfcfs,
     input  wire [3:0]                  cfg_hit_cap,
+    input  wire [1:0]                  cfg_row_policy,
+    input  wire [11:0]                 cfg_idle_timeout,
 
     // Refresh interface
     input  wire                        ref_quiesce,
@@ -37,6 +39,7 @@ module lpddr4_scheduler #(
     // Pool descriptor inputs
     input  wire [POOL_LINES-1:0]       slot_valid,
     input  wire [POOL_LINES-1:0]       slot_is_wr,
+    input  wire [POOL_LINES-1:0]       slot_wdata_ready,
     input  wire [POOL_LINES-1:0]       slot_issued,
     input  wire [POOL_LINES-1:0]       slot_done,
     input  wire [POOL_LINES-1:0]       slot_classified,
@@ -66,11 +69,16 @@ module lpddr4_scheduler #(
     // Pre-ACT performance event pulses (aligned with registered cmd_fire)
     output reg                         perf_ev_row_hit,
     output reg                         perf_ev_row_miss,
-    output reg                         perf_ev_row_empty
+    output reg                         perf_ev_row_empty,
+    output reg                         perf_ev_idle_pre
 );
     // Avoid unused warnings on CQ_DEPTH/bq_* if needed
-    reg [2:0] rr_ptr_q;
-    reg [3:0] hit_streak_q [0:7];
+    reg [2:0]  rr_ptr_q;
+    reg [3:0]  hit_streak_q [0:7];
+    reg [11:0] idle_cnt_q   [0:7];
+
+    wire        idle_en         = (cfg_row_policy == `ROW_POLICY_TIMEOUT) && (cfg_idle_timeout != 12'd0);
+    wire [11:0] eff_idle_thresh = (cfg_idle_timeout >= 12'd2) ? (cfg_idle_timeout - 12'd2) : 12'd0;
 
     // Helper unpack arrays
     wire [14:0] b_row [0:7];
@@ -93,25 +101,27 @@ module lpddr4_scheduler #(
     endgenerate
 
     // Per-bank candidate selection from bank_queue
-    reg        bk_has_cand  [0:7];
-    reg        bk_cand_hit  [0:7];
-    reg        bk_cand_miss [0:7];
-    reg        bk_cand_emp  [0:7];
+    reg        bk_has_cand      [0:7];
+    reg        bk_cand_hit      [0:7];
+    reg        bk_cand_miss     [0:7];
+    reg        bk_cand_emp      [0:7];
+    reg        bk_has_ready_hit [0:7];
     reg [SLOT_W-1:0] bk_cand_slot [0:7];
 
-    integer b, e, p, q, off;
+    integer b, e, p, q, off, rp;
     reg [2:0] bi;
     reg [SLOT_W-1:0] ent_slot, cand_ent_slot, old_slot, hit_slot;
     reg found_old, found_hit, force_miss;
     reg [SLOT_W-1:0] cas_slot, act_slot, pre_slot;
-    reg        cas_ok, act_ok, pre_ok;
-    reg [2:0]  cas_bank, act_bank, pre_bank;
+    reg        cas_ok, act_ok, pre_ok, idle_pre_ok;
+    reg [2:0]  cas_bank, act_bank, pre_bank, idle_pre_bank;
     reg        cas_is_wr;
     reg        act_is_emp;
     reg        sel_is_older;
 
     always @(*) begin
         e          = 0;
+        rp         = 0;
         found_old  = 1'b0;
         found_hit  = 1'b0;
         old_slot   = {SLOT_W{1'b0}};
@@ -120,6 +130,15 @@ module lpddr4_scheduler #(
         force_miss = 1'b0;
         // Determine per-bank selected candidate (head oldest non-hazard, or hit unless hit_cap triggers)
         for (b = 0; b < 8; b = b + 1) begin
+            bk_has_ready_hit[b] = 1'b0;
+            for (rp = 0; rp < POOL_LINES; rp = rp + 1) begin
+                if (slot_valid[rp] && !slot_issued[rp] && !slot_done[rp] &&
+                    (!slot_is_wr[rp] || slot_wdata_ready[rp]) &&
+                    bank_open[b] && (s_bank[rp] == b[2:0]) && (s_row[rp] == b_row[b])) begin
+                    bk_has_ready_hit[b] = 1'b1;
+                end
+            end
+
             found_old = 1'b0;
             found_hit = 1'b0;
             old_slot  = {SLOT_W{1'b0}};
@@ -179,6 +198,7 @@ module lpddr4_scheduler #(
     reg              nxt_ev_hit;
     reg              nxt_ev_miss;
     reg              nxt_ev_empty;
+    reg              nxt_ev_idle_pre;
 
     always @(*) begin
         // Default outputs (incl. all temp vars to guarantee zero Yosys proc_dlatch!)
@@ -200,11 +220,13 @@ module lpddr4_scheduler #(
         nxt_ev_hit        = 1'b0;
         nxt_ev_miss       = 1'b0;
         nxt_ev_empty      = 1'b0;
+        nxt_ev_idle_pre   = 1'b0;
 
-        // Collect best CAS / ACT / PRE candidate
+        // Collect best CAS / ACT / PRE / idle-timeout PRE candidate
         cas_ok = 1'b0; cas_bank = 3'd0; cas_slot = {SLOT_W{1'b0}}; cas_is_wr = 1'b0;
         act_ok = 1'b0; act_bank = 3'd0; act_slot = {SLOT_W{1'b0}}; act_is_emp = 1'b0;
         pre_ok = 1'b0; pre_bank = 3'd0; pre_slot = {SLOT_W{1'b0}};
+        idle_pre_ok = 1'b0; idle_pre_bank = 3'd0;
 
         if (!cfg_sched_frfcfs) begin
             // FCFS: strictly oldest eligible entry across all banks
@@ -265,7 +287,17 @@ module lpddr4_scheduler #(
             end
         end
 
-        // Final strict priority mux: Init PREA > REFab/PREA > CAS > ACT > PRE
+        // Round-robin idle-row timeout PRE candidate (lowest priority, never beats ready hit)
+        for (off = 0; off < 8; off = off + 1) begin
+            bi = rr_ptr_q + off[2:0];
+            if (!idle_pre_ok && idle_en && bank_open[bi] && can_pre[bi] &&
+                !bk_has_ready_hit[bi] && (idle_cnt_q[bi] >= eff_idle_thresh)) begin
+                idle_pre_ok   = 1'b1;
+                idle_pre_bank = bi[2:0];
+            end
+        end
+
+        // Final strict priority mux: Init PREA > REFab/PREA > CAS > ACT > Demand Miss-PRE > Idle-Timeout PRE
         // Gated by !cmd_fire so registered command issue commits cleanly with zero duplicates!
         if (!cmd_fire) begin
             if (init_req_prea) begin
@@ -315,6 +347,11 @@ module lpddr4_scheduler #(
                         nxt_classify_slot = pre_slot;
                         nxt_ev_miss       = 1'b1;
                     end
+                end else if (idle_pre_ok) begin
+                    nxt_cmd_fire    = 1'b1;
+                    nxt_cmd_type    = `DFI_CMD_PRE;
+                    nxt_cmd_bank    = idle_pre_bank;
+                    nxt_ev_idle_pre = 1'b1;
                 end
             end
         end
@@ -336,8 +373,11 @@ module lpddr4_scheduler #(
             perf_ev_row_hit   <= 1'b0;
             perf_ev_row_miss  <= 1'b0;
             perf_ev_row_empty <= 1'b0;
-            for (hb = 0; hb < 8; hb = hb + 1)
+            perf_ev_idle_pre  <= 1'b0;
+            for (hb = 0; hb < 8; hb = hb + 1) begin
                 hit_streak_q[hb] <= 4'd0;
+                idle_cnt_q[hb]   <= 12'd0;
+            end
         end else begin
             // Stage-2 registered outputs (launch directly from FFs!)
             cmd_fire          <= nxt_cmd_fire;
@@ -352,6 +392,22 @@ module lpddr4_scheduler #(
             perf_ev_row_hit   <= nxt_ev_hit;
             perf_ev_row_miss  <= nxt_ev_miss;
             perf_ev_row_empty <= nxt_ev_empty;
+            perf_ev_idle_pre  <= nxt_ev_idle_pre;
+
+            // Per-bank idle timer anchored strictly on cmd_fire
+            for (hb = 0; hb < 8; hb = hb + 1) begin
+                if (cmd_fire && (cmd_type == `DFI_CMD_PREA)) begin
+                    idle_cnt_q[hb] <= 12'd0;
+                end else if (cmd_fire && (cmd_bank == hb[2:0]) &&
+                             ((cmd_type == `DFI_CMD_ACT) || (cmd_type == `DFI_CMD_RD) ||
+                              (cmd_type == `DFI_CMD_WR)  || (cmd_type == `DFI_CMD_PRE))) begin
+                    idle_cnt_q[hb] <= 12'd0;
+                end else if (!bank_open[hb]) begin
+                    idle_cnt_q[hb] <= 12'd0;
+                end else if (idle_cnt_q[hb] < 12'hFFF) begin
+                    idle_cnt_q[hb] <= idle_cnt_q[hb] + 12'd1;
+                end
+            end
 
             if (cmd_fire) begin
                 if ((cmd_type == `DFI_CMD_RD) || (cmd_type == `DFI_CMD_WR) ||

@@ -37,12 +37,14 @@ module lpddr4_apb_csr #(
     input  wire        perf_ev_row_empty,
     input  wire        perf_ev_refab,
     input  wire        perf_ev_axi_stall,
+    input  wire        perf_ev_idle_pre,
 
     // Exported configuration
     output reg         cfg_locked,
     output reg         cfg_sched_frfcfs,
     output reg  [3:0]  cfg_hit_cap,
     output reg  [1:0]  cfg_row_policy,
+    output reg  [11:0] cfg_idle_timeout,
     output reg  [1:0]  cfg_addr_map_sel,
     output reg  [7:0]  cfg_trp,
     output reg  [7:0]  cfg_trcd,
@@ -73,6 +75,7 @@ module lpddr4_apb_csr #(
         (paddr == `CSR_TIMING_CFG_1) ||
         (paddr == `CSR_TIMING_CFG_2) ||
         (paddr == `CSR_TIMING_CFG_3) ||
+        (paddr == `CSR_POLICY_CFG_0) ||
         (paddr == `CSR_REF_CFG);
 
     wire sw_locked_wr_err = apb_wr && cfg_locked && is_locked_cfg_addr;
@@ -118,8 +121,8 @@ module lpddr4_apb_csr #(
 
     // Performance counters & snapshot registers
     reg        perf_snap_freeze;
-    reg [31:0] cnt_cycles, cnt_rd, cnt_wr, cnt_hit, cnt_miss, cnt_empty, cnt_refab, cnt_stall;
-    reg [31:0] snap_cycles, snap_rd, snap_wr, snap_hit, snap_miss, snap_empty, snap_refab, snap_stall;
+    reg [31:0] cnt_cycles, cnt_rd, cnt_wr, cnt_hit, cnt_miss, cnt_empty, cnt_refab, cnt_stall, cnt_idle_pre;
+    reg [31:0] snap_cycles, snap_rd, snap_wr, snap_hit, snap_miss, snap_empty, snap_refab, snap_stall, snap_idle_pre;
 
     // Cold-reset-only configuration registers (preserved across warm_rst_n if cfg_locked==1)
     always @(posedge clk) begin
@@ -128,6 +131,7 @@ module lpddr4_apb_csr #(
             cfg_sched_frfcfs <= 1'b0;
             cfg_hit_cap      <= 4'd4;
             cfg_row_policy   <= 2'd0;
+            cfg_idle_timeout <= 12'd0;
             cfg_addr_map_sel <= `MAP_ROBACO;
             cfg_trp          <= `DEF_TRP;
             cfg_trcd         <= `DEF_TRCD;
@@ -150,6 +154,7 @@ module lpddr4_apb_csr #(
             cfg_sched_frfcfs <= 1'b0;
             cfg_hit_cap      <= 4'd4;
             cfg_row_policy   <= 2'd0;
+            cfg_idle_timeout <= 12'd0;
             cfg_addr_map_sel <= `MAP_ROBACO;
             cfg_trp          <= `DEF_TRP;
             cfg_trcd         <= `DEF_TRCD;
@@ -205,6 +210,9 @@ module lpddr4_apb_csr #(
                     `CSR_TIMING_CFG_3: begin
                         cfg_tccd <= pwdata[7:0];
                     end
+                    `CSR_POLICY_CFG_0: begin
+                        cfg_idle_timeout <= pwdata[11:0];
+                    end
                     `CSR_REF_CFG: begin
                         cfg_trefi  <= pwdata[15:0];
                         cfg_trfcab <= pwdata[27:16];
@@ -233,6 +241,7 @@ module lpddr4_apb_csr #(
             cnt_empty        <= 32'd0;
             cnt_refab        <= 32'd0;
             cnt_stall        <= 32'd0;
+            cnt_idle_pre     <= 32'd0;
             snap_cycles      <= 32'd0;
             snap_rd          <= 32'd0;
             snap_wr          <= 32'd0;
@@ -241,6 +250,7 @@ module lpddr4_apb_csr #(
             snap_empty       <= 32'd0;
             snap_refab       <= 32'd0;
             snap_stall       <= 32'd0;
+            snap_idle_pre    <= 32'd0;
         end else if (sw_perf_ctrl_wr && pwdata[1]) begin
             cnt_cycles       <= 32'd0;
             cnt_rd           <= 32'd0;
@@ -250,6 +260,7 @@ module lpddr4_apb_csr #(
             cnt_empty        <= 32'd0;
             cnt_refab        <= 32'd0;
             cnt_stall        <= 32'd0;
+            cnt_idle_pre     <= 32'd0;
             snap_cycles      <= 32'd0;
             snap_rd          <= 32'd0;
             snap_wr          <= 32'd0;
@@ -258,28 +269,31 @@ module lpddr4_apb_csr #(
             snap_empty       <= 32'd0;
             snap_refab       <= 32'd0;
             snap_stall       <= 32'd0;
+            snap_idle_pre    <= 32'd0;
             perf_snap_freeze <= pwdata[0];
         end else begin
             cnt_cycles <= cnt_cycles + 32'd1;
-            if (perf_ev_rd)        cnt_rd    <= cnt_rd + 32'd1;
-            if (perf_ev_wr)        cnt_wr    <= cnt_wr + 32'd1;
-            if (perf_ev_row_hit)   cnt_hit   <= cnt_hit + 32'd1;
-            if (perf_ev_row_miss)  cnt_miss  <= cnt_miss + 32'd1;
-            if (perf_ev_row_empty) cnt_empty <= cnt_empty + 32'd1;
-            if (perf_ev_refab)     cnt_refab <= cnt_refab + 32'd1;
-            if (perf_ev_axi_stall) cnt_stall <= cnt_stall + 32'd1;
+            if (perf_ev_rd)        cnt_rd       <= cnt_rd + 32'd1;
+            if (perf_ev_wr)        cnt_wr       <= cnt_wr + 32'd1;
+            if (perf_ev_row_hit)   cnt_hit      <= cnt_hit + 32'd1;
+            if (perf_ev_row_miss)  cnt_miss     <= cnt_miss + 32'd1;
+            if (perf_ev_row_empty) cnt_empty    <= cnt_empty + 32'd1;
+            if (perf_ev_refab)     cnt_refab    <= cnt_refab + 32'd1;
+            if (perf_ev_axi_stall) cnt_stall    <= cnt_stall + 32'd1;
+            if (perf_ev_idle_pre)  cnt_idle_pre <= cnt_idle_pre + 32'd1;
 
             if (sw_perf_ctrl_wr) begin
                 perf_snap_freeze <= pwdata[0];
                 if (pwdata[0] && !perf_snap_freeze) begin
-                    snap_cycles <= cnt_cycles;
-                    snap_rd     <= cnt_rd;
-                    snap_wr     <= cnt_wr;
-                    snap_hit    <= cnt_hit;
-                    snap_miss   <= cnt_miss;
-                    snap_empty  <= cnt_empty;
-                    snap_refab  <= cnt_refab;
-                    snap_stall  <= cnt_stall;
+                    snap_cycles   <= cnt_cycles;
+                    snap_rd       <= cnt_rd;
+                    snap_wr       <= cnt_wr;
+                    snap_hit      <= cnt_hit;
+                    snap_miss     <= cnt_miss;
+                    snap_empty    <= cnt_empty;
+                    snap_refab    <= cnt_refab;
+                    snap_stall    <= cnt_stall;
+                    snap_idle_pre <= cnt_idle_pre;
                 end
             end
         end
@@ -289,26 +303,28 @@ module lpddr4_apb_csr #(
     always @(*) begin
         prdata = 32'd0;
         case (paddr)
-            `CSR_VERSION:        prdata = IP_VERSION;
-            `CSR_CTRL:           prdata = {22'd0, cfg_row_policy, cfg_hit_cap, 2'd0, cfg_sched_frfcfs, cfg_locked};
-            `CSR_ADDR_MAP_CFG:   prdata = {30'd0, cfg_addr_map_sel};
-            `CSR_TIMING_CFG_0:   prdata = {cfg_trc, cfg_tras, cfg_trcd, cfg_trp};
-            `CSR_TIMING_CFG_1:   prdata = {cfg_trtp, cfg_twr, cfg_wl, cfg_rl};
-            `CSR_TIMING_CFG_2:   prdata = {cfg_tfaw, cfg_trrd, cfg_w2r, cfg_r2w};
-            `CSR_TIMING_CFG_3:   prdata = {24'd0, cfg_tccd};
-            `CSR_REF_CFG:        prdata = {4'd0, cfg_trfcab, cfg_trefi};
-            `CSR_STATUS:         prdata = {28'd0, hw_refresh_busy, hw_busy, hw_idle, cfg_locked};
-            `CSR_ERR_STATUS:     prdata = {28'd0, err_status};
-            `CSR_PERF_CTRL:      prdata = {31'd0, perf_snap_freeze};
-            `CSR_PERF_CYCLES:    prdata = perf_snap_freeze ? snap_cycles : cnt_cycles;
-            `CSR_PERF_RD_CNT:    prdata = perf_snap_freeze ? snap_rd     : cnt_rd;
-            `CSR_PERF_WR_CNT:    prdata = perf_snap_freeze ? snap_wr     : cnt_wr;
-            `CSR_PERF_ROW_HIT:   prdata = perf_snap_freeze ? snap_hit    : cnt_hit;
-            `CSR_PERF_ROW_MISS:  prdata = perf_snap_freeze ? snap_miss   : cnt_miss;
-            `CSR_PERF_ROW_EMPTY: prdata = perf_snap_freeze ? snap_empty  : cnt_empty;
-            `CSR_PERF_REFAB_CNT: prdata = perf_snap_freeze ? snap_refab  : cnt_refab;
-            `CSR_PERF_AXI_STALL: prdata = perf_snap_freeze ? snap_stall  : cnt_stall;
-            default:             prdata = 32'd0;
+            `CSR_VERSION:           prdata = IP_VERSION;
+            `CSR_CTRL:              prdata = {22'd0, cfg_row_policy, cfg_hit_cap, 2'd0, cfg_sched_frfcfs, cfg_locked};
+            `CSR_ADDR_MAP_CFG:      prdata = {30'd0, cfg_addr_map_sel};
+            `CSR_TIMING_CFG_0:      prdata = {cfg_trc, cfg_tras, cfg_trcd, cfg_trp};
+            `CSR_TIMING_CFG_1:      prdata = {cfg_trtp, cfg_twr, cfg_wl, cfg_rl};
+            `CSR_TIMING_CFG_2:      prdata = {cfg_tfaw, cfg_trrd, cfg_w2r, cfg_r2w};
+            `CSR_TIMING_CFG_3:      prdata = {24'd0, cfg_tccd};
+            `CSR_POLICY_CFG_0:      prdata = {20'd0, cfg_idle_timeout};
+            `CSR_REF_CFG:           prdata = {4'd0, cfg_trfcab, cfg_trefi};
+            `CSR_STATUS:            prdata = {28'd0, hw_refresh_busy, hw_busy, hw_idle, cfg_locked};
+            `CSR_ERR_STATUS:        prdata = {28'd0, err_status};
+            `CSR_PERF_CTRL:         prdata = {31'd0, perf_snap_freeze};
+            `CSR_PERF_CYCLES:       prdata = perf_snap_freeze ? snap_cycles   : cnt_cycles;
+            `CSR_PERF_RD_CNT:       prdata = perf_snap_freeze ? snap_rd       : cnt_rd;
+            `CSR_PERF_WR_CNT:       prdata = perf_snap_freeze ? snap_wr       : cnt_wr;
+            `CSR_PERF_ROW_HIT:      prdata = perf_snap_freeze ? snap_hit      : cnt_hit;
+            `CSR_PERF_ROW_MISS:     prdata = perf_snap_freeze ? snap_miss     : cnt_miss;
+            `CSR_PERF_ROW_EMPTY:    prdata = perf_snap_freeze ? snap_empty    : cnt_empty;
+            `CSR_PERF_REFAB_CNT:    prdata = perf_snap_freeze ? snap_refab    : cnt_refab;
+            `CSR_PERF_AXI_STALL:    prdata = perf_snap_freeze ? snap_stall    : cnt_stall;
+            `CSR_PERF_IDLE_PRE_CNT: prdata = perf_snap_freeze ? snap_idle_pre : cnt_idle_pre;
+            default:                prdata = 32'd0;
         endcase
     end
 endmodule

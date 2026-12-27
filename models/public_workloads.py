@@ -148,3 +148,50 @@ WORKLOAD_REGISTRY = {
     "random_mix": gen_random_mix,
     "refresh_and_stall_stress": gen_refresh_stall_stress,
 }
+
+
+def gen_sparse_bank_conflict(count: int = 16, gap_cycles: int = 96, seed: int = 707) -> list[tuple[MemReq, int]]:
+    """Gap-aware sparse workload hitting same bank, alternating rows after idle gaps > T.
+
+    Demonstrates the primary latency win of idle-row timeout T: precharging during the
+    idle gap converts ROW_MISS (needs PRE+tRP+ACT+tRCD) into ROW_EMPTY (ACT+tRCD only).
+    """
+    rng = random.Random(seed)
+    out: list[tuple[MemReq, int]] = []
+    # Prime 2 rows in bank 0 first so subsequent reads observe deterministic data
+    for r in (0, 1):
+        addr = (r << ROBACO_ROW_SHIFT)
+        out.append((MemReq(True, addr, r, _make_line(rng, addr, r)), 0))
+    for i in range(count):
+        row = i & 1
+        addr = (row << ROBACO_ROW_SHIFT)
+        is_wr = (i % 4 == 3)
+        data = _make_line(rng, addr, 100 + i) if is_wr else b""
+        out.append((MemReq(is_wr, addr, (i + 2) & 0xF, data), gap_cycles))
+    return out
+
+
+def gen_sparse_row_hit(count: int = 16, gap_cycles: int = 96, seed: int = 808) -> list[tuple[MemReq, int]]:
+    """Gap-aware sparse workload hitting the SAME row/bank after idle gaps > T.
+
+    Demonstrates the honest trade-off of idle-row timeout T: premature precharge converts
+    ROW_HIT (CAS only) into ROW_EMPTY (ACT+tRCD+CAS), adding latency when locality spans > T.
+    """
+    rng = random.Random(seed)
+    out: list[tuple[MemReq, int]] = []
+    base = 0x0000_0000
+    for c in range(4):
+        addr = base + c * LINE_BYTES
+        out.append((MemReq(True, addr, c, _make_line(rng, addr, c)), 0))
+    for i in range(count):
+        addr = base + (i % 4) * LINE_BYTES
+        is_wr = (i % 4 == 3)
+        data = _make_line(rng, addr, 200 + i) if is_wr else b""
+        out.append((MemReq(is_wr, addr, (i + 4) & 0xF, data), gap_cycles))
+    return out
+
+
+GAP_WORKLOAD_REGISTRY = {
+    "sparse_bank_conflict": gen_sparse_bank_conflict,
+    "sparse_row_hit": gen_sparse_row_hit,
+}

@@ -27,26 +27,32 @@
 `define AXI_SIZE_8B      3'b011
 `define AXI_BURST_INCR   2'b01
 
+// Row policy modes
+`define ROW_POLICY_OPEN    2'd0
+`define ROW_POLICY_TIMEOUT 2'd1
+
 // APB3 CSR byte offsets (12-bit address)
-`define CSR_VERSION        12'h000
-`define CSR_CTRL           12'h004
-`define CSR_ADDR_MAP_CFG   12'h008
-`define CSR_TIMING_CFG_0   12'h00C
-`define CSR_TIMING_CFG_1   12'h010
-`define CSR_TIMING_CFG_2   12'h014
-`define CSR_TIMING_CFG_3   12'h018
-`define CSR_REF_CFG        12'h028
-`define CSR_STATUS         12'h02C
-`define CSR_ERR_STATUS     12'h030
-`define CSR_PERF_CTRL      12'h034
-`define CSR_PERF_CYCLES    12'h040
-`define CSR_PERF_RD_CNT    12'h044
-`define CSR_PERF_WR_CNT    12'h048
-`define CSR_PERF_ROW_HIT   12'h04C
-`define CSR_PERF_ROW_MISS  12'h050
-`define CSR_PERF_ROW_EMPTY 12'h054
-`define CSR_PERF_REFAB_CNT 12'h058
-`define CSR_PERF_AXI_STALL 12'h05C
+`define CSR_VERSION           12'h000
+`define CSR_CTRL              12'h004
+`define CSR_ADDR_MAP_CFG      12'h008
+`define CSR_TIMING_CFG_0      12'h00C
+`define CSR_TIMING_CFG_1      12'h010
+`define CSR_TIMING_CFG_2      12'h014
+`define CSR_TIMING_CFG_3      12'h018
+`define CSR_POLICY_CFG_0      12'h01C
+`define CSR_REF_CFG           12'h028
+`define CSR_STATUS            12'h02C
+`define CSR_ERR_STATUS        12'h030
+`define CSR_PERF_CTRL         12'h034
+`define CSR_PERF_CYCLES       12'h040
+`define CSR_PERF_RD_CNT       12'h044
+`define CSR_PERF_WR_CNT       12'h048
+`define CSR_PERF_ROW_HIT      12'h04C
+`define CSR_PERF_ROW_MISS     12'h050
+`define CSR_PERF_ROW_EMPTY    12'h054
+`define CSR_PERF_REFAB_CNT    12'h058
+`define CSR_PERF_AXI_STALL    12'h05C
+`define CSR_PERF_IDLE_PRE_CNT 12'h060
 
 // Default Phase-0 logic CK timing profile (LPDDR4-2133 cycles)
 `define DEF_TRP    8'd20
