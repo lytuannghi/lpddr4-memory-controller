@@ -2,7 +2,7 @@
 set -euo pipefail
 
 export PATH="$HOME/eda_venv/bin:$HOME/oss-cad-suite/bin:$PATH"
-RUN_TAG="${RUN_TAG:-g2b_v1_p4c4_20mhz_r7}"
+RUN_TAG="${RUN_TAG:-g2b_v1_p4c4_20mhz_r9}"
 RUNS_HOST="${RUNS_HOST:-$HOME/lpddr4_runs/g2b_v1_gds}"
 RUN_DIR="$RUNS_HOST/runs/$RUN_TAG"
 OUT_DIR="reports/pnr"

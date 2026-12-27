@@ -3,11 +3,16 @@ set -euo pipefail
 trap 'pkill -P $$ 2>/dev/null || true' EXIT
 
 export PATH="$HOME/eda_venv/bin:$HOME/oss-cad-suite/bin:$PATH"
-RUN_TAG="${RUN_TAG:-g2b_v1_p4c4_20mhz_r7}"
+RUN_TAG="${RUN_TAG:-g2b_v1_p4c4_20mhz_r9_ant0}"
+SYNTH_RUN_TAG="${SYNTH_RUN_TAG:-g2b_v1_p4c4_20mhz_r9}"
 RUN_DIR="${RUN_DIR:-$HOME/lpddr4_runs/g2b_v1_gds/runs/$RUN_TAG}"
+SYNTH_DIR="$HOME/lpddr4_runs/g2b_v1_gds/runs/$SYNTH_RUN_TAG"
 OUT_DIR="reports/pnr"
 PDK_LIB="$HOME/.volare/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib"
-SYNTH_NL=$(ls -1 "$RUN_DIR"/*-yosys-synthesis/lpddr4_mc_top.nl.v | tail -n 1)
+SYNTH_NL=$(ls -1 "$RUN_DIR"/*-yosys-synthesis/lpddr4_mc_top.nl.v 2>/dev/null | tail -n 1 || true)
+if [ -z "$SYNTH_NL" ]; then
+  SYNTH_NL=$(ls -1 "$SYNTH_DIR"/*-yosys-synthesis/lpddr4_mc_top.nl.v | tail -n 1)
+fi
 POSTROUTE_NL="$RUN_DIR/final/nl/lpddr4_mc_top.nl.v"
 TMP_DIR="$HOME/lpddr4_runs/g2b_v1_gds/lec_cec_tmp"
 mkdir -p "$OUT_DIR" "$TMP_DIR"
@@ -96,13 +101,16 @@ write_json $TMP_DIR/${LABEL}_gate.json
     echo "abc_cec_positive=$POS_LINE"
     echo "abc_cec_negative_mutation=$NEG_LINE"
     echo "status=PASS"
+    echo "--- Raw ABC Positive Log ---"
+    cat "$POS_LOG"
+    echo "--- Raw ABC Negative Mutation Log ---"
+    cat "$NEG_LOG"
   } > "$SUM_OUT"
   echo "$LABEL=PASS"
 }
 
 run_cec "g2b_lec_rtl_vs_synth" "$SYNTH_NL" "$OUT_DIR/g2b_lec_rtl_vs_synth_summary.txt" ""
 
-# Strip ONLY zero-logic physical-only cells (keep conb_1 tie cells + all CTS clock buffers!)
 POSTROUTE_LOGIC="$TMP_DIR/lpddr4_mc_top_postroute_logic.nl.v"
 grep -vE 'sky130_(fd|ef)_sc_hd__(decap|fill|tapvpwrvgnd|diode)' "$POSTROUTE_NL" > "$POSTROUTE_LOGIC"
 FULL_CELLS=$(grep -cE '^[[:space:]]*sky130_(fd|ef)_sc_hd__' "$POSTROUTE_NL" || true)

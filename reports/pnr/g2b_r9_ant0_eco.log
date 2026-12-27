@@ -1,0 +1,34 @@
+--- ECO iter=1 (IN_ODB=/cfg/runs/g2b_v1_p4c4_20mhz_r9/38-openroad-repairantennas/1-diodeinsertion/lpddr4_mc_top.odb, ANT_RPT_IN=/cfg/runs/g2b_v1_p4c4_20mhz_r9/42-openroad-checkantennas-1/reports/antenna.rpt) ---
+  iter=1 GRT_ROUTED_NETS=37909
+[ANT0_ECO] iter=1 INPUT rpt=/cfg/runs/g2b_v1_p4c4_20mhz_r9/42-openroad-checkantennas-1/reports/antenna.rpt nets=170 pins=239 rows=244
+[ANT0_ECO] iter=1 applied diodes=258 bufs=19 (cum diodes=258 bufs=19) cleared_wires=0
+[ANT0_ECO] iter=1 RESULT: TrDRC=0 ant_nets=116 ant_pins=139 ant_rows=141 layers={'met3': 76, 'met1': 28, 'met2': 26, 'met4': 11}
+--- ECO iter=2 (IN_ODB=/cfg/eco_r9_ant0/iter1.odb, ANT_RPT_IN=/cfg/eco_r9_ant0/iter1_ant.rpt) ---
+Resuming from clean iter1 checkpoint (START_ITER=2, MAX_ITERS=8)
+--- ECO iter=2 (IN_ODB=/cfg/eco_r9_ant0/iter1.odb, ANT_RPT_IN=/cfg/eco_r9_ant0/iter1_ant.rpt) ---
+[ANT0_ECO] iter=2 INPUT rpt=/cfg/eco_r9_ant0/iter1_ant.rpt nets=116 pins=139 rows=141
+[ANT0_ECO] iter=2 applied diodes=150 bufs=16 (cum diodes=408 bufs=35)
+[ANT0_ECO] iter=2 moved_existing_insts=0 dirty_nets=132 cleared_wires=116 frozen_nets=37794
+[ANT0_ECO] iter=2 RESULT: TrDRC=0 unrouted=0 bad_wiretype=0 ant_nets=11 ant_pins=13 ant_rows=13 layers={'met3': 10, 'met1': 1, 'met2': 2}
+--- ECO iter=3 (IN_ODB=/cfg/eco_r9_ant0/iter2.odb, ANT_RPT_IN=/cfg/eco_r9_ant0/iter2_ant.rpt) ---
+[ANT0_ECO] iter=3 INPUT rpt=/cfg/eco_r9_ant0/iter2_ant.rpt nets=11 pins=13 rows=13
+[ANT0_ECO] iter=3 applied diodes=13 bufs=1 (cum diodes=421 bufs=36)
+[ANT0_ECO] iter=3 moved_existing_insts=0 dirty_nets=12 cleared_wires=11 frozen_nets=37915
+[ANT0_ECO] iter=3 RESULT: TrDRC=0 unrouted=0 bad_wiretype=0 ant_nets=1 ant_pins=2 ant_rows=2 layers={'met2': 1, 'met3': 1}
+--- ECO iter=4 (IN_ODB=/cfg/eco_r9_ant0/iter3.odb, ANT_RPT_IN=/cfg/eco_r9_ant0/iter3_ant.rpt) ---
+[ANT0_ECO] iter=4 INPUT rpt=/cfg/eco_r9_ant0/iter3_ant.rpt nets=1 pins=2 rows=2
+[ANT0_ECO] iter=4 applied diodes=2 bufs=0 (cum diodes=423 bufs=36)
+[ANT0_ECO] iter=4 moved_existing_insts=0 dirty_nets=1 cleared_wires=1 frozen_nets=37926
+[ANT0_ECO] iter=4 RESULT: TrDRC=0 unrouted=0 bad_wiretype=0 ant_nets=0 ant_pins=0 ant_rows=0 layers={}
+CONVERGED at iter=4: ant_nets=0 ant_pins=0 TrDRC=0 unrouted=0
+in_odb=/home/student/lpddr4_runs/g2b_v1_gds/runs/g2b_v1_p4c4_20mhz_r9/38-openroad-repairantennas/1-diodeinsertion/lpddr4_mc_top.odb
+in_odb_sha256=264e3fb7fa9952b1b4a19be879ebad4b1b1df8c8c74ce043c2803f948f07fb8e
+iter1_odb=/home/student/lpddr4_runs/g2b_v1_gds/eco_r9_ant0/iter1.odb
+iter1_odb_sha256=2804297af33c57863436c1ad4aa276f2219ba2e69fb62d6771d00bd6be91d871
+out_odb=/home/student/lpddr4_runs/g2b_v1_gds/eco_r9_ant0/lpddr4_mc_top.odb
+out_odb_sha256=c26b91fe9c7e6a6f02f89e4647393a550f9fb4204f1db241f3bd61dd577b836f
+last_trdrc_report=/home/student/lpddr4_runs/g2b_v1_gds/eco_r9_ant0/final_eco.drc
+real_eco_trdrc_errors=0
+real_eco_wirelength_um=2422003
+real_eco_vias=327402
+real_eco_nl_instances=59735

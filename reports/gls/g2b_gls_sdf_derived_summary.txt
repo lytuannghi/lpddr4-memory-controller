@@ -1,26 +1,27 @@
 # Gate G2b — Derived Cell-Delay TT SDF GLS Summary (Icarus 14.0)
-run_tag=g2b_v1_p4c4_20mhz_r7
+run_tag=g2b_v1_p4c4_20mhz_r9_ant0
 full_raw_log_vm=/home/student/lpddr4_runs/g2b_v1_gds/gls_tmp/g2b_gls_sdf_derived_raw.log
 gls_level=Delay-annotated cell-delay GLS (IOPATH+SETUP, full CTS clock tree) + positive SETUP checks (Icarus 14.0); INTERCONNECT & negative HOLD covered by 9-corner OpenSTA SPEF sign-off
 sdf_syntax_errors=0
-vpi_neg_hold_lines=9031
+vpi_neg_hold_lines=9040
 chosen_val_undef=0
 setup_violations=0
+mon_ff_ck2q_match=PASS (Q=0 obs=311ps vs sdf=311ps diff=0ps)
 --- Key Events ---
 GLS_INFO: annotating /home/student/lpddr4_runs/g2b_v1_gds/gls_tmp/lpddr4_mc_top_nom_tt_cellonly_reordered.sdf onto u_dut
-MON_FF_CK2Q: t=26754ps Q=0 delta=315ps
-GLS_TOP_EDGE: t=277191ps rel_clk=2191ps dfi_cmd_valid=1 pready=1
-GLS_TOP_EDGE: t=327071ps rel_clk=2071ps dfi_cmd_valid=0 pready=1
-GLS_TOP_EDGE: t=2677191ps rel_clk=2191ps dfi_cmd_valid=1 pready=1
-GLS_TOP_EDGE: t=2727071ps rel_clk=2071ps dfi_cmd_valid=0 pready=1
+MON_FF_CK2Q: t=26757ps Q=0 delta=311ps
+GLS_TOP_EDGE: t=277207ps rel_clk=2207ps dfi_cmd_valid=1 pready=1
+GLS_TOP_EDGE: t=327100ps rel_clk=2100ps dfi_cmd_valid=0 pready=1
+GLS_TOP_EDGE: t=2677207ps rel_clk=2207ps dfi_cmd_valid=1 pready=1
+GLS_TOP_EDGE: t=2727100ps rel_clk=2100ps dfi_cmd_valid=0 pready=1
 GLS_RESET_OK: cold+warm lock & REF_CFG preserved
-GLS_TOP_EDGE: t=4927191ps rel_clk=2191ps dfi_cmd_valid=1 pready=1
-GLS_TOP_EDGE: t=4977071ps rel_clk=2071ps dfi_cmd_valid=0 pready=1
-GLS_TOP_EDGE: t=5927191ps rel_clk=2191ps dfi_cmd_valid=1 pready=1
-GLS_TOP_EDGE: t=5977071ps rel_clk=2071ps dfi_cmd_valid=0 pready=1
+GLS_TOP_EDGE: t=4927207ps rel_clk=2207ps dfi_cmd_valid=1 pready=1
+GLS_TOP_EDGE: t=4977100ps rel_clk=2100ps dfi_cmd_valid=0 pready=1
+GLS_TOP_EDGE: t=5927207ps rel_clk=2207ps dfi_cmd_valid=1 pready=1
+GLS_TOP_EDGE: t=5977100ps rel_clk=2100ps dfi_cmd_valid=0 pready=1
 GLS_B_OK: bid=1 bresp=0 stall=10
-GLS_TOP_EDGE: t=7827191ps rel_clk=2191ps dfi_cmd_valid=1 pready=1
-GLS_TOP_EDGE: t=7877071ps rel_clk=2071ps dfi_cmd_valid=0 pready=1
+GLS_TOP_EDGE: t=7827207ps rel_clk=2207ps dfi_cmd_valid=1 pready=1
+GLS_TOP_EDGE: t=7877100ps rel_clk=2100ps dfi_cmd_valid=0 pready=1
 GLS_B_OK: bid=2 bresp=0 stall=0
 GLS_B_OK: bid=3 bresp=0 stall=0
 GLS_R_OK: rid=4 stall=10
