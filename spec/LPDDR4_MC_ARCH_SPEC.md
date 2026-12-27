@@ -172,3 +172,36 @@
   - Yosys Sky130A synth (Attempt 2): `27,549` cells, `4,528` FFs (`45.71%` seq area), `269,830.04 µm²` cell area.
   - OpenLane 2.3.10 trial GRT + post-GRT STA (`--to OpenROAD.STAMidPNR-3`, `nom_tt_025C_1v80` TT estimate @ `20.0 ns / 50 MHz`, `g2a_trial_v5`): `50,100` stdcells, `1,055,350 µm²` die area, `37.47%` util, **`Setup WS TT = +4.85582 ns`**, **`Hold WS TT = +0.300683 ns`**, `wirelength = 2,753,865 µm`, **`GRT overflow = 0 (0/0/0)`**.
   - Attempt 1 exploratory 5 other rows (`p2_c2..p8_c4` @ `g2a_trial_v4`) confirmed `p8_c4` hits **`GRT overflow = 3,112 (7/9/3112)`** (Sky130A routing congestion wall). `p4_c4` guarantees `CQ_DEPTH >= POOL_LINES`.
+
+---
+
+## 8. Gate G2b (`v1.0`) Physical Sign-Off Baseline (`g2b_v1_p4c4_20mhz_r7`)
+
+- **Frozen RTL Integrity:** Hardened strictly from frozen Gate `G2a` commit `df7c399` (`POOL_LINES=4, CQ_DEPTH=4`) with **zero RTL edits**; all 11 source hashes match `reports/pnr/g2b_rtl_sha256.txt`.
+- **Tool / PDK / Flow Config:** OpenLane `2.3.10` (`ghcr.io/efabless/openlane2:2.3.10`), `sky130A` (`sky130_fd_sc_hd`), `flow/openlane2/lpddr4_mc_v1_config.json` (`OPENLANE_RC=0`).
+  - Key knobs: `CLOCK_PERIOD=50.0` (`20.0 MHz`), `FP_CORE_UTIL=26`, `PL_TARGET_DENSITY_PCT=38`, `GPL_CELL_PADDING=2`, `DPL_CELL_PADDING=0`, `PL/GRT_RESIZER_HOLD_SLACK_MARGIN=0.25`, `RUN_HEURISTIC_DIODE_INSERTION=true`, `HEURISTIC_ANTENNA_THRESHOLD=60`, `GRT_ANTENNA_ITERS=15`, `GRT_ANTENNA_MARGIN=25`, `DIODE_ON_PORTS="in"`.
+- **Clock Separation (Strict Honesty Policy):**
+  - **Physical Sign-Off Clock (Sky130A Hard Macro):** **`20.0 MHz` (`50.0 ns`)**
+  - **Post-Layout Worst-Corner `Fmax`:** **`24.75 MHz`** (`40.402 ns` critical path @ `max_ss_100C_1v60`)
+  - **Logic `CK` Profile (`LPDDR4-2133`)** and **synthetic `100 MHz` workload reference** in `reports/dv/g2a_v1_workloads.md` remain strictly separate from physical Sky130A timing.
+- **PPA & Physical Sign-Off Summary (`reports/pnr/g2b_v1_sta_9corner_summary.md`, `reports/pnr/g2b_v1_signoff_extract.txt`):**
+  - `104,427` stdcells (`536,986 µm²`), `Die Area = 1,215,030 µm²`, `Core Area = 1,178,180 µm²`, `Core Utilization = 45.58%`, `Total Power = 11.96 mW` (`0.011961 W`).
+  - **Verification Gates:** `Route DRC = 0`, `Magic DRC = 0`, `KLayout DRC = 0`, `KLayout XOR = 0`, `Netgen LVS = 0` (`Final result: Circuits match uniquely.`).
+  - **9/9 Corners Setup & Hold CLEAN (`0` violations, `TNS = 0` across all 9 corners):**
+    - Worst Setup (`max_ss_100C_1v60`): **`WNS = +9.598 ns`**, `TNS = 0`, `0` violations (`nom_ss=+10.673 ns`, `min_ss=+11.712 ns`, `nom_tt=+25.844 ns`, `nom_ff=+27.307 ns`).
+    - Worst Hold (`max_ff_n40C_1v95`): **`WNS = +0.218 ns`**, `TNS = 0`, `0` violations (`nom_ff=+0.227 ns`, `min_ff=+0.231 ns`, `nom_tt=+0.531 ns`).
+  - Note: OpenLane STA reports non-zero `max_cap`/`max_slew` informational violations at SS corners (`411` max cap / `4141` max slew at `max_ss_100C_1v60`; `0` max slew at `nom_ff`/`min_ff`), while all 9/9 corners close timing with large positive margin (`+9.598 ns` setup / `+0.218 ns` hold).
+- **Honest Residual Post-DRT Antenna Disclosure (`3` nets / `3` pins):**
+  - `cfg_trtp[5]` `_22505_/A` (`met1`, `P/R = 1.57`, `628.47 / 400.00`): dedicated `ANTENNA__22505__A` (`diode_2`) placed at `(182.62, 342.72) µm` vs `_22505_` at `(183.08, 345.44) µm` (`2.76 µm` apart).
+  - `net3771` `fanout3754/A` (`met1`, `P/R = 1.20`, `480.30 / 400.00`): dedicated `ANTENNA_fanout3754_A` (`diode_2`) placed at `(305.90, 511.36) µm` vs `fanout3754` at `(306.82, 514.08) µm` (`2.87 µm` apart).
+  - `_06967_` `fanout666/A` (`met3`, `P/R = 1.17`, `467.26 / 400.00`): dedicated `ANTENNA_fanout666_A` (`diode_2`) placed at `(656.42, 443.36) µm` vs `fanout666` at `(655.04, 448.80) µm` (`5.61 µm` apart).
+  - *Root cause:* Verified directly in `final/def/lpddr4_mc_top.def` that all three dedicated antenna diodes are already placed adjacent to the victim pins and logically attached to those nets, but OpenLane `2.3.10` TritonRoute DRT is not antenna-aware and routed the diode branches via upper metal layers instead of discharging on `met1`/`met3`. Kept honestly disclosed as a known tool residual rather than masked.
+- **Formal Logical Equivalence Checking (`flow/syn_lec/keypoint_cec.py`, `flow/syn_lec/run_g2b_lec.sh`):**
+  - Method: Full `1:1` FF-keypoint bijection (`4,514` exact name match + `10` 64-vector deterministic simulation signature match on anonymous `$rdreg` FFs = **`4,524 / 4,524`**, `0` unmatched), sequential-type audit (only `$_DFF_P_`), CTS positive-edge clock polarity trace back to primary input `clk` (**`4,524 / 4,524` non-inverted on both gold & gate**), combinational cut (`0` remaining sequential cells, `9,098` ports checked), and Berkeley ABC `cec` proof + non-vacuous 1-bit output mutation check (`__ffd_0000` inverted via `__mut_inv_0`).
+  - `rtl_vs_synth` (`reports/pnr/g2b_lec_rtl_vs_synth_summary.txt`): **`Networks are equivalent.` (`13.88 s`)**; negative mutation: **`Networks are NOT EQUIVALENT.` (`0.02 s`)**.
+  - `rtl_vs_postroute` (`reports/pnr/g2b_lec_rtl_vs_postroute_summary.txt`, `144,480` zero-logic `decap|fill|tapvpwrvgnd|diode` cells stripped; all `38,109` logic/CTS/`conb_1` cells kept): **`Networks are equivalent.` (`13.81 s`)**; negative mutation: **`Networks are NOT EQUIVALENT.` (`0.03 s`)**.
+- **3-Mode Post-Layout GLS (`flow/gls/run_g2b_gls.sh`, `flow/gls/tb_g2b_mc_gls.v`, Icarus Verilog `14.0`):**
+  - **Test 1 — Zero-Delay on FULL unmodified `182,589`-cell netlist (`reports/gls/g2b_gls_zero_delay.log`):** `GLS_SUMMARY: status=PASS checks=33 mismatches=0 dram_err=0 ref_cnt=4 ref_max_gap=93`.
+  - **Test 2 — Derived Cell-Delay TT SDF GLS (`reports/gls/g2b_gls_sdf_derived_summary.txt`, `reports/gls/g2b_sdf_derived_meta.txt`):** `sdf_syntax_errors=0`, `chosen_val_undef=0`, `setup_violations=0`, `MON_FF_CK2Q delta=315ps` (`_44052_`), `GLS_TOP_EDGE rel_clk=2191ps` (`dfi_cmd_valid=1`, real CTS clock-tree + SPEF-loaded `IOPATH` delay), `GLS_SUMMARY: status=PASS checks=33 mismatches=0 dram_err=0 ref_cnt=4 ref_max_gap=93`.
+    - *Honest G0.4 Scope Note:* Full `182,589`-cell netlist with `142,652` `INTERCONNECT` SDF arcs hangs inside Icarus `14.0`'s `O(N²)` `$sdf_annotate` loader. Test 2 strips only `144,480` zero-logic physical-only cells (`decap|fill|tapvpwrvgnd|diode`) and omits the top-level `INTERCONNECT` block (`142,652` arcs), preserving all `92,646` `IOPATH` + `9,048` `SETUP` + `9,048` `HOLD` arcs (`vpi_neg_hold_lines=9031` ignored by Icarus). Interconnect RC delay and negative `HOLD` timing checks are rigorously covered by the 9-corner OpenSTA SPEF sign-off above.
+  - **Test 3 — Intentional Setup Timing Violation Self-Test (`reports/gls/g2b_gls_timing_viol_summary.txt`):** `sdf_syntax_errors=0`, **`setup_violations=13`** (proving `$setuphold` checks are live and non-vacuous).

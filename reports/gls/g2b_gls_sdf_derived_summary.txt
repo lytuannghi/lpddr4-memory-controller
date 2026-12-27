@@ -1,0 +1,30 @@
+# Gate G2b — Derived Cell-Delay TT SDF GLS Summary (Icarus 14.0)
+run_tag=g2b_v1_p4c4_20mhz_r7
+full_raw_log_vm=/home/student/lpddr4_runs/g2b_v1_gds/gls_tmp/g2b_gls_sdf_derived_raw.log
+gls_level=Delay-annotated cell-delay GLS (IOPATH+SETUP, full CTS clock tree) + positive SETUP checks (Icarus 14.0); INTERCONNECT & negative HOLD covered by 9-corner OpenSTA SPEF sign-off
+sdf_syntax_errors=0
+vpi_neg_hold_lines=9031
+chosen_val_undef=0
+setup_violations=0
+--- Key Events ---
+GLS_INFO: annotating /home/student/lpddr4_runs/g2b_v1_gds/gls_tmp/lpddr4_mc_top_nom_tt_cellonly_reordered.sdf onto u_dut
+MON_FF_CK2Q: t=26754ps Q=0 delta=315ps
+GLS_TOP_EDGE: t=277191ps rel_clk=2191ps dfi_cmd_valid=1 pready=1
+GLS_TOP_EDGE: t=327071ps rel_clk=2071ps dfi_cmd_valid=0 pready=1
+GLS_TOP_EDGE: t=2677191ps rel_clk=2191ps dfi_cmd_valid=1 pready=1
+GLS_TOP_EDGE: t=2727071ps rel_clk=2071ps dfi_cmd_valid=0 pready=1
+GLS_RESET_OK: cold+warm lock & REF_CFG preserved
+GLS_TOP_EDGE: t=4927191ps rel_clk=2191ps dfi_cmd_valid=1 pready=1
+GLS_TOP_EDGE: t=4977071ps rel_clk=2071ps dfi_cmd_valid=0 pready=1
+GLS_TOP_EDGE: t=5927191ps rel_clk=2191ps dfi_cmd_valid=1 pready=1
+GLS_TOP_EDGE: t=5977071ps rel_clk=2071ps dfi_cmd_valid=0 pready=1
+GLS_B_OK: bid=1 bresp=0 stall=10
+GLS_TOP_EDGE: t=7827191ps rel_clk=2191ps dfi_cmd_valid=1 pready=1
+GLS_TOP_EDGE: t=7877071ps rel_clk=2071ps dfi_cmd_valid=0 pready=1
+GLS_B_OK: bid=2 bresp=0 stall=0
+GLS_B_OK: bid=3 bresp=0 stall=0
+GLS_R_OK: rid=4 stall=10
+GLS_R_OK: rid=5 stall=0
+GLS_R_OK: rid=6 stall=0
+GLS_REF_OK: ref_cnt=4 max_gap=93/125 err=0x00000000
+GLS_SUMMARY: status=PASS checks=33 mismatches=0 dram_err=0 ref_cnt=4 ref_max_gap=93

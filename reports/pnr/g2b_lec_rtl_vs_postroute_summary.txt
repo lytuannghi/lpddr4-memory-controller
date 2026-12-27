@@ -1,0 +1,24 @@
+# Gate G2b — Formal LEC Summary (g2b_lec_rtl_vs_postroute)
+method=FF-keypoint cut (1:1 bijection) + Berkeley ABC cec (with CTS clk polarity audit + non-vacuous mutation)
+run_tag=g2b_v1_p4c4_20mhz_r7
+gate_netlist=/home/student/lpddr4_runs/g2b_v1_gds/lec_cec_tmp/lpddr4_mc_top_postroute_logic.nl.v
+gate_netlist_sha256=e76297affc705fc10cc4c5a428688b968fac035c078f5c65148afd5364735896
+orig_postroute_netlist=/home/student/lpddr4_runs/g2b_v1_gds/runs/g2b_v1_p4c4_20mhz_r7/final/nl/lpddr4_mc_top.nl.v
+orig_postroute_sha256=304db862a552a080f3af05a1e1b73dc16c7daeb48b52030831011a17422cd2a4
+full_nl_cells=182589
+logic_nl_cells=38109
+stripped_physical_only_cells=144480
+label=g2b_lec_rtl_vs_postroute
+dff_count=4524
+name_matched=4514
+sim_matched=10
+matched_dffs=4524/4524
+unmatched=0
+clk_polarity_ok_gold=4524/4524
+clk_polarity_ok_gate=4524/4524
+remaining_seq_after_cut=0
+total_ports_checked=9098
+mutation_target=__ffd_0000 (inverted via __mut_inv_0)
+abc_cec_positive=Networks are equivalent.  Time =    13.81 sec
+abc_cec_negative_mutation=Networks are NOT EQUIVALENT.  Time =     0.03 sec
+status=PASS

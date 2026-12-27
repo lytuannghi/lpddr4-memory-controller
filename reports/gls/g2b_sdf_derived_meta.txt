@@ -1,0 +1,14 @@
+orig_sdf=/home/student/lpddr4_runs/g2b_v1_gds/runs/g2b_v1_p4c4_20mhz_r7/final/sdf/nom_tt_025C_1v80/lpddr4_mc_top__nom_tt_025C_1v80.sdf
+orig_sha256=ac56796f0e55edcb78de153ca36f84ca9afd632784897f859d53118964ceb0e3
+derived_sdf=/home/student/lpddr4_runs/g2b_v1_gds/gls_tmp/lpddr4_mc_top_nom_tt_cellonly_reordered.sdf
+derived_sha256=54cb80440461428f430694e8fcb1fb008e515f70bdd56d6bd6b770bbb96267e0
+header_lines_fixed=2
+hold_lines_reordered=9048
+removed_top_cell_lines=142660
+orig_arc_counts={'IOPATH': 92646, 'INTERCONNECT': 142652, 'SETUP': 9048, 'HOLD': 9048}
+derived_arc_counts={'IOPATH': 92646, 'INTERCONNECT': 0, 'SETUP': 9048, 'HOLD': 9048}
+full_nl_cells=182589
+gls_logic_nl_cells=38109
+stripped_physical_only_cells=144480
+interconnect_scope=OMITTED_IN_ICARUS_GLS (O(N^2) $sdf_annotate hang on 103k cells x 140k interconnects; covered by 9-corner OpenSTA SPEF sign-off)
+mon_ff_inst=_44052_

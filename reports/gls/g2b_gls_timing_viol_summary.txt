@@ -1,0 +1,21 @@
+# Gate G2b — Intentional Setup Timing Violation Summary (Icarus 14.0)
+run_tag=g2b_v1_p4c4_20mhz_r7
+full_raw_log_vm=/home/student/lpddr4_runs/g2b_v1_gds/gls_tmp/g2b_gls_timing_viol_raw.log
+sdf_syntax_errors=0
+vpi_neg_hold_lines=9031
+setup_violations=13
+--- First Timing Violations ---
+Timing violation: $setuphold setup at 1876.4 (module units), interval=0.006 limit=0.053, /home/student/lpddr4_runs/g2b_v1_gds/gls_tmp/sky130_g2b_timing.v:3519, scope=tb_g2b_mc_gls.u_dut._48017_
+Timing violation: $setuphold setup at 1926.45 (module units), interval=0.022 limit=0.053, /home/student/lpddr4_runs/g2b_v1_gds/gls_tmp/sky130_g2b_timing.v:3519, scope=tb_g2b_mc_gls.u_dut._44333_
+Timing violation: $setuphold setup at 1976.43 (module units), interval=0.079 limit=0.101, /home/student/lpddr4_runs/g2b_v1_gds/gls_tmp/sky130_g2b_timing.v:3560, scope=tb_g2b_mc_gls.u_dut._44304_
+Timing violation: $setuphold setup at 2076.47 (module units), interval=0.07 limit=0.101, /home/student/lpddr4_runs/g2b_v1_gds/gls_tmp/sky130_g2b_timing.v:3520, scope=tb_g2b_mc_gls.u_dut._44325_
+Timing violation: $setuphold setup at 2276.44 (module units), interval=0.08 limit=0.099, /home/student/lpddr4_runs/g2b_v1_gds/gls_tmp/sky130_g2b_timing.v:3520, scope=tb_g2b_mc_gls.u_dut._44324_
+Timing violation: $setuphold setup at 2426.44 (module units), interval=0.082 limit=0.164, /home/student/lpddr4_runs/g2b_v1_gds/gls_tmp/sky130_g2b_timing.v:3519, scope=tb_g2b_mc_gls.u_dut._44297_
+Timing violation: $setuphold setup at 2476.44 (module units), interval=0.016 limit=0.052, /home/student/lpddr4_runs/g2b_v1_gds/gls_tmp/sky130_g2b_timing.v:3519, scope=tb_g2b_mc_gls.u_dut._44694_
+Timing violation: $setuphold setup at 2526.44 (module units), interval=0.017 limit=0.102, /home/student/lpddr4_runs/g2b_v1_gds/gls_tmp/sky130_g2b_timing.v:3520, scope=tb_g2b_mc_gls.u_dut._44378_
+Timing violation: $setuphold setup at 2576.43 (module units), interval=0.003 limit=0.095, /home/student/lpddr4_runs/g2b_v1_gds/gls_tmp/sky130_g2b_timing.v:3519, scope=tb_g2b_mc_gls.u_dut._44296_
+Timing violation: $setuphold setup at 2726.45 (module units), interval=0.029 limit=0.057, /home/student/lpddr4_runs/g2b_v1_gds/gls_tmp/sky130_g2b_timing.v:3519, scope=tb_g2b_mc_gls.u_dut._44329_
+Timing violation: $setuphold setup at 2876.49 (module units), interval=0.018 limit=0.051, /home/student/lpddr4_runs/g2b_v1_gds/gls_tmp/sky130_g2b_timing.v:3559, scope=tb_g2b_mc_gls.u_dut._44318_
+Timing violation: $setuphold setup at 3026.42 (module units), interval=0.048 limit=0.069, /home/student/lpddr4_runs/g2b_v1_gds/gls_tmp/sky130_g2b_timing.v:3599, scope=tb_g2b_mc_gls.u_dut._44862_
+Timing violation: $setuphold setup at 3076.42 (module units), interval=0.009 limit=0.057, /home/student/lpddr4_runs/g2b_v1_gds/gls_tmp/sky130_g2b_timing.v:3599, scope=tb_g2b_mc_gls.u_dut._44863_
+GLS_VIOL_END: t=4875000ps

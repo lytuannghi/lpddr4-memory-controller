@@ -1,0 +1,42 @@
+{
+  "DESIGN_NAME": "lpddr4_mc_top",
+  "VERILOG_FILES": [
+    "/work/rtl/lpddr4_addr_mapper.v",
+    "/work/rtl/lpddr4_apb_csr.v",
+    "/work/rtl/lpddr4_axi_v1_if.v",
+    "/work/rtl/lpddr4_data_pool.v",
+    "/work/rtl/lpddr4_bank_queue.v",
+    "/work/rtl/lpddr4_timing_guard.v",
+    "/work/rtl/lpddr4_refresh_ctrl.v",
+    "/work/rtl/lpddr4_scheduler.v",
+    "/work/rtl/lpddr4_dfi_v1_if.v",
+    "/work/rtl/lpddr4_mc_top.v"
+  ],
+  "VERILOG_INCLUDE_DIRS": [
+    "/work/rtl"
+  ],
+  "SYNTH_PARAMETERS": [
+    "POOL_LINES=4",
+    "CQ_DEPTH=4"
+  ],
+  "CLOCK_PORT": "clk",
+  "CLOCK_PERIOD": 50.0,
+  "FP_CORE_UTIL": 26,
+  "PL_TARGET_DENSITY_PCT": 38,
+  "GPL_CELL_PADDING": 2,
+  "DPL_CELL_PADDING": 0,
+  "PL_RESIZER_HOLD_SLACK_MARGIN": 0.25,
+  "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.25,
+  "GRT_ANTENNA_ITERS": 15,
+  "GRT_ANTENNA_MARGIN": 25,
+  "HEURISTIC_ANTENNA_THRESHOLD": 60,
+  "DIODE_ON_PORTS": "in",
+  "GRT_ALLOW_CONGESTION": false,
+  "RUN_LINTER": false,
+  "RUN_KLAYOUT_DRC": true,
+  "RUN_KLAYOUT_XOR": true,
+  "RUN_MAGIC_DRC": true,
+  "RUN_LVS": true,
+  "RUN_ANTENNA_REPAIR": true,
+  "RUN_HEURISTIC_DIODE_INSERTION": true
+}

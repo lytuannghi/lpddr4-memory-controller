@@ -1,0 +1,19 @@
+# Gate G2b — Formal LEC Summary (g2b_lec_rtl_vs_synth)
+method=FF-keypoint cut (1:1 bijection) + Berkeley ABC cec (with CTS clk polarity audit + non-vacuous mutation)
+run_tag=g2b_v1_p4c4_20mhz_r7
+gate_netlist=/home/student/lpddr4_runs/g2b_v1_gds/runs/g2b_v1_p4c4_20mhz_r7/02-yosys-synthesis/lpddr4_mc_top.nl.v
+gate_netlist_sha256=1ee2d8de99ba1e3568bfa61a52c9a7c002182e29b10698465b5c579f18674701
+label=g2b_lec_rtl_vs_synth
+dff_count=4524
+name_matched=4514
+sim_matched=10
+matched_dffs=4524/4524
+unmatched=0
+clk_polarity_ok_gold=4524/4524
+clk_polarity_ok_gate=4524/4524
+remaining_seq_after_cut=0
+total_ports_checked=9098
+mutation_target=__ffd_0000 (inverted via __mut_inv_0)
+abc_cec_positive=Networks are equivalent.  Time =    13.88 sec
+abc_cec_negative_mutation=Networks are NOT EQUIVALENT.  Time =     0.02 sec
+status=PASS
