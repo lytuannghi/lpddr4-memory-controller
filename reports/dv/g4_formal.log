@@ -1,0 +1,586 @@
+=== SBY apb_csr.sby ===
+SBY 20:05:02 [apb_csr_bmc] Removing directory '/home/student/lpddr4_work/dv/formal/apb_csr_bmc'.
+SBY 20:05:02 [apb_csr_bmc] Copy '/home/student/lpddr4_work/dv/formal/../../rtl/lpddr4_mc_defs.vh' to '/home/student/lpddr4_work/dv/formal/apb_csr_bmc/src/lpddr4_mc_defs.vh'.
+SBY 20:05:02 [apb_csr_bmc] Copy '/home/student/lpddr4_work/dv/formal/../../rtl/lpddr4_apb_csr.v' to '/home/student/lpddr4_work/dv/formal/apb_csr_bmc/src/lpddr4_apb_csr.v'.
+SBY 20:05:02 [apb_csr_bmc] Copy '/home/student/lpddr4_work/dv/formal/apb_csr_formal.sv' to '/home/student/lpddr4_work/dv/formal/apb_csr_bmc/src/apb_csr_formal.sv'.
+SBY 20:05:02 [apb_csr_bmc] engine_0: smtbmc z3
+SBY 20:05:02 [apb_csr_cover] Removing directory '/home/student/lpddr4_work/dv/formal/apb_csr_cover'.
+SBY 20:05:02 [apb_csr_cover] Copy '/home/student/lpddr4_work/dv/formal/../../rtl/lpddr4_mc_defs.vh' to '/home/student/lpddr4_work/dv/formal/apb_csr_cover/src/lpddr4_mc_defs.vh'.
+SBY 20:05:02 [apb_csr_cover] Copy '/home/student/lpddr4_work/dv/formal/../../rtl/lpddr4_apb_csr.v' to '/home/student/lpddr4_work/dv/formal/apb_csr_cover/src/lpddr4_apb_csr.v'.
+SBY 20:05:02 [apb_csr_cover] Copy '/home/student/lpddr4_work/dv/formal/apb_csr_formal.sv' to '/home/student/lpddr4_work/dv/formal/apb_csr_cover/src/apb_csr_formal.sv'.
+SBY 20:05:02 [apb_csr_cover] engine_0: smtbmc z3
+SBY 20:05:02 [apb_csr_bmc] base: starting process "cd apb_csr_bmc/src; yosys -ql ../model/design.log ../model/design.ys"
+SBY 20:05:02 [apb_csr_cover] base: starting process "cd apb_csr_cover/src; yosys -ql ../model/design.log ../model/design.ys"
+SBY 20:05:02 [apb_csr_bmc] base: finished (returncode=0)
+SBY 20:05:02 [apb_csr_bmc] prep: starting process "cd apb_csr_bmc/model; yosys -ql design_prep.log design_prep.ys"
+SBY 20:05:02 [apb_csr_cover] base: finished (returncode=0)
+SBY 20:05:02 [apb_csr_cover] prep: starting process "cd apb_csr_cover/model; yosys -ql design_prep.log design_prep.ys"
+SBY 20:05:02 [apb_csr_cover] prep: finished (returncode=0)
+SBY 20:05:02 [apb_csr_cover] smt2: starting process "cd apb_csr_cover/model; yosys -ql design_smt2.log design_smt2.ys"
+SBY 20:05:02 [apb_csr_bmc] prep: finished (returncode=0)
+SBY 20:05:02 [apb_csr_bmc] smt2: starting process "cd apb_csr_bmc/model; yosys -ql design_smt2.log design_smt2.ys"
+SBY 20:05:02 [apb_csr_cover] smt2: finished (returncode=0)
+SBY 20:05:02 [apb_csr_bmc] smt2: finished (returncode=0)
+SBY 20:05:02 [apb_csr_cover] engine_0: starting process "cd apb_csr_cover; yosys-smtbmc -s z3 --presat -c --noprogress -t 12  --append 0 --dump-vcd engine_0/trace%.vcd --dump-yw engine_0/trace%.yw --dump-vlogtb engine_0/trace%_tb.v --dump-smtc engine_0/trace%.smtc model/design_smt2.smt2"
+SBY 20:05:02 [apb_csr_bmc] engine_0: starting process "cd apb_csr_bmc; yosys-smtbmc -s z3 --presat --noprogress -t 12  --append 0 --dump-vcd engine_0/trace.vcd --dump-yw engine_0/trace.yw --dump-vlogtb engine_0/trace_tb.v --dump-smtc engine_0/trace.smtc model/design_smt2.smt2"
+SBY 20:05:02 [apb_csr_cover] engine_0: ##   0:00:00  Solver: z3
+SBY 20:05:02 [apb_csr_bmc] engine_0: ##   0:00:00  Solver: z3
+SBY 20:05:02 [apb_csr_cover] engine_0: ##   0:00:00  Checking cover reachability in step 0..
+SBY 20:05:02 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assumptions in step 0..
+SBY 20:05:02 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assertions in step 0..
+SBY 20:05:02 [apb_csr_cover] engine_0: ##   0:00:00  Checking cover reachability in step 1..
+SBY 20:05:02 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assumptions in step 1..
+SBY 20:05:02 [apb_csr_cover] engine_0: ##   0:00:00  Checking cover reachability in step 2..
+SBY 20:05:02 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assertions in step 1..
+SBY 20:05:02 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assumptions in step 2..
+SBY 20:05:02 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assertions in step 2..
+SBY 20:05:02 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assumptions in step 3..
+SBY 20:05:02 [apb_csr_cover] engine_0: ##   0:00:00  Reached cover statement in step 2 at apb_csr_formal: apb_csr_formal.sv:124.13-124.115 (_witness_.check_apb_csr_formal_sv_124_cover_180)
+SBY 20:05:02 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace0.vcd
+SBY 20:05:03 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assertions in step 3..
+SBY 20:05:03 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assumptions in step 4..
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace0_tb.v
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace0.smtc
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace0.yw
+SBY 20:05:03 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assertions in step 4..
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Checking cover reachability in step 2..
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Checking cover reachability in step 3..
+SBY 20:05:03 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assumptions in step 5..
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Checking cover reachability in step 4..
+SBY 20:05:03 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assertions in step 5..
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Reached cover statement in step 4 at apb_csr_formal: apb_csr_formal.sv:121.13-121.71 (_witness_.check_apb_csr_formal_sv_121_cover_166)
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace1.vcd
+SBY 20:05:03 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assumptions in step 6..
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace1_tb.v
+SBY 20:05:03 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assertions in step 6..
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace1.smtc
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace1.yw
+SBY 20:05:03 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assumptions in step 7..
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Checking cover reachability in step 4..
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Reached cover statement in step 4 at apb_csr_formal: apb_csr_formal.sv:120.13-120.98 (_witness_.check_apb_csr_formal_sv_120_cover_159)
+SBY 20:05:03 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assertions in step 7..
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace2.vcd
+SBY 20:05:03 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assumptions in step 8..
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace2_tb.v
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace2.smtc
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace2.yw
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Checking cover reachability in step 4..
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Reached cover statement in step 4 at apb_csr_formal: apb_csr_formal.sv:118.13-118.74 (_witness_.check_apb_csr_formal_sv_118_cover_147)
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace3.vcd
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace3_tb.v
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace3.smtc
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace3.yw
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Checking cover reachability in step 4..
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Reached cover statement in step 4 at apb_csr_formal: apb_csr_formal.sv:119.13-119.101 (_witness_.check_apb_csr_formal_sv_119_cover_152)
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace4.vcd
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace4_tb.v
+SBY 20:05:03 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assertions in step 8..
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace4.smtc
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace4.yw
+SBY 20:05:03 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assumptions in step 9..
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Checking cover reachability in step 4..
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Reached cover statement in step 4 at apb_csr_formal: apb_csr_formal.sv:122.13-122.96 (_witness_.check_apb_csr_formal_sv_122_cover_171)
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace5.vcd
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace5_tb.v
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace5.smtc
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace5.yw
+SBY 20:05:03 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assertions in step 9..
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Checking cover reachability in step 4..
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Reached cover statement in step 4 at apb_csr_formal: apb_csr_formal.sv:117.13-117.59 (_witness_.check_apb_csr_formal_sv_117_cover_144)
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace6.vcd
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace6_tb.v
+SBY 20:05:03 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assumptions in step 10..
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace6.smtc
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace6.yw
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Checking cover reachability in step 4..
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Reached cover statement in step 4 at apb_csr_formal: apb_csr_formal.sv:123.13-123.41 (_witness_.check_apb_csr_formal_sv_123_cover_178)
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace7.vcd
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace7_tb.v
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace7.smtc
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace7.yw
+SBY 20:05:03 [apb_csr_cover] engine_0: ##   0:00:00  Status: passed
+SBY 20:05:03 [apb_csr_cover] engine_0: finished (returncode=0)
+SBY 20:05:03 [apb_csr_cover] engine_0: Status returned by engine: pass
+SBY 20:05:03 [apb_csr_cover] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY 20:05:03 [apb_csr_cover] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY 20:05:03 [apb_csr_cover] summary: engine_0 (smtbmc z3) returned pass
+SBY 20:05:03 [apb_csr_cover] summary: cover trace: apb_csr_cover/engine_0/trace0.vcd
+SBY 20:05:03 [apb_csr_cover] summary:   reached cover statement apb_csr_formal._witness_.check_apb_csr_formal_sv_124_cover_180 at apb_csr_formal.sv:124.13-124.115 step 2
+SBY 20:05:03 [apb_csr_cover] summary: cover trace: apb_csr_cover/engine_0/trace1.vcd
+SBY 20:05:03 [apb_csr_cover] summary:   reached cover statement apb_csr_formal._witness_.check_apb_csr_formal_sv_121_cover_166 at apb_csr_formal.sv:121.13-121.71 step 4
+SBY 20:05:03 [apb_csr_cover] summary: cover trace: apb_csr_cover/engine_0/trace2.vcd
+SBY 20:05:03 [apb_csr_cover] summary:   reached cover statement apb_csr_formal._witness_.check_apb_csr_formal_sv_120_cover_159 at apb_csr_formal.sv:120.13-120.98 step 4
+SBY 20:05:03 [apb_csr_cover] summary: cover trace: apb_csr_cover/engine_0/trace3.vcd
+SBY 20:05:03 [apb_csr_cover] summary:   reached cover statement apb_csr_formal._witness_.check_apb_csr_formal_sv_118_cover_147 at apb_csr_formal.sv:118.13-118.74 step 4
+SBY 20:05:03 [apb_csr_cover] summary: cover trace: apb_csr_cover/engine_0/trace4.vcd
+SBY 20:05:03 [apb_csr_cover] summary:   reached cover statement apb_csr_formal._witness_.check_apb_csr_formal_sv_119_cover_152 at apb_csr_formal.sv:119.13-119.101 step 4
+SBY 20:05:03 [apb_csr_cover] summary: and 3 further traces
+SBY 20:05:03 [apb_csr_cover] summary: see apb_csr_cover/PASS for a complete summary
+SBY 20:05:03 [apb_csr_cover] DONE (PASS, rc=0)
+SBY 20:05:03 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assertions in step 10..
+SBY 20:05:03 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assumptions in step 11..
+SBY 20:05:03 [apb_csr_bmc] engine_0: ##   0:00:00  Checking assertions in step 11..
+SBY 20:05:03 [apb_csr_bmc] engine_0: ##   0:00:00  Status: passed
+SBY 20:05:03 [apb_csr_bmc] engine_0: finished (returncode=0)
+SBY 20:05:03 [apb_csr_bmc] engine_0: Status returned by engine: pass
+SBY 20:05:03 [apb_csr_bmc] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY 20:05:03 [apb_csr_bmc] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:01 (1)
+SBY 20:05:03 [apb_csr_bmc] summary: engine_0 (smtbmc z3) returned pass
+SBY 20:05:03 [apb_csr_bmc] summary: engine_0 did not produce any traces
+SBY 20:05:03 [apb_csr_bmc] DONE (PASS, rc=0)
+=== SBY v1_credit.sby ===
+SBY 20:05:03 [v1_credit_bmc] Removing directory '/home/student/lpddr4_work/dv/formal/v1_credit_bmc'.
+SBY 20:05:03 [v1_credit_bmc] Copy '/home/student/lpddr4_work/dv/formal/../../rtl/lpddr4_mc_defs.vh' to '/home/student/lpddr4_work/dv/formal/v1_credit_bmc/src/lpddr4_mc_defs.vh'.
+SBY 20:05:03 [v1_credit_bmc] Copy '/home/student/lpddr4_work/dv/formal/../../rtl/lpddr4_data_pool.v' to '/home/student/lpddr4_work/dv/formal/v1_credit_bmc/src/lpddr4_data_pool.v'.
+SBY 20:05:03 [v1_credit_bmc] Copy '/home/student/lpddr4_work/dv/formal/v1_credit.sv' to '/home/student/lpddr4_work/dv/formal/v1_credit_bmc/src/v1_credit.sv'.
+SBY 20:05:03 [v1_credit_bmc] engine_0: smtbmc bitwuzla
+SBY 20:05:03 [v1_credit_cover] Removing directory '/home/student/lpddr4_work/dv/formal/v1_credit_cover'.
+SBY 20:05:03 [v1_credit_cover] Copy '/home/student/lpddr4_work/dv/formal/../../rtl/lpddr4_mc_defs.vh' to '/home/student/lpddr4_work/dv/formal/v1_credit_cover/src/lpddr4_mc_defs.vh'.
+SBY 20:05:03 [v1_credit_cover] Copy '/home/student/lpddr4_work/dv/formal/../../rtl/lpddr4_data_pool.v' to '/home/student/lpddr4_work/dv/formal/v1_credit_cover/src/lpddr4_data_pool.v'.
+SBY 20:05:03 [v1_credit_cover] Copy '/home/student/lpddr4_work/dv/formal/v1_credit.sv' to '/home/student/lpddr4_work/dv/formal/v1_credit_cover/src/v1_credit.sv'.
+SBY 20:05:03 [v1_credit_cover] engine_0: smtbmc bitwuzla
+SBY 20:05:03 [v1_credit_bmc] base: starting process "cd v1_credit_bmc/src; yosys -ql ../model/design.log ../model/design.ys"
+SBY 20:05:03 [v1_credit_cover] base: starting process "cd v1_credit_cover/src; yosys -ql ../model/design.log ../model/design.ys"
+SBY 20:05:03 [v1_credit_bmc] base: Warning: Replacing memory \tb_ts with list of registers. See v1_credit.sv:135
+SBY 20:05:03 [v1_credit_cover] base: Warning: Replacing memory \tb_ts with list of registers. See v1_credit.sv:135
+SBY 20:05:03 [v1_credit_bmc] base: Warning: Replacing memory \fwd_src_mask with list of registers. See lpddr4_data_pool.v:190
+SBY 20:05:04 [v1_credit_cover] base: Warning: Replacing memory \fwd_src_mask with list of registers. See lpddr4_data_pool.v:190
+SBY 20:05:35 [v1_credit_bmc] base: finished (returncode=0)
+SBY 20:05:35 [v1_credit_bmc] prep: starting process "cd v1_credit_bmc/model; yosys -ql design_prep.log design_prep.ys"
+SBY 20:05:35 [v1_credit_cover] base: finished (returncode=0)
+SBY 20:05:35 [v1_credit_cover] prep: starting process "cd v1_credit_cover/model; yosys -ql design_prep.log design_prep.ys"
+SBY 20:05:35 [v1_credit_bmc] prep: finished (returncode=0)
+SBY 20:05:35 [v1_credit_bmc] smt2: starting process "cd v1_credit_bmc/model; yosys -ql design_smt2.log design_smt2.ys"
+SBY 20:05:35 [v1_credit_bmc] smt2: finished (returncode=0)
+SBY 20:05:35 [v1_credit_bmc] engine_0: starting process "cd v1_credit_bmc; yosys-smtbmc -s bitwuzla --presat --unroll --noprogress -t 7  --append 0 --dump-vcd engine_0/trace.vcd --dump-yw engine_0/trace.yw --dump-vlogtb engine_0/trace_tb.v --dump-smtc engine_0/trace.smtc model/design_smt2.smt2"
+SBY 20:05:35 [v1_credit_cover] prep: finished (returncode=0)
+SBY 20:05:35 [v1_credit_cover] smt2: starting process "cd v1_credit_cover/model; yosys -ql design_smt2.log design_smt2.ys"
+SBY 20:05:35 [v1_credit_bmc] engine_0: ##   0:00:00  Solver: bitwuzla
+SBY 20:05:35 [v1_credit_cover] smt2: finished (returncode=0)
+SBY 20:05:35 [v1_credit_cover] engine_0: starting process "cd v1_credit_cover; yosys-smtbmc -s bitwuzla --presat --unroll -c --noprogress -t 7  --append 0 --dump-vcd engine_0/trace%.vcd --dump-yw engine_0/trace%.yw --dump-vlogtb engine_0/trace%_tb.v --dump-smtc engine_0/trace%.smtc model/design_smt2.smt2"
+SBY 20:05:35 [v1_credit_cover] engine_0: ##   0:00:00  Solver: bitwuzla
+SBY 20:05:36 [v1_credit_bmc] engine_0: ##   0:00:00  Checking assumptions in step 0..
+SBY 20:05:36 [v1_credit_bmc] engine_0: ##   0:00:00  Checking assertions in step 0..
+SBY 20:05:36 [v1_credit_cover] engine_0: ##   0:00:00  Checking cover reachability in step 0..
+SBY 20:05:36 [v1_credit_bmc] engine_0: ##   0:00:00  Checking assumptions in step 1..
+SBY 20:05:36 [v1_credit_bmc] engine_0: ##   0:00:00  Checking assertions in step 1..
+SBY 20:05:36 [v1_credit_cover] engine_0: ##   0:00:00  Checking cover reachability in step 1..
+SBY 20:05:36 [v1_credit_bmc] engine_0: ##   0:00:00  Checking assumptions in step 2..
+SBY 20:05:36 [v1_credit_bmc] engine_0: ##   0:00:00  Checking assertions in step 2..
+SBY 20:05:36 [v1_credit_cover] engine_0: ##   0:00:00  Checking cover reachability in step 2..
+SBY 20:05:36 [v1_credit_bmc] engine_0: ##   0:00:00  Checking assumptions in step 3..
+SBY 20:05:36 [v1_credit_bmc] engine_0: ##   0:00:00  Checking assertions in step 3..
+SBY 20:05:36 [v1_credit_cover] engine_0: ##   0:00:00  Checking cover reachability in step 3..
+SBY 20:05:36 [v1_credit_bmc] engine_0: ##   0:00:00  Checking assumptions in step 4..
+SBY 20:05:36 [v1_credit_bmc] engine_0: ##   0:00:00  Checking assertions in step 4..
+SBY 20:05:36 [v1_credit_cover] engine_0: ##   0:00:00  Checking cover reachability in step 4..
+SBY 20:05:36 [v1_credit_cover] engine_0: ##   0:00:00  Reached cover statement in step 4 at v1_credit_formal: v1_credit.sv:205.13-205.31 (_witness_.check_v1_credit_sv_205_cover_517)
+SBY 20:05:36 [v1_credit_cover] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace0.vcd
+SBY 20:05:37 [v1_credit_bmc] engine_0: ##   0:00:01  Checking assumptions in step 5..
+SBY 20:05:37 [v1_credit_bmc] engine_0: ##   0:00:01  Checking assertions in step 5..
+SBY 20:05:37 [v1_credit_cover] engine_0: ##   0:00:01  Writing trace to Verilog testbench: engine_0/trace0_tb.v
+SBY 20:05:37 [v1_credit_cover] engine_0: ##   0:00:01  Writing trace to constraints file: engine_0/trace0.smtc
+SBY 20:05:37 [v1_credit_cover] engine_0: ##   0:00:01  Writing trace to Yosys witness file: engine_0/trace0.yw
+SBY 20:05:37 [v1_credit_bmc] engine_0: ##   0:00:01  Checking assumptions in step 6..
+SBY 20:05:37 [v1_credit_cover] engine_0: ##   0:00:01  Checking cover reachability in step 4..
+SBY 20:05:37 [v1_credit_bmc] engine_0: ##   0:00:01  Checking assertions in step 6..
+SBY 20:05:37 [v1_credit_cover] engine_0: ##   0:00:01  Reached cover statement in step 4 at v1_credit_formal: v1_credit.sv:204.13-204.31 (_witness_.check_v1_credit_sv_204_cover_516)
+SBY 20:05:37 [v1_credit_cover] engine_0: ##   0:00:01  Writing trace to VCD file: engine_0/trace1.vcd
+SBY 20:05:37 [v1_credit_cover] engine_0: ##   0:00:01  Writing trace to Verilog testbench: engine_0/trace1_tb.v
+SBY 20:05:37 [v1_credit_cover] engine_0: ##   0:00:01  Writing trace to constraints file: engine_0/trace1.smtc
+SBY 20:05:37 [v1_credit_cover] engine_0: ##   0:00:01  Writing trace to Yosys witness file: engine_0/trace1.yw
+SBY 20:05:37 [v1_credit_bmc] engine_0: ##   0:00:02  Status: passed
+SBY 20:05:37 [v1_credit_bmc] engine_0: finished (returncode=0)
+SBY 20:05:37 [v1_credit_bmc] engine_0: Status returned by engine: pass
+SBY 20:05:37 [v1_credit_bmc] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:34 (34)
+SBY 20:05:37 [v1_credit_bmc] summary: Elapsed process time [H:MM:SS (secs)]: 0:01:07 (67)
+SBY 20:05:37 [v1_credit_bmc] summary: engine_0 (smtbmc bitwuzla) returned pass
+SBY 20:05:37 [v1_credit_bmc] summary: engine_0 did not produce any traces
+SBY 20:05:37 [v1_credit_bmc] DONE (PASS, rc=0)
+SBY 20:05:37 [v1_credit_cover] engine_0: ##   0:00:02  Checking cover reachability in step 4..
+SBY 20:05:37 [v1_credit_cover] engine_0: ##   0:00:02  Reached cover statement in step 4 at v1_credit_formal: v1_credit.sv:203.13-203.32 (_witness_.check_v1_credit_sv_203_cover_515)
+SBY 20:05:37 [v1_credit_cover] engine_0: ##   0:00:02  Writing trace to VCD file: engine_0/trace2.vcd
+SBY 20:05:38 [v1_credit_cover] engine_0: ##   0:00:02  Writing trace to Verilog testbench: engine_0/trace2_tb.v
+SBY 20:05:38 [v1_credit_cover] engine_0: ##   0:00:02  Writing trace to constraints file: engine_0/trace2.smtc
+SBY 20:05:38 [v1_credit_cover] engine_0: ##   0:00:02  Writing trace to Yosys witness file: engine_0/trace2.yw
+SBY 20:05:38 [v1_credit_cover] engine_0: ##   0:00:02  Checking cover reachability in step 4..
+SBY 20:05:38 [v1_credit_cover] engine_0: ##   0:00:02  Reached cover statement in step 4 at v1_credit_formal: v1_credit.sv:201.13-201.48 (_witness_.check_v1_credit_sv_201_cover_510)
+SBY 20:05:38 [v1_credit_cover] engine_0: ##   0:00:02  Writing trace to VCD file: engine_0/trace3.vcd
+SBY 20:05:38 [v1_credit_cover] engine_0: ##   0:00:02  Writing trace to Verilog testbench: engine_0/trace3_tb.v
+SBY 20:05:38 [v1_credit_cover] engine_0: ##   0:00:02  Writing trace to constraints file: engine_0/trace3.smtc
+SBY 20:05:38 [v1_credit_cover] engine_0: ##   0:00:02  Writing trace to Yosys witness file: engine_0/trace3.yw
+SBY 20:05:39 [v1_credit_cover] engine_0: ##   0:00:03  Checking cover reachability in step 4..
+SBY 20:05:39 [v1_credit_cover] engine_0: ##   0:00:03  Reached cover statement in step 4 at v1_credit_formal: v1_credit.sv:202.13-202.62 (_witness_.check_v1_credit_sv_202_cover_512)
+SBY 20:05:39 [v1_credit_cover] engine_0: ##   0:00:03  Writing trace to VCD file: engine_0/trace4.vcd
+SBY 20:05:39 [v1_credit_cover] engine_0: ##   0:00:03  Writing trace to Verilog testbench: engine_0/trace4_tb.v
+SBY 20:05:39 [v1_credit_cover] engine_0: ##   0:00:03  Writing trace to constraints file: engine_0/trace4.smtc
+SBY 20:05:39 [v1_credit_cover] engine_0: ##   0:00:03  Writing trace to Yosys witness file: engine_0/trace4.yw
+SBY 20:05:39 [v1_credit_cover] engine_0: ##   0:00:03  Checking cover reachability in step 4..
+SBY 20:05:39 [v1_credit_cover] engine_0: ##   0:00:03  Checking cover reachability in step 5..
+SBY 20:05:39 [v1_credit_cover] engine_0: ##   0:00:04  Checking cover reachability in step 6..
+SBY 20:05:40 [v1_credit_cover] engine_0: ##   0:00:04  Reached cover statement in step 6 at v1_credit_formal: v1_credit.sv:200.13-200.41 (_witness_.check_v1_credit_sv_200_cover_508)
+SBY 20:05:40 [v1_credit_cover] engine_0: ##   0:00:04  Writing trace to VCD file: engine_0/trace5.vcd
+SBY 20:05:40 [v1_credit_cover] engine_0: ##   0:00:04  Writing trace to Verilog testbench: engine_0/trace5_tb.v
+SBY 20:05:40 [v1_credit_cover] engine_0: ##   0:00:04  Writing trace to constraints file: engine_0/trace5.smtc
+SBY 20:05:40 [v1_credit_cover] engine_0: ##   0:00:04  Writing trace to Yosys witness file: engine_0/trace5.yw
+SBY 20:05:40 [v1_credit_cover] engine_0: ##   0:00:04  Status: passed
+SBY 20:05:40 [v1_credit_cover] engine_0: finished (returncode=0)
+SBY 20:05:40 [v1_credit_cover] engine_0: Status returned by engine: pass
+SBY 20:05:40 [v1_credit_cover] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:37 (37)
+SBY 20:05:40 [v1_credit_cover] summary: Elapsed process time [H:MM:SS (secs)]: 0:01:12 (72)
+SBY 20:05:40 [v1_credit_cover] summary: engine_0 (smtbmc bitwuzla) returned pass
+SBY 20:05:40 [v1_credit_cover] summary: cover trace: v1_credit_cover/engine_0/trace0.vcd
+SBY 20:05:40 [v1_credit_cover] summary:   reached cover statement v1_credit_formal._witness_.check_v1_credit_sv_205_cover_517 at v1_credit.sv:205.13-205.31 step 4
+SBY 20:05:40 [v1_credit_cover] summary: cover trace: v1_credit_cover/engine_0/trace1.vcd
+SBY 20:05:40 [v1_credit_cover] summary:   reached cover statement v1_credit_formal._witness_.check_v1_credit_sv_204_cover_516 at v1_credit.sv:204.13-204.31 step 4
+SBY 20:05:40 [v1_credit_cover] summary: cover trace: v1_credit_cover/engine_0/trace2.vcd
+SBY 20:05:40 [v1_credit_cover] summary:   reached cover statement v1_credit_formal._witness_.check_v1_credit_sv_203_cover_515 at v1_credit.sv:203.13-203.32 step 4
+SBY 20:05:40 [v1_credit_cover] summary: cover trace: v1_credit_cover/engine_0/trace3.vcd
+SBY 20:05:40 [v1_credit_cover] summary:   reached cover statement v1_credit_formal._witness_.check_v1_credit_sv_201_cover_510 at v1_credit.sv:201.13-201.48 step 4
+SBY 20:05:40 [v1_credit_cover] summary: cover trace: v1_credit_cover/engine_0/trace4.vcd
+SBY 20:05:40 [v1_credit_cover] summary:   reached cover statement v1_credit_formal._witness_.check_v1_credit_sv_202_cover_512 at v1_credit.sv:202.13-202.62 step 4
+SBY 20:05:40 [v1_credit_cover] summary: and 1 further trace
+SBY 20:05:40 [v1_credit_cover] summary: see v1_credit_cover/PASS for a complete summary
+SBY 20:05:40 [v1_credit_cover] DONE (PASS, rc=0)
+=== SBY v1_refresh.sby ===
+SBY 20:05:40 [v1_refresh_bmc] Removing directory '/home/student/lpddr4_work/dv/formal/v1_refresh_bmc'.
+SBY 20:05:40 [v1_refresh_bmc] Copy '/home/student/lpddr4_work/dv/formal/../../rtl/lpddr4_mc_defs.vh' to '/home/student/lpddr4_work/dv/formal/v1_refresh_bmc/src/lpddr4_mc_defs.vh'.
+SBY 20:05:40 [v1_refresh_bmc] Copy '/home/student/lpddr4_work/dv/formal/../../rtl/lpddr4_refresh_ctrl.v' to '/home/student/lpddr4_work/dv/formal/v1_refresh_bmc/src/lpddr4_refresh_ctrl.v'.
+SBY 20:05:40 [v1_refresh_bmc] Copy '/home/student/lpddr4_work/dv/formal/v1_refresh.sv' to '/home/student/lpddr4_work/dv/formal/v1_refresh_bmc/src/v1_refresh.sv'.
+SBY 20:05:41 [v1_refresh_bmc] engine_0: smtbmc bitwuzla
+SBY 20:05:41 [v1_refresh_cover] Removing directory '/home/student/lpddr4_work/dv/formal/v1_refresh_cover'.
+SBY 20:05:41 [v1_refresh_cover] Copy '/home/student/lpddr4_work/dv/formal/../../rtl/lpddr4_mc_defs.vh' to '/home/student/lpddr4_work/dv/formal/v1_refresh_cover/src/lpddr4_mc_defs.vh'.
+SBY 20:05:41 [v1_refresh_cover] Copy '/home/student/lpddr4_work/dv/formal/../../rtl/lpddr4_refresh_ctrl.v' to '/home/student/lpddr4_work/dv/formal/v1_refresh_cover/src/lpddr4_refresh_ctrl.v'.
+SBY 20:05:41 [v1_refresh_cover] Copy '/home/student/lpddr4_work/dv/formal/v1_refresh.sv' to '/home/student/lpddr4_work/dv/formal/v1_refresh_cover/src/v1_refresh.sv'.
+SBY 20:05:41 [v1_refresh_cover] engine_0: smtbmc bitwuzla
+SBY 20:05:41 [v1_refresh_bmc] base: starting process "cd v1_refresh_bmc/src; yosys -ql ../model/design.log ../model/design.ys"
+SBY 20:05:41 [v1_refresh_cover] base: starting process "cd v1_refresh_cover/src; yosys -ql ../model/design.log ../model/design.ys"
+SBY 20:05:41 [v1_refresh_bmc] base: finished (returncode=0)
+SBY 20:05:41 [v1_refresh_bmc] prep: starting process "cd v1_refresh_bmc/model; yosys -ql design_prep.log design_prep.ys"
+SBY 20:05:41 [v1_refresh_cover] base: finished (returncode=0)
+SBY 20:05:41 [v1_refresh_cover] prep: starting process "cd v1_refresh_cover/model; yosys -ql design_prep.log design_prep.ys"
+SBY 20:05:41 [v1_refresh_bmc] prep: finished (returncode=0)
+SBY 20:05:41 [v1_refresh_bmc] smt2: starting process "cd v1_refresh_bmc/model; yosys -ql design_smt2.log design_smt2.ys"
+SBY 20:05:41 [v1_refresh_cover] prep: finished (returncode=0)
+SBY 20:05:41 [v1_refresh_cover] smt2: starting process "cd v1_refresh_cover/model; yosys -ql design_smt2.log design_smt2.ys"
+SBY 20:05:41 [v1_refresh_bmc] smt2: finished (returncode=0)
+SBY 20:05:41 [v1_refresh_bmc] engine_0: starting process "cd v1_refresh_bmc; yosys-smtbmc -s bitwuzla --presat --unroll --noprogress -t 42  --append 0 --dump-vcd engine_0/trace.vcd --dump-yw engine_0/trace.yw --dump-vlogtb engine_0/trace_tb.v --dump-smtc engine_0/trace.smtc model/design_smt2.smt2"
+SBY 20:05:41 [v1_refresh_cover] smt2: finished (returncode=0)
+SBY 20:05:41 [v1_refresh_cover] engine_0: starting process "cd v1_refresh_cover; yosys-smtbmc -s bitwuzla --presat --unroll -c --noprogress -t 62  --append 0 --dump-vcd engine_0/trace%.vcd --dump-yw engine_0/trace%.yw --dump-vlogtb engine_0/trace%_tb.v --dump-smtc engine_0/trace%.smtc model/design_smt2.smt2"
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Solver: bitwuzla
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Solver: bitwuzla
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 0..
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Checking cover reachability in step 0..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 0..
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Checking cover reachability in step 1..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 1..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 1..
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Checking cover reachability in step 2..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 2..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 2..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 3..
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Checking cover reachability in step 3..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 3..
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Checking cover reachability in step 4..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 4..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 4..
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Checking cover reachability in step 5..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 5..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 5..
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Checking cover reachability in step 6..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 6..
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Checking cover reachability in step 7..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 6..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 7..
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Checking cover reachability in step 8..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 7..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 8..
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Checking cover reachability in step 9..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 8..
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Checking cover reachability in step 10..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 9..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 9..
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Checking cover reachability in step 11..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 10..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 10..
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Reached cover statement in step 11 at v1_refresh_formal: v1_refresh.sv:198.13-198.32 (_witness_.check_v1_refresh_sv_198_cover_82)
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace0.vcd
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 11..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 11..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 12..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 12..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 13..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 13..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 14..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 14..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 15..
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace0_tb.v
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 15..
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace0.smtc
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace0.yw
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Checking cover reachability in step 11..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 16..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 16..
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Checking cover reachability in step 12..
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Reached cover statement in step 12 at v1_refresh_formal: v1_refresh.sv:197.13-197.33 (_witness_.check_v1_refresh_sv_197_cover_81)
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 17..
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace1.vcd
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 17..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 18..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 18..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 19..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 19..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 20..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 20..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 21..
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace1_tb.v
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 21..
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace1.smtc
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace1.yw
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Checking cover reachability in step 12..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 22..
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Checking cover reachability in step 13..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 22..
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Checking cover reachability in step 14..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 23..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 23..
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Checking cover reachability in step 15..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 24..
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Checking cover reachability in step 16..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 24..
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Checking cover reachability in step 17..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 25..
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Checking cover reachability in step 18..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 25..
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Checking cover reachability in step 19..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 26..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 26..
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Checking cover reachability in step 20..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 27..
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Checking cover reachability in step 21..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 27..
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Checking cover reachability in step 22..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 28..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 28..
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Checking cover reachability in step 23..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 29..
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Checking cover reachability in step 24..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 29..
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Reached cover statement in step 24 at v1_refresh_formal: v1_refresh.sv:199.13-199.39 (_witness_.check_v1_refresh_sv_199_cover_83)
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 30..
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace2.vcd
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 30..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 31..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 31..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 32..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 32..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 33..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 33..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 34..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 34..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 35..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 35..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 36..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 36..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 37..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 37..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 38..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 38..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 39..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 39..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 40..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 40..
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace2_tb.v
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace2.smtc
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace2.yw
+SBY 20:05:41 [v1_refresh_cover] engine_0: ##   0:00:00  Status: passed
+SBY 20:05:41 [v1_refresh_cover] engine_0: finished (returncode=0)
+SBY 20:05:41 [v1_refresh_cover] engine_0: Status returned by engine: pass
+SBY 20:05:41 [v1_refresh_cover] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY 20:05:41 [v1_refresh_cover] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:01 (1)
+SBY 20:05:41 [v1_refresh_cover] summary: engine_0 (smtbmc bitwuzla) returned pass
+SBY 20:05:41 [v1_refresh_cover] summary: cover trace: v1_refresh_cover/engine_0/trace0.vcd
+SBY 20:05:41 [v1_refresh_cover] summary:   reached cover statement v1_refresh_formal._witness_.check_v1_refresh_sv_198_cover_82 at v1_refresh.sv:198.13-198.32 step 11
+SBY 20:05:41 [v1_refresh_cover] summary: cover trace: v1_refresh_cover/engine_0/trace1.vcd
+SBY 20:05:41 [v1_refresh_cover] summary:   reached cover statement v1_refresh_formal._witness_.check_v1_refresh_sv_197_cover_81 at v1_refresh.sv:197.13-197.33 step 12
+SBY 20:05:41 [v1_refresh_cover] summary: cover trace: v1_refresh_cover/engine_0/trace2.vcd
+SBY 20:05:41 [v1_refresh_cover] summary:   reached cover statement v1_refresh_formal._witness_.check_v1_refresh_sv_199_cover_83 at v1_refresh.sv:199.13-199.39 step 24
+SBY 20:05:41 [v1_refresh_cover] DONE (PASS, rc=0)
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assumptions in step 41..
+SBY 20:05:41 [v1_refresh_bmc] engine_0: ##   0:00:00  Checking assertions in step 41..
+SBY 20:05:42 [v1_refresh_bmc] engine_0: ##   0:00:00  Status: passed
+SBY 20:05:42 [v1_refresh_bmc] engine_0: finished (returncode=0)
+SBY 20:05:42 [v1_refresh_bmc] engine_0: Status returned by engine: pass
+SBY 20:05:42 [v1_refresh_bmc] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:01 (1)
+SBY 20:05:42 [v1_refresh_bmc] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:02 (2)
+SBY 20:05:42 [v1_refresh_bmc] summary: engine_0 (smtbmc bitwuzla) returned pass
+SBY 20:05:42 [v1_refresh_bmc] summary: engine_0 did not produce any traces
+SBY 20:05:42 [v1_refresh_bmc] DONE (PASS, rc=0)
+=== SBY v2_refpb.sby ===
+SBY 20:05:42 [v2_refpb_bmc] Removing directory '/home/student/lpddr4_work/dv/formal/v2_refpb_bmc'.
+SBY 20:05:42 [v2_refpb_bmc] Copy '/home/student/lpddr4_work/dv/formal/../../rtl/lpddr4_mc_defs.vh' to '/home/student/lpddr4_work/dv/formal/v2_refpb_bmc/src/lpddr4_mc_defs.vh'.
+SBY 20:05:42 [v2_refpb_bmc] Copy '/home/student/lpddr4_work/dv/formal/../../rtl/lpddr4_refresh_ctrl.v' to '/home/student/lpddr4_work/dv/formal/v2_refpb_bmc/src/lpddr4_refresh_ctrl.v'.
+SBY 20:05:42 [v2_refpb_bmc] Copy '/home/student/lpddr4_work/dv/formal/v2_refpb.sv' to '/home/student/lpddr4_work/dv/formal/v2_refpb_bmc/src/v2_refpb.sv'.
+SBY 20:05:42 [v2_refpb_bmc] engine_0: smtbmc bitwuzla
+SBY 20:05:42 [v2_refpb_cover] Removing directory '/home/student/lpddr4_work/dv/formal/v2_refpb_cover'.
+SBY 20:05:42 [v2_refpb_cover] Copy '/home/student/lpddr4_work/dv/formal/../../rtl/lpddr4_mc_defs.vh' to '/home/student/lpddr4_work/dv/formal/v2_refpb_cover/src/lpddr4_mc_defs.vh'.
+SBY 20:05:42 [v2_refpb_cover] Copy '/home/student/lpddr4_work/dv/formal/../../rtl/lpddr4_refresh_ctrl.v' to '/home/student/lpddr4_work/dv/formal/v2_refpb_cover/src/lpddr4_refresh_ctrl.v'.
+SBY 20:05:42 [v2_refpb_cover] Copy '/home/student/lpddr4_work/dv/formal/v2_refpb.sv' to '/home/student/lpddr4_work/dv/formal/v2_refpb_cover/src/v2_refpb.sv'.
+SBY 20:05:42 [v2_refpb_cover] engine_0: smtbmc bitwuzla
+SBY 20:05:42 [v2_refpb_bmc] base: starting process "cd v2_refpb_bmc/src; yosys -ql ../model/design.log ../model/design.ys"
+SBY 20:05:42 [v2_refpb_cover] base: starting process "cd v2_refpb_cover/src; yosys -ql ../model/design.log ../model/design.ys"
+SBY 20:05:42 [v2_refpb_bmc] base: finished (returncode=0)
+SBY 20:05:42 [v2_refpb_bmc] prep: starting process "cd v2_refpb_bmc/model; yosys -ql design_prep.log design_prep.ys"
+SBY 20:05:42 [v2_refpb_cover] base: finished (returncode=0)
+SBY 20:05:42 [v2_refpb_cover] prep: starting process "cd v2_refpb_cover/model; yosys -ql design_prep.log design_prep.ys"
+SBY 20:05:42 [v2_refpb_bmc] prep: finished (returncode=0)
+SBY 20:05:42 [v2_refpb_bmc] smt2: starting process "cd v2_refpb_bmc/model; yosys -ql design_smt2.log design_smt2.ys"
+SBY 20:05:42 [v2_refpb_cover] prep: finished (returncode=0)
+SBY 20:05:42 [v2_refpb_cover] smt2: starting process "cd v2_refpb_cover/model; yosys -ql design_smt2.log design_smt2.ys"
+SBY 20:05:42 [v2_refpb_bmc] smt2: finished (returncode=0)
+SBY 20:05:42 [v2_refpb_bmc] engine_0: starting process "cd v2_refpb_bmc; yosys-smtbmc -s bitwuzla --presat --unroll --noprogress -t 40  --append 0 --dump-vcd engine_0/trace.vcd --dump-yw engine_0/trace.yw --dump-vlogtb engine_0/trace_tb.v --dump-smtc engine_0/trace.smtc model/design_smt2.smt2"
+SBY 20:05:42 [v2_refpb_cover] smt2: finished (returncode=0)
+SBY 20:05:42 [v2_refpb_cover] engine_0: starting process "cd v2_refpb_cover; yosys-smtbmc -s bitwuzla --presat --unroll -c --noprogress -t 64  --append 0 --dump-vcd engine_0/trace%.vcd --dump-yw engine_0/trace%.yw --dump-vlogtb engine_0/trace%_tb.v --dump-smtc engine_0/trace%.smtc model/design_smt2.smt2"
+SBY 20:05:42 [v2_refpb_cover] engine_0: ##   0:00:00  Solver: bitwuzla
+SBY 20:05:42 [v2_refpb_bmc] engine_0: ##   0:00:00  Solver: bitwuzla
+SBY 20:05:42 [v2_refpb_cover] engine_0: ##   0:00:00  Checking cover reachability in step 0..
+SBY 20:05:42 [v2_refpb_bmc] engine_0: ##   0:00:00  Checking assumptions in step 0..
+SBY 20:05:42 [v2_refpb_cover] engine_0: ##   0:00:00  Checking cover reachability in step 1..
+SBY 20:05:42 [v2_refpb_bmc] engine_0: ##   0:00:00  Checking assertions in step 0..
+SBY 20:05:42 [v2_refpb_bmc] engine_0: ##   0:00:00  Checking assumptions in step 1..
+SBY 20:05:42 [v2_refpb_cover] engine_0: ##   0:00:00  Checking cover reachability in step 2..
+SBY 20:05:42 [v2_refpb_bmc] engine_0: ##   0:00:00  Checking assertions in step 1..
+SBY 20:05:42 [v2_refpb_cover] engine_0: ##   0:00:00  Checking cover reachability in step 3..
+SBY 20:05:42 [v2_refpb_bmc] engine_0: ##   0:00:00  Checking assumptions in step 2..
+SBY 20:05:42 [v2_refpb_bmc] engine_0: ##   0:00:00  Checking assertions in step 2..
+SBY 20:05:42 [v2_refpb_cover] engine_0: ##   0:00:00  Checking cover reachability in step 4..
+SBY 20:05:42 [v2_refpb_bmc] engine_0: ##   0:00:00  Checking assumptions in step 3..
+SBY 20:05:42 [v2_refpb_bmc] engine_0: ##   0:00:00  Checking assertions in step 3..
+SBY 20:05:42 [v2_refpb_bmc] engine_0: ##   0:00:00  Checking assumptions in step 4..
+SBY 20:05:42 [v2_refpb_cover] engine_0: ##   0:00:00  Checking cover reachability in step 5..
+SBY 20:05:42 [v2_refpb_bmc] engine_0: ##   0:00:00  Checking assertions in step 4..
+SBY 20:05:42 [v2_refpb_cover] engine_0: ##   0:00:00  Checking cover reachability in step 6..
+SBY 20:05:42 [v2_refpb_bmc] engine_0: ##   0:00:00  Checking assumptions in step 5..
+SBY 20:05:42 [v2_refpb_bmc] engine_0: ##   0:00:00  Checking assertions in step 5..
+SBY 20:05:42 [v2_refpb_bmc] engine_0: ##   0:00:00  Checking assumptions in step 6..
+SBY 20:05:42 [v2_refpb_bmc] engine_0: ##   0:00:00  Checking assertions in step 6..
+SBY 20:05:42 [v2_refpb_cover] engine_0: ##   0:00:00  Checking cover reachability in step 7..
+SBY 20:05:42 [v2_refpb_bmc] engine_0: ##   0:00:00  Checking assumptions in step 7..
+SBY 20:05:42 [v2_refpb_cover] engine_0: ##   0:00:00  Checking cover reachability in step 8..
+SBY 20:05:42 [v2_refpb_bmc] engine_0: ##   0:00:00  Checking assertions in step 7..
+SBY 20:05:42 [v2_refpb_bmc] engine_0: ##   0:00:00  Checking assumptions in step 8..
+SBY 20:05:42 [v2_refpb_cover] engine_0: ##   0:00:00  Checking cover reachability in step 9..
+SBY 20:05:42 [v2_refpb_bmc] engine_0: ##   0:00:00  Checking assertions in step 8..
+SBY 20:05:42 [v2_refpb_bmc] engine_0: ##   0:00:00  Checking assumptions in step 9..
+SBY 20:05:42 [v2_refpb_bmc] engine_0: ##   0:00:00  Checking assertions in step 9..
+SBY 20:05:42 [v2_refpb_bmc] engine_0: ##   0:00:00  Checking assumptions in step 10..
+SBY 20:05:42 [v2_refpb_bmc] engine_0: ##   0:00:00  Checking assertions in step 10..
+SBY 20:05:42 [v2_refpb_cover] engine_0: ##   0:00:00  Reached cover statement in step 9 at v2_refpb_formal: v2_refpb.sv:215.13-215.34 (_witness_.check_v2_refpb_sv_215_cover_472)
+SBY 20:05:42 [v2_refpb_cover] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace0.vcd
+SBY 20:05:43 [v2_refpb_bmc] engine_0: ##   0:00:00  Checking assumptions in step 11..
+SBY 20:05:43 [v2_refpb_bmc] engine_0: ##   0:00:00  Checking assertions in step 11..
+SBY 20:05:43 [v2_refpb_bmc] engine_0: ##   0:00:00  Checking assumptions in step 12..
+SBY 20:05:43 [v2_refpb_bmc] engine_0: ##   0:00:00  Checking assertions in step 12..
+SBY 20:05:43 [v2_refpb_bmc] engine_0: ##   0:00:00  Checking assumptions in step 13..
+SBY 20:05:43 [v2_refpb_cover] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace0_tb.v
+SBY 20:05:43 [v2_refpb_bmc] engine_0: ##   0:00:00  Checking assertions in step 13..
+SBY 20:05:43 [v2_refpb_cover] engine_0: ##   0:00:01  Writing trace to constraints file: engine_0/trace0.smtc
+SBY 20:05:43 [v2_refpb_cover] engine_0: ##   0:00:01  Writing trace to Yosys witness file: engine_0/trace0.yw
+SBY 20:05:43 [v2_refpb_bmc] engine_0: ##   0:00:01  Checking assumptions in step 14..
+SBY 20:05:43 [v2_refpb_bmc] engine_0: ##   0:00:01  Checking assertions in step 14..
+SBY 20:05:43 [v2_refpb_cover] engine_0: ##   0:00:01  Checking cover reachability in step 9..
+SBY 20:05:43 [v2_refpb_cover] engine_0: ##   0:00:01  Checking cover reachability in step 10..
+SBY 20:05:43 [v2_refpb_bmc] engine_0: ##   0:00:01  Checking assumptions in step 15..
+SBY 20:05:44 [v2_refpb_cover] engine_0: ##   0:00:01  Reached cover statement in step 10 at v2_refpb_formal: v2_refpb.sv:214.13-214.33 (_witness_.check_v2_refpb_sv_214_cover_471)
+SBY 20:05:44 [v2_refpb_cover] engine_0: ##   0:00:01  Writing trace to VCD file: engine_0/trace1.vcd
+SBY 20:05:44 [v2_refpb_cover] engine_0: ##   0:00:02  Writing trace to Verilog testbench: engine_0/trace1_tb.v
+SBY 20:05:44 [v2_refpb_cover] engine_0: ##   0:00:02  Writing trace to constraints file: engine_0/trace1.smtc
+SBY 20:05:44 [v2_refpb_cover] engine_0: ##   0:00:02  Writing trace to Yosys witness file: engine_0/trace1.yw
+SBY 20:05:45 [v2_refpb_cover] engine_0: ##   0:00:02  Checking cover reachability in step 10..
+SBY 20:05:45 [v2_refpb_cover] engine_0: ##   0:00:02  Checking cover reachability in step 11..
+SBY 20:05:45 [v2_refpb_cover] engine_0: ##   0:00:03  Checking cover reachability in step 12..
+SBY 20:05:45 [v2_refpb_cover] engine_0: ##   0:00:03  Checking cover reachability in step 13..
+SBY 20:05:45 [v2_refpb_cover] engine_0: ##   0:00:03  Checking cover reachability in step 14..
+SBY 20:05:45 [v2_refpb_bmc] engine_0: ##   0:00:03  Checking assertions in step 15..
+SBY 20:05:45 [v2_refpb_cover] engine_0: ##   0:00:03  Checking cover reachability in step 15..
+SBY 20:05:45 [v2_refpb_cover] engine_0: ##   0:00:03  Checking cover reachability in step 16..
+SBY 20:05:45 [v2_refpb_cover] engine_0: ##   0:00:03  Checking cover reachability in step 17..
+SBY 20:05:45 [v2_refpb_bmc] engine_0: ##   0:00:03  Checking assumptions in step 16..
+SBY 20:05:45 [v2_refpb_cover] engine_0: ##   0:00:03  Checking cover reachability in step 18..
+SBY 20:05:45 [v2_refpb_cover] engine_0: ##   0:00:03  Checking cover reachability in step 19..
+SBY 20:05:45 [v2_refpb_cover] engine_0: ##   0:00:03  Checking cover reachability in step 20..
+SBY 20:05:45 [v2_refpb_bmc] engine_0: ##   0:00:03  Checking assertions in step 16..
+SBY 20:05:46 [v2_refpb_bmc] engine_0: ##   0:00:03  Checking assumptions in step 17..
+SBY 20:05:47 [v2_refpb_bmc] engine_0: ##   0:00:05  Checking assertions in step 17..
+SBY 20:05:48 [v2_refpb_bmc] engine_0: ##   0:00:05  Checking assumptions in step 18..
+SBY 20:05:48 [v2_refpb_bmc] engine_0: ##   0:00:06  Checking assertions in step 18..
+SBY 20:05:48 [v2_refpb_bmc] engine_0: ##   0:00:06  Checking assumptions in step 19..
+SBY 20:05:51 [v2_refpb_bmc] engine_0: ##   0:00:09  Checking assertions in step 19..
+SBY 20:05:52 [v2_refpb_bmc] engine_0: ##   0:00:09  Checking assumptions in step 20..
+SBY 20:05:53 [v2_refpb_cover] engine_0: ##   0:00:10  Reached cover statement in step 20 at v2_refpb_formal: v2_refpb.sv:216.13-216.39 (_witness_.check_v2_refpb_sv_216_cover_473)
+SBY 20:05:53 [v2_refpb_cover] engine_0: ##   0:00:10  Writing trace to VCD file: engine_0/trace2.vcd
+SBY 20:05:53 [v2_refpb_bmc] engine_0: ##   0:00:11  Checking assertions in step 20..
+SBY 20:05:54 [v2_refpb_bmc] engine_0: ##   0:00:11  Checking assumptions in step 21..
+SBY 20:05:56 [v2_refpb_bmc] engine_0: ##   0:00:13  Checking assertions in step 21..
+SBY 20:05:56 [v2_refpb_bmc] engine_0: ##   0:00:14  Checking assumptions in step 22..
+SBY 20:05:56 [v2_refpb_bmc] engine_0: ##   0:00:14  Checking assertions in step 22..
+SBY 20:05:57 [v2_refpb_bmc] engine_0: ##   0:00:14  Checking assumptions in step 23..
+SBY 20:05:57 [v2_refpb_bmc] engine_0: ##   0:00:15  Checking assertions in step 23..
+SBY 20:05:58 [v2_refpb_cover] engine_0: ##   0:00:16  Writing trace to Verilog testbench: engine_0/trace2_tb.v
+SBY 20:05:58 [v2_refpb_bmc] engine_0: ##   0:00:16  Checking assumptions in step 24..
+SBY 20:05:59 [v2_refpb_cover] engine_0: ##   0:00:17  Writing trace to constraints file: engine_0/trace2.smtc
+SBY 20:05:59 [v2_refpb_bmc] engine_0: ##   0:00:17  Checking assertions in step 24..
+SBY 20:06:00 [v2_refpb_cover] engine_0: ##   0:00:18  Writing trace to Yosys witness file: engine_0/trace2.yw
+SBY 20:06:00 [v2_refpb_bmc] engine_0: ##   0:00:18  Checking assumptions in step 25..
+SBY 20:06:02 [v2_refpb_bmc] engine_0: ##   0:00:19  Checking assertions in step 25..
+SBY 20:06:02 [v2_refpb_bmc] engine_0: ##   0:00:20  Checking assumptions in step 26..
+SBY 20:06:03 [v2_refpb_cover] engine_0: ##   0:00:20  Status: passed
+SBY 20:06:03 [v2_refpb_cover] engine_0: finished (returncode=0)
+SBY 20:06:03 [v2_refpb_cover] engine_0: Status returned by engine: pass
+SBY 20:06:03 [v2_refpb_cover] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:21 (21)
+SBY 20:06:03 [v2_refpb_cover] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:21 (21)
+SBY 20:06:03 [v2_refpb_cover] summary: engine_0 (smtbmc bitwuzla) returned pass
+SBY 20:06:03 [v2_refpb_cover] summary: cover trace: v2_refpb_cover/engine_0/trace0.vcd
+SBY 20:06:03 [v2_refpb_cover] summary:   reached cover statement v2_refpb_formal._witness_.check_v2_refpb_sv_215_cover_472 at v2_refpb.sv:215.13-215.34 step 9
+SBY 20:06:03 [v2_refpb_cover] summary: cover trace: v2_refpb_cover/engine_0/trace1.vcd
+SBY 20:06:03 [v2_refpb_cover] summary:   reached cover statement v2_refpb_formal._witness_.check_v2_refpb_sv_214_cover_471 at v2_refpb.sv:214.13-214.33 step 10
+SBY 20:06:03 [v2_refpb_cover] summary: cover trace: v2_refpb_cover/engine_0/trace2.vcd
+SBY 20:06:03 [v2_refpb_cover] summary:   reached cover statement v2_refpb_formal._witness_.check_v2_refpb_sv_216_cover_473 at v2_refpb.sv:216.13-216.39 step 20
+SBY 20:06:03 [v2_refpb_cover] DONE (PASS, rc=0)
+SBY 20:06:06 [v2_refpb_bmc] engine_0: ##   0:00:24  Checking assertions in step 26..
+SBY 20:06:07 [v2_refpb_bmc] engine_0: ##   0:00:24  Checking assumptions in step 27..
+SBY 20:06:11 [v2_refpb_bmc] engine_0: ##   0:00:28  Checking assertions in step 27..
+SBY 20:06:11 [v2_refpb_bmc] engine_0: ##   0:00:29  Checking assumptions in step 28..
+SBY 20:06:12 [v2_refpb_bmc] engine_0: ##   0:00:29  Checking assertions in step 28..
+SBY 20:06:13 [v2_refpb_bmc] engine_0: ##   0:00:31  Checking assumptions in step 29..
+SBY 20:06:14 [v2_refpb_bmc] engine_0: ##   0:00:32  Checking assertions in step 29..
+SBY 20:06:15 [v2_refpb_bmc] engine_0: ##   0:00:32  Checking assumptions in step 30..
+SBY 20:06:16 [v2_refpb_bmc] engine_0: ##   0:00:34  Checking assertions in step 30..
+SBY 20:06:33 [v2_refpb_bmc] engine_0: ##   0:00:51  Checking assumptions in step 31..
+SBY 20:06:34 [v2_refpb_bmc] engine_0: ##   0:00:52  Checking assertions in step 31..
+SBY 20:06:35 [v2_refpb_bmc] engine_0: ##   0:00:53  Checking assumptions in step 32..
+SBY 20:06:37 [v2_refpb_bmc] engine_0: ##   0:00:55  Checking assertions in step 32..
+SBY 20:06:39 [v2_refpb_bmc] engine_0: ##   0:00:56  Checking assumptions in step 33..
+SBY 20:06:40 [v2_refpb_bmc] engine_0: ##   0:00:57  Checking assertions in step 33..
+SBY 20:06:41 [v2_refpb_bmc] engine_0: ##   0:00:58  Checking assumptions in step 34..
+SBY 20:06:44 [v2_refpb_bmc] engine_0: ##   0:01:01  Checking assertions in step 34..
+SBY 20:06:44 [v2_refpb_bmc] engine_0: ##   0:01:02  Checking assumptions in step 35..
+SBY 20:06:46 [v2_refpb_bmc] engine_0: ##   0:01:03  Checking assertions in step 35..
+SBY 20:06:48 [v2_refpb_bmc] engine_0: ##   0:01:05  Checking assumptions in step 36..
+SBY 20:06:53 [v2_refpb_bmc] engine_0: ##   0:01:11  Checking assertions in step 36..
+SBY 20:06:54 [v2_refpb_bmc] engine_0: ##   0:01:12  Checking assumptions in step 37..
+SBY 20:06:57 [v2_refpb_bmc] engine_0: ##   0:01:15  Checking assertions in step 37..
+SBY 20:06:58 [v2_refpb_bmc] engine_0: ##   0:01:16  Checking assumptions in step 38..
+SBY 20:07:01 [v2_refpb_bmc] engine_0: ##   0:01:19  Checking assertions in step 38..
+SBY 20:08:01 [v2_refpb_bmc] engine_0: ##   0:02:19  waiting for solver (1 minute)
+SBY 20:08:31 [v2_refpb_bmc] engine_0: ##   0:02:48  Checking assumptions in step 39..
+SBY 20:08:32 [v2_refpb_bmc] engine_0: ##   0:02:49  Checking assertions in step 39..
+SBY 20:09:32 [v2_refpb_bmc] engine_0: ##   0:03:49  waiting for solver (1 minute)
+SBY 20:10:08 [v2_refpb_bmc] engine_0: ##   0:04:25  Status: passed
+SBY 20:10:08 [v2_refpb_bmc] engine_0: finished (returncode=0)
+SBY 20:10:08 [v2_refpb_bmc] engine_0: Status returned by engine: pass
+SBY 20:10:08 [v2_refpb_bmc] summary: Elapsed clock time [H:MM:SS (secs)]: 0:04:26 (266)
+SBY 20:10:08 [v2_refpb_bmc] summary: Elapsed process time [H:MM:SS (secs)]: 0:04:47 (287)
+SBY 20:10:08 [v2_refpb_bmc] summary: engine_0 (smtbmc bitwuzla) returned pass
+SBY 20:10:08 [v2_refpb_bmc] summary: engine_0 did not produce any traces
+SBY 20:10:08 [v2_refpb_bmc] DONE (PASS, rc=0)

@@ -1,10 +1,9 @@
-// LPDDR4 DFI-style 1:1 Protocol & Timing SVA Checker (v1.0 / Gate G2a)
-// Scope: All v1.0 active commands (ACT, PRE, PREA, RD, WR, REFAB).
+// LPDDR4 DFI-style 1:1 Protocol & Timing SVA Checker (v2.0 / Gate G4)
+// Scope: All v1.0 + v2.0 active commands (ACT, PRE, PREA, RD, WR, REFAB, REFPB).
 // Clearly separates PROCEDURAL_CHECK (exact cycle-gap counters) and CONCURRENT_SVA
 // (SVA properties with anti-vacuity cover properties).
 // Deferred items:
-//   - REFPB (per-bank refresh): DEFERRED to Gate G3c
-//   - SREF_EXIT (self-refresh exit): DEFERRED (out of v1.0 digital scope)
+//   - SREF_EXIT (self-refresh exit): DEFERRED (out of v1.0/v2.0 digital scope)
 `include "lpddr4_mc_defs.vh"
 
 module lpddr4_dfi_sva #(
@@ -21,7 +20,8 @@ module lpddr4_dfi_sva #(
     parameter P_TRRD   = 11,
     parameter P_TFAW   = 43,
     parameter P_TCCD   = 8,
-    parameter P_TRFCAB = 192
+    parameter P_TRFCAB = 192,
+    parameter P_TRFCPB = 96
 ) (
     input  wire        clk,
     input  wire        rst_n,
@@ -37,15 +37,18 @@ module lpddr4_dfi_sva #(
     output reg  [31:0] cov_act_cnt,
     output reg  [31:0] cov_wr_cnt,
     output reg  [31:0] cov_rd_cnt,
-    output reg  [31:0] cov_refab_cnt
+    output reg  [31:0] cov_refab_cnt,
+    output reg  [31:0] cov_refpb_cnt
 );
     integer cyc;
     reg [7:0] bank_open;
-    integer last_act_b [0:7];
-    integer last_pre_b [0:7];
-    integer last_rd_b  [0:7];
-    integer last_wr_b  [0:7];
+    integer last_act_b   [0:7];
+    integer last_pre_b   [0:7];
+    integer last_rd_b    [0:7];
+    integer last_wr_b    [0:7];
+    integer last_refpb_b [0:7];
     integer last_act_g;
+    integer last_refpb_g;
     integer last_rd_g;
     integer last_wr_g;
     integer last_prea;
@@ -75,6 +78,7 @@ module lpddr4_dfi_sva #(
             cyc           <= 0;
             bank_open     <= 8'd0;
             last_act_g    <= -10000;
+            last_refpb_g  <= -10000;
             last_rd_g     <= -10000;
             last_wr_g     <= -10000;
             last_prea     <= -10000;
@@ -86,12 +90,14 @@ module lpddr4_dfi_sva #(
             cov_wr_cnt    <= 32'd0;
             cov_rd_cnt    <= 32'd0;
             cov_refab_cnt <= 32'd0;
+            cov_refpb_cnt <= 32'd0;
             for (k = 0; k < 4; k = k + 1) faw_hist[k] <= -10000;
             for (k = 0; k < 8; k = k + 1) begin
-                last_act_b[k] <= -10000;
-                last_pre_b[k] <= -10000;
-                last_rd_b[k]  <= -10000;
-                last_wr_b[k]  <= -10000;
+                last_act_b[k]   <= -10000;
+                last_pre_b[k]   <= -10000;
+                last_rd_b[k]    <= -10000;
+                last_wr_b[k]    <= -10000;
+                last_refpb_b[k] <= -10000;
             end
         end else begin
             cyc <= cyc + 1;
@@ -105,6 +111,11 @@ module lpddr4_dfi_sva #(
                 case (dfi_cmd)
                     `DFI_CMD_ACT: begin
                         cov_act_cnt <= cov_act_cnt + 1;
+                        if ((cyc - last_refpb_b[dfi_bank]) < P_TRFCPB) begin
+                            $display("[SVA_FAIL][PROCEDURAL] ACT during tRFCpb b=%0d cyc=%0d gap=%0d", dfi_bank, cyc, cyc - last_refpb_b[dfi_bank]);
+                            proc_fail_cnt <= proc_fail_cnt + 1;
+                            sva_fail_cnt  <= sva_fail_cnt + 1;
+                        end
                         if (bank_open[dfi_bank]) begin
                             $display("[SVA_FAIL][PROCEDURAL] ACT on open bank %0d cyc=%0d", dfi_bank, cyc);
                             proc_fail_cnt <= proc_fail_cnt + 1;
@@ -127,6 +138,11 @@ module lpddr4_dfi_sva #(
                         end
                         if ((cyc - last_act_g) < P_TRRD) begin
                             $display("[SVA_FAIL][PROCEDURAL] tRRD violation cyc=%0d gap=%0d", cyc, cyc - last_act_g);
+                            proc_fail_cnt <= proc_fail_cnt + 1;
+                            sva_fail_cnt  <= sva_fail_cnt + 1;
+                        end
+                        if ((cyc - last_refpb_g) < P_TRRD) begin
+                            $display("[SVA_FAIL][PROCEDURAL] tRRD(REFPB->ACT) violation cyc=%0d gap=%0d", cyc, cyc - last_refpb_g);
                             proc_fail_cnt <= proc_fail_cnt + 1;
                             sva_fail_cnt  <= sva_fail_cnt + 1;
                         end
@@ -204,8 +220,48 @@ module lpddr4_dfi_sva #(
                                 proc_fail_cnt <= proc_fail_cnt + 1;
                                 sva_fail_cnt  <= sva_fail_cnt + 1;
                             end
+                            if ((cyc - last_refpb_b[k]) < P_TRFCPB) begin
+                                $display("[SVA_FAIL][PROCEDURAL] REFAB during tRFCpb(b=%0d) cyc=%0d gap=%0d", k, cyc, cyc - last_refpb_b[k]);
+                                proc_fail_cnt <= proc_fail_cnt + 1;
+                                sva_fail_cnt  <= sva_fail_cnt + 1;
+                            end
                         end
                         last_refab <= cyc;
+                    end
+                    `DFI_CMD_REFPB: begin
+                        cov_refpb_cnt <= cov_refpb_cnt + 1;
+                        if (bank_open[dfi_bank]) begin
+                            $display("[SVA_FAIL][PROCEDURAL] REFPB on open bank %0d cyc=%0d", dfi_bank, cyc);
+                            proc_fail_cnt <= proc_fail_cnt + 1;
+                            sva_fail_cnt  <= sva_fail_cnt + 1;
+                        end
+                        if ((cyc - last_pre_b[dfi_bank]) < P_TRP) begin
+                            $display("[SVA_FAIL][PROCEDURAL] REFPB tRP(PRE b=%0d) violation cyc=%0d gap=%0d", dfi_bank, cyc, cyc - last_pre_b[dfi_bank]);
+                            proc_fail_cnt <= proc_fail_cnt + 1;
+                            sva_fail_cnt  <= sva_fail_cnt + 1;
+                        end
+                        if ((cyc - last_prea) < P_TRP) begin
+                            $display("[SVA_FAIL][PROCEDURAL] REFPB tRP(PREA b=%0d) violation cyc=%0d gap=%0d", dfi_bank, cyc, cyc - last_prea);
+                            proc_fail_cnt <= proc_fail_cnt + 1;
+                            sva_fail_cnt  <= sva_fail_cnt + 1;
+                        end
+                        if ((cyc - last_refpb_b[dfi_bank]) < P_TRFCPB) begin
+                            $display("[SVA_FAIL][PROCEDURAL] REFPB tRFCpb(b=%0d) violation cyc=%0d gap=%0d", dfi_bank, cyc, cyc - last_refpb_b[dfi_bank]);
+                            proc_fail_cnt <= proc_fail_cnt + 1;
+                            sva_fail_cnt  <= sva_fail_cnt + 1;
+                        end
+                        if ((cyc - last_refpb_g) < ((P_TRFCPB > P_TRRD) ? P_TRFCPB : P_TRRD)) begin
+                            $display("[SVA_FAIL][PROCEDURAL] REFPB->REFPB global spacing violation cyc=%0d gap=%0d", cyc, cyc - last_refpb_g);
+                            proc_fail_cnt <= proc_fail_cnt + 1;
+                            sva_fail_cnt  <= sva_fail_cnt + 1;
+                        end
+                        if ((cyc - last_act_g) < P_TRRD) begin
+                            $display("[SVA_FAIL][PROCEDURAL] ACT->REFPB tRRD violation cyc=%0d gap=%0d", cyc, cyc - last_act_g);
+                            proc_fail_cnt <= proc_fail_cnt + 1;
+                            sva_fail_cnt  <= sva_fail_cnt + 1;
+                        end
+                        last_refpb_b[dfi_bank] <= cyc;
+                        last_refpb_g           <= cyc;
                     end
                     `DFI_CMD_RD: begin
                         cov_rd_cnt <= cov_rd_cnt + 1;
@@ -328,6 +384,23 @@ module lpddr4_dfi_sva #(
                 end
             c_act_bank: cover property (@(posedge clk) disable iff (!rst_n)
                 (dfi_cmd_valid && dfi_cmd == `DFI_CMD_ACT && dfi_bank == gb[2:0]));
+
+            property p_refpb_same_bank_blackout;
+                @(posedge clk) disable iff (!rst_n)
+                (dfi_cmd_valid && dfi_cmd == `DFI_CMD_REFPB && dfi_bank == gb[2:0]) |=>
+                    !(dfi_cmd_valid && (dfi_cmd == `DFI_CMD_ACT || dfi_cmd == `DFI_CMD_PRE ||
+                                        dfi_cmd == `DFI_CMD_RD  || dfi_cmd == `DFI_CMD_WR  ||
+                                        dfi_cmd == `DFI_CMD_REFPB) && dfi_bank == gb[2:0])[*(P_TRFCPB-1)];
+            endproperty
+            a_refpb_same_bank_blackout: assert property (p_refpb_same_bank_blackout)
+                else begin
+                    $display("[SVA_FAIL][CONCURRENT] tRFCpb same-bank violation bank=%0d at cyc=%0d", gb, cyc);
+                    sva_fail_cnt <= sva_fail_cnt + 1;
+                end
+            c_refpb_bank: cover property (@(posedge clk) disable iff (!rst_n)
+                (dfi_cmd_valid && dfi_cmd == `DFI_CMD_REFPB && dfi_bank == gb[2:0]));
         end
     endgenerate
+    c_refpb_seen: cover property (@(posedge clk) disable iff (!rst_n)
+        (dfi_cmd_valid && dfi_cmd == `DFI_CMD_REFPB));
 endmodule

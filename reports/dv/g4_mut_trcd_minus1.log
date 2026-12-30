@@ -1,0 +1,209 @@
+make: Entering directory '/home/student/lpddr4_work/dv/unit'
+rm -f results.xml
+mkdir -p sim_build
+/home/student/oss-cad-suite/bin/verilator -cc --exe -Mdir sim_build --top-module g2a_sim_top --timescale 1ns/1ps --vpi --public-flat-rw --prefix Vtop -o Vtop -LDFLAGS "-Wl,-rpath,/home/student/eda_venv/lib/python3.10/site-packages/cocotb/libs -L/home/student/eda_venv/lib/python3.10/site-packages/cocotb/libs -lcocotbvpi_verilator" -I/home/student/lpddr4_work/dv/unit/../../rtl --timing -Wno-WIDTHTRUNC -Wno-WIDTHEXPAND -GPOOL_LINES=4 -GCQ_DEPTH=4 +define+MUT_TRCD_MINUS1 /home/student/lpddr4_work/dv/unit/../../rtl/lpddr4_addr_mapper.v /home/student/lpddr4_work/dv/unit/../../rtl/lpddr4_apb_csr.v /home/student/lpddr4_work/dv/unit/../../rtl/lpddr4_axi_v1_if.v /home/student/lpddr4_work/dv/unit/../../rtl/lpddr4_data_pool.v /home/student/lpddr4_work/dv/unit/../../rtl/lpddr4_bank_queue.v /home/student/lpddr4_work/dv/unit/../../rtl/lpddr4_timing_guard.v /home/student/lpddr4_work/dv/unit/../../rtl/lpddr4_refresh_ctrl.v /home/student/lpddr4_work/dv/unit/../../rtl/lpddr4_scheduler.v /home/student/lpddr4_work/dv/unit/../../rtl/lpddr4_dfi_v1_if.v /home/student/lpddr4_work/dv/unit/../../rtl/lpddr4_mc_top.v /home/student/lpddr4_work/dv/unit/../../models/lpddr4_dram_model.v /home/student/lpddr4_work/dv/unit/g2a_sim_top.v /home/student/eda_venv/lib/python3.10/site-packages/cocotb/share/lib/verilator/verilator.cpp
+- V e r i l a t i o n   R e p o r t: Verilator 5.055 devel rev v5.054-695-gbc9a26663 (mod)
+- Verilator: Built from 1.331 MB sources in 14 modules, into 1.630 MB in 8 C++ files needing 0.000 MB
+- Verilator: Walltime 0.153 s (elab=0.023, cvt=0.099, bld=0.000); cpu 0.153 s on 1 threads; allocated 36.328 MB
+make -C sim_build  -f Vtop.mk
+make[1]: Entering directory '/home/student/lpddr4_work/dv/unit/sim_build'
+g++  -I.  -MMD -I/home/student/oss-cad-suite/share/verilator/include -I/home/student/oss-cad-suite/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_DPI=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable  -DVM_PREFIX_INCLUDE="<Vtop.h>" -DVM_PREFIX=Vtop -DVM_PREFIX_INCLUDE_DPI="<Vtop__Dpi.h>"     -Os  -c -o verilator.o /home/student/eda_venv/lib/python3.10/site-packages/cocotb/share/lib/verilator/verilator.cpp
+g++ -Os -I. -MMD -I/home/student/oss-cad-suite/share/verilator/include -I/home/student/oss-cad-suite/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_DPI=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -DVM_PREFIX_INCLUDE="<Vtop.h>" -DVM_PREFIX=Vtop -DVM_PREFIX_INCLUDE_DPI="<Vtop__Dpi.h>"  -c -o verilated.o /home/student/oss-cad-suite/share/verilator/include/verilated.cpp
+g++ -Os -I. -MMD -I/home/student/oss-cad-suite/share/verilator/include -I/home/student/oss-cad-suite/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_DPI=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -DVM_PREFIX_INCLUDE="<Vtop.h>" -DVM_PREFIX=Vtop -DVM_PREFIX_INCLUDE_DPI="<Vtop__Dpi.h>"  -c -o verilated_dpi.o /home/student/oss-cad-suite/share/verilator/include/verilated_dpi.cpp
+g++ -Os -I. -MMD -I/home/student/oss-cad-suite/share/verilator/include -I/home/student/oss-cad-suite/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_DPI=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -DVM_PREFIX_INCLUDE="<Vtop.h>" -DVM_PREFIX=Vtop -DVM_PREFIX_INCLUDE_DPI="<Vtop__Dpi.h>"  -c -o verilated_vpi.o /home/student/oss-cad-suite/share/verilator/include/verilated_vpi.cpp
+g++ -Os -I. -MMD -I/home/student/oss-cad-suite/share/verilator/include -I/home/student/oss-cad-suite/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_DPI=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -DVM_PREFIX_INCLUDE="<Vtop.h>" -DVM_PREFIX=Vtop -DVM_PREFIX_INCLUDE_DPI="<Vtop__Dpi.h>"  -c -o verilated_threads.o /home/student/oss-cad-suite/share/verilator/include/verilated_threads.cpp
+g++ -Os -I. -MMD -I/home/student/oss-cad-suite/share/verilator/include -I/home/student/oss-cad-suite/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_DPI=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -DVM_PREFIX_INCLUDE="<Vtop.h>" -DVM_PREFIX=Vtop -DVM_PREFIX_INCLUDE_DPI="<Vtop__Dpi.h>"  -c -x c++-header Vtop__pch.h -o Vtop__pch.h.fast.gch
+g++ -Os -I. -MMD -I/home/student/oss-cad-suite/share/verilator/include -I/home/student/oss-cad-suite/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_DPI=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -DVM_PREFIX_INCLUDE="<Vtop.h>" -DVM_PREFIX=Vtop -DVM_PREFIX_INCLUDE_DPI="<Vtop__Dpi.h>"  -include Vtop__pch.h.fast -c Vtop.cpp
+g++ -Os -I. -MMD -I/home/student/oss-cad-suite/share/verilator/include -I/home/student/oss-cad-suite/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_DPI=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -DVM_PREFIX_INCLUDE="<Vtop.h>" -DVM_PREFIX=Vtop -DVM_PREFIX_INCLUDE_DPI="<Vtop__Dpi.h>"  -include Vtop__pch.h.fast -c Vtop___024root__0.cpp
+g++ -Os -I. -MMD -I/home/student/oss-cad-suite/share/verilator/include -I/home/student/oss-cad-suite/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_DPI=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -DVM_PREFIX_INCLUDE="<Vtop.h>" -DVM_PREFIX=Vtop -DVM_PREFIX_INCLUDE_DPI="<Vtop__Dpi.h>"  -include Vtop__pch.h.fast -c Vtop___024root__1.cpp
+g++ -Os -I. -MMD -I/home/student/oss-cad-suite/share/verilator/include -I/home/student/oss-cad-suite/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_DPI=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -DVM_PREFIX_INCLUDE="<Vtop.h>" -DVM_PREFIX=Vtop -DVM_PREFIX_INCLUDE_DPI="<Vtop__Dpi.h>"  -include Vtop__pch.h.fast -c Vtop__Dpi.cpp
+g++  -I. -MMD -I/home/student/oss-cad-suite/share/verilator/include -I/home/student/oss-cad-suite/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_DPI=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -DVM_PREFIX_INCLUDE="<Vtop.h>" -DVM_PREFIX=Vtop -DVM_PREFIX_INCLUDE_DPI="<Vtop__Dpi.h>"  -c -x c++-header Vtop__pch.h -o Vtop__pch.h.slow.gch
+g++  -I. -MMD -I/home/student/oss-cad-suite/share/verilator/include -I/home/student/oss-cad-suite/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_DPI=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -DVM_PREFIX_INCLUDE="<Vtop.h>" -DVM_PREFIX=Vtop -DVM_PREFIX_INCLUDE_DPI="<Vtop__Dpi.h>"  -include Vtop__pch.h.slow -c Vtop__ConstPool__0__Slow.cpp
+g++  -I. -MMD -I/home/student/oss-cad-suite/share/verilator/include -I/home/student/oss-cad-suite/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_DPI=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -DVM_PREFIX_INCLUDE="<Vtop.h>" -DVM_PREFIX=Vtop -DVM_PREFIX_INCLUDE_DPI="<Vtop__Dpi.h>"  -include Vtop__pch.h.slow -c Vtop___024root__Slow.cpp
+g++  -I. -MMD -I/home/student/oss-cad-suite/share/verilator/include -I/home/student/oss-cad-suite/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_DPI=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -DVM_PREFIX_INCLUDE="<Vtop.h>" -DVM_PREFIX=Vtop -DVM_PREFIX_INCLUDE_DPI="<Vtop__Dpi.h>"  -include Vtop__pch.h.slow -c Vtop___024root__0__Slow.cpp
+g++  -I. -MMD -I/home/student/oss-cad-suite/share/verilator/include -I/home/student/oss-cad-suite/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_DPI=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -DVM_PREFIX_INCLUDE="<Vtop.h>" -DVM_PREFIX=Vtop -DVM_PREFIX_INCLUDE_DPI="<Vtop__Dpi.h>"  -include Vtop__pch.h.slow -c Vtop__Syms__Slow.cpp
+g++    -rdynamic verilator.o verilated.o verilated_dpi.o verilated_vpi.o verilated_threads.o Vtop__ALL.a   -Wl,-rpath,/home/student/eda_venv/lib/python3.10/site-packages/cocotb/libs -L/home/student/eda_venv/lib/python3.10/site-packages/cocotb/libs -lcocotbvpi_verilator  -pthread -lpthread -latomic -ldl   -o Vtop
+rm Vtop__ALL.verilator_deplist.tmp
+make[1]: Leaving directory '/home/student/lpddr4_work/dv/unit/sim_build'
+rm -f results.xml
+COCOTB_TEST_MODULES=test_g2a_v1 COCOTB_TESTCASE=  COCOTB_TOPLEVEL=g2a_sim_top TOPLEVEL_LANG=verilog       \
+         sim_build/Vtop  -I/home/student/lpddr4_work/dv/unit/../../rtl --timing -Wno-WIDTHTRUNC -Wno-WIDTHEXPAND -GPOOL_LINES=4 -GCQ_DEPTH=4 +define+MUT_TRCD_MINUS1   
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/lib/x86_64-linux-gnu/libpython3.10.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '/home/student/eda_venv/lib/python3.10/site-packages/cocotb/simulator.cpython-310-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.10.19 interpreter at /home/student/eda_venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 202604
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /home/student/eda_venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Verilator version 5.055 devel
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_g2a_v1.test_b2b_8plus8_bursts (1/13)
+                                                            Push 4 consecutive row-hit WR then 4 consecutive row-hit RD -> verify 16-cycle b2b bursts.
+  1970.00ns WARNING  cocotb.regression                  test_g2a_v1.test_b2b_8plus8_bursts failed
+                                                        Traceback (most recent call last):
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 627, in test_b2b_8plus8_bursts
+                                                            tb.assert_clean_dfi()
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 579, in assert_clean_dfi
+                                                            assert not self.mon.timing_errors, f"DFI timing errors: {self.mon.timing_errors[:5]}"
+                                                        AssertionError: DFI timing errors: ['tRCD(WR) vio b0 c=80: 19<20']
+                                                        assert not ['tRCD(WR) vio b0 c=80: 19<20']
+                                                         +  where ['tRCD(WR) vio b0 c=80: 19<20'] = <test_g2a_v1.DFIMonitor object at 0x7a7267743370>.timing_errors
+                                                         +    where <test_g2a_v1.DFIMonitor object at 0x7a7267743370> = <test_g2a_v1.TB object at 0x7a7267743970>.mon
+  1970.00ns INFO     cocotb.regression                  running test_g2a_v1.test_simultaneous_accept_retire_and_pool_full (2/13)
+                                                            Fill pool to max capacity with stalled RREADY/BREADY, then stream 24 tx to stress credits.
+ 20010.00ns WARNING  cocotb.regression                  test_g2a_v1.test_simultaneous_accept_retire_and_pool_full failed
+                                                        Traceback (most recent call last):
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 677, in test_simultaneous_accept_retire_and_pool_full
+                                                            tb.assert_clean_dfi()
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 579, in assert_clean_dfi
+                                                            assert not self.mon.timing_errors, f"DFI timing errors: {self.mon.timing_errors[:5]}"
+                                                        AssertionError: DFI timing errors: ['tRCD(WR) vio b0 c=80: 19<20', 'tRCD(WR) vio b1 c=91: 19<20', 'tRCD(WR) vio b2 c=102: 19<20', 'tRCD(WR) vio b3 c=113: 19<20', 'tRCD(WR) vio b4 c=484: 19<20']
+                                                        assert not ['tRCD(WR) vio b0 c=80: 19<20', 'tRCD(WR) vio b1 c=91: 19<20', 'tRCD(WR) vio b2 c=102: 19<20', 'tRCD(WR) vio b3 c=113: 19<20', 'tRCD(WR) vio b4 c=484: 19<20', 'tRCD(WR) vio b5 c=582: 19<20', ...]
+                                                         +  where ['tRCD(WR) vio b0 c=80: 19<20', 'tRCD(WR) vio b1 c=91: 19<20', 'tRCD(WR) vio b2 c=102: 19<20', 'tRCD(WR) vio b3 c=113: 19<20', 'tRCD(WR) vio b4 c=484: 19<20', 'tRCD(WR) vio b5 c=582: 19<20', ...] = <test_g2a_v1.DFIMonitor object at 0x7a7267794640>.timing_errors
+                                                         +    where <test_g2a_v1.DFIMonitor object at 0x7a7267794640> = <test_g2a_v1.TB object at 0x7a72677945e0>.mon
+ 20010.00ns INFO     cocotb.regression                  running test_g2a_v1.test_aw_missing_w_hazard_and_no_deadlock (3/13)
+                                                            AW0 holds address A without WDATA: 2 younger AR(A) diff-IDs must NOT deadlock CQ_DEPTH=2!
+ 23940.00ns WARNING  cocotb.regression                  test_g2a_v1.test_aw_missing_w_hazard_and_no_deadlock failed
+                                                        Traceback (most recent call last):
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 723, in test_aw_missing_w_hazard_and_no_deadlock
+                                                            tb.assert_clean_dfi()
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 579, in assert_clean_dfi
+                                                            assert not self.mon.timing_errors, f"DFI timing errors: {self.mon.timing_errors[:5]}"
+                                                        AssertionError: DFI timing errors: ['tRCD(WR) vio b0 c=80: 19<20', 'tRCD(WR) vio b1 c=130: 19<20']
+                                                        assert not ['tRCD(WR) vio b0 c=80: 19<20', 'tRCD(WR) vio b1 c=130: 19<20']
+                                                         +  where ['tRCD(WR) vio b0 c=80: 19<20', 'tRCD(WR) vio b1 c=130: 19<20'] = <test_g2a_v1.DFIMonitor object at 0x7a7267794f40>.timing_errors
+                                                         +    where <test_g2a_v1.DFIMonitor object at 0x7a7267794f40> = <test_g2a_v1.TB object at 0x7a7267794ee0>.mon
+ 23940.00ns INFO     cocotb.regression                  running test_g2a_v1.test_simultaneous_aw_ar_and_dual_free_b_rlast (4/13)
+                                                            P0-1 & P0-2 directed tests:
+ 25820.00ns WARNING  cocotb.regression                  test_g2a_v1.test_simultaneous_aw_ar_and_dual_free_b_rlast failed
+                                                        Traceback (most recent call last):
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 796, in test_simultaneous_aw_ar_and_dual_free_b_rlast
+                                                            tb.assert_clean_dfi()
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 579, in assert_clean_dfi
+                                                            assert not self.mon.timing_errors, f"DFI timing errors: {self.mon.timing_errors[:5]}"
+                                                        AssertionError: DFI timing errors: ['tRCD(WR) vio b1 c=80: 19<20']
+                                                        assert not ['tRCD(WR) vio b1 c=80: 19<20']
+                                                         +  where ['tRCD(WR) vio b1 c=80: 19<20'] = <test_g2a_v1.DFIMonitor object at 0x7a7267795630>.timing_errors
+                                                         +    where <test_g2a_v1.DFIMonitor object at 0x7a7267795630> = <test_g2a_v1.TB object at 0x7a7267795570>.mon
+ 25820.00ns INFO     cocotb.regression                  running test_g2a_v1.test_good_err_good_same_id_ordering (5/13)
+                                                            P0-4 directed test: good -> error -> good on exact same ID returns OKAY, SLVERR, OKAY in order.
+ 28030.00ns WARNING  cocotb.regression                  test_g2a_v1.test_good_err_good_same_id_ordering failed
+                                                        Traceback (most recent call last):
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 835, in test_good_err_good_same_id_ordering
+                                                            tb.assert_clean_dfi()
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 579, in assert_clean_dfi
+                                                            assert not self.mon.timing_errors, f"DFI timing errors: {self.mon.timing_errors[:5]}"
+                                                        AssertionError: DFI timing errors: ['tRCD(WR) vio b0 c=84: 19<20', 'tRCD(WR) vio b1 c=123: 19<20']
+                                                        assert not ['tRCD(WR) vio b0 c=84: 19<20', 'tRCD(WR) vio b1 c=123: 19<20']
+                                                         +  where ['tRCD(WR) vio b0 c=84: 19<20', 'tRCD(WR) vio b1 c=123: 19<20'] = <test_g2a_v1.DFIMonitor object at 0x7a72677944f0>.timing_errors
+                                                         +    where <test_g2a_v1.DFIMonitor object at 0x7a72677944f0> = <test_g2a_v1.TB object at 0x7a7267794610>.mon
+ 28030.00ns INFO     cocotb.regression                  running test_g2a_v1.test_warm_reset_preserves_short_trefi (6/13)
+                                                            Verify warm reset preserves locked tREFI=180 (fires >=2 consecutive REFab in ~450 cycles).
+ 33180.00ns INFO     cocotb.g2a_sim_top                 PASS warm_reset_preserves_short_trefi: ref_cnt=3
+ 33180.00ns INFO     cocotb.regression                  test_g2a_v1.test_warm_reset_preserves_short_trefi passed
+ 33180.00ns INFO     cocotb.regression                  running test_g2a_v1.test_refab_under_long_axi_stall (7/13)
+                                                            Short tREFI=180 profile with independent DFI watchdog across RREADY=0, BREADY=0,
+ 44210.01ns WARNING  cocotb.regression                  test_g2a_v1.test_refab_under_long_axi_stall failed
+                                                        Traceback (most recent call last):
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 914, in test_refab_under_long_axi_stall
+                                                            tb.assert_clean_dfi()
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 579, in assert_clean_dfi
+                                                            assert not self.mon.timing_errors, f"DFI timing errors: {self.mon.timing_errors[:5]}"
+                                                        AssertionError: DFI timing errors: ['tRCD(WR) vio b0 c=80: 19<20', 'tRCD(WR) vio b1 c=560: 19<20', 'tRCD(WR) vio b2 c=1080: 19<20']
+                                                        assert not ['tRCD(WR) vio b0 c=80: 19<20', 'tRCD(WR) vio b1 c=560: 19<20', 'tRCD(WR) vio b2 c=1080: 19<20']
+                                                         +  where ['tRCD(WR) vio b0 c=80: 19<20', 'tRCD(WR) vio b1 c=560: 19<20', 'tRCD(WR) vio b2 c=1080: 19<20'] = <test_g2a_v1.DFIMonitor object at 0x7a7267796410>.timing_errors
+                                                         +    where <test_g2a_v1.DFIMonitor object at 0x7a7267796410> = <test_g2a_v1.TB object at 0x7a72677963b0>.mon
+ 44210.01ns INFO     cocotb.regression                  running test_g2a_v1.test_frfcfs_vs_fcfs_and_intrabank_fairness (8/13)
+                                                            Run all 4 public synthetic workloads comparing FCFS vs FR-FCFS, plus hit_cap fairness.
+ 49610.01ns WARNING  cocotb.regression                  test_g2a_v1.test_frfcfs_vs_fcfs_and_intrabank_fairness failed
+                                                        Traceback (most recent call last):
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 1068, in test_frfcfs_vs_fcfs_and_intrabank_fairness
+                                                            tb.assert_clean_dfi()
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 579, in assert_clean_dfi
+                                                            assert not self.mon.timing_errors, f"DFI timing errors: {self.mon.timing_errors[:5]}"
+                                                        AssertionError: DFI timing errors: ['tRCD(WR) vio b0 c=82: 19<20']
+                                                        assert not ['tRCD(WR) vio b0 c=82: 19<20']
+                                                         +  where ['tRCD(WR) vio b0 c=82: 19<20'] = <test_g2a_v1.DFIMonitor object at 0x7a7267796e60>.timing_errors
+                                                         +    where <test_g2a_v1.DFIMonitor object at 0x7a7267796e60> = <test_g2a_v1.TB object at 0x7a7267796e00>.mon
+ 49610.01ns INFO     cocotb.regression                  running test_g2a_v1.test_tfaw_boundary_profile (9/13)
+                                                            Profile tRRD=4, tFAW=100 where tFAW explicitly binds (even with 4-slot pool!).
+ 51550.01ns WARNING  cocotb.regression                  test_g2a_v1.test_tfaw_boundary_profile failed
+                                                        Traceback (most recent call last):
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 1182, in test_tfaw_boundary_profile
+                                                            tb.assert_clean_dfi()
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 579, in assert_clean_dfi
+                                                            assert not self.mon.timing_errors, f"DFI timing errors: {self.mon.timing_errors[:5]}"
+                                                        AssertionError: DFI timing errors: ['tRCD(WR) vio b0 c=64: 3<4', 'tRCD(WR) vio b1 c=74: 3<4', 'tRCD(WR) vio b2 c=84: 3<4', 'tRCD(WR) vio b3 c=94: 3<4', 'tRCD(WR) vio b4 c=164: 3<4']
+                                                        assert not ['tRCD(WR) vio b0 c=64: 3<4', 'tRCD(WR) vio b1 c=74: 3<4', 'tRCD(WR) vio b2 c=84: 3<4', 'tRCD(WR) vio b3 c=94: 3<4', 'tRCD(WR) vio b4 c=164: 3<4', 'tRCD(WR) vio b5 c=174: 3<4']
+                                                         +  where ['tRCD(WR) vio b0 c=64: 3<4', 'tRCD(WR) vio b1 c=74: 3<4', 'tRCD(WR) vio b2 c=84: 3<4', 'tRCD(WR) vio b3 c=94: 3<4', 'tRCD(WR) vio b4 c=164: 3<4', 'tRCD(WR) vio b5 c=174: 3<4'] = <test_g2a_v1.DFIMonitor object at 0x7a72677964d0>.timing_errors
+                                                         +    where <test_g2a_v1.DFIMonitor object at 0x7a72677964d0> = <test_g2a_v1.TB object at 0x7a72677967a0>.mon
+ 51550.01ns INFO     cocotb.regression                  running test_g2a_v1.test_hazards_same_id_and_slverr_stress (10/13)
+                                                            Test RAW/WAR/WAW, same-ID ordering, 256-beat SLVERR both directions, and byte masks.
+ 60950.01ns WARNING  cocotb.regression                  test_g2a_v1.test_hazards_same_id_and_slverr_stress failed
+                                                        Traceback (most recent call last):
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 1244, in test_hazards_same_id_and_slverr_stress
+                                                            tb.assert_clean_dfi()
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 579, in assert_clean_dfi
+                                                            assert not self.mon.timing_errors, f"DFI timing errors: {self.mon.timing_errors[:5]}"
+                                                        AssertionError: DFI timing errors: ['tRCD(WR) vio b2 c=80: 19<20']
+                                                        assert not ['tRCD(WR) vio b2 c=80: 19<20']
+                                                         +  where ['tRCD(WR) vio b2 c=80: 19<20'] = <test_g2a_v1.DFIMonitor object at 0x7a72677962f0>.timing_errors
+                                                         +    where <test_g2a_v1.DFIMonitor object at 0x7a72677962f0> = <test_g2a_v1.TB object at 0x7a72677958a0>.mon
+ 60950.01ns INFO     cocotb.regression                  running test_g2a_v1.test_error_wrap_18_same_id_ordering (11/13)
+                                                            Wrap-free dependency test (Codex catch):
+ 63590.01ns WARNING  cocotb.regression                  test_g2a_v1.test_error_wrap_18_same_id_ordering failed
+                                                        Traceback (most recent call last):
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 1289, in test_error_wrap_18_same_id_ordering
+                                                            tb.assert_clean_dfi()
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 579, in assert_clean_dfi
+                                                            assert not self.mon.timing_errors, f"DFI timing errors: {self.mon.timing_errors[:5]}"
+                                                        AssertionError: DFI timing errors: ['tRCD(WR) vio b0 c=195: 19<20']
+                                                        assert not ['tRCD(WR) vio b0 c=195: 19<20']
+                                                         +  where ['tRCD(WR) vio b0 c=195: 19<20'] = <test_g2a_v1.DFIMonitor object at 0x7a7267794610>.timing_errors
+                                                         +    where <test_g2a_v1.DFIMonitor object at 0x7a7267794610> = <test_g2a_v1.TB object at 0x7a72677956f0>.mon
+ 63590.01ns INFO     cocotb.regression                  running test_g2a_v1.test_ref_trefi_min_bound_and_progress (12/13)
+                                                            G2a-F1: Verify closed-form pre-lock tREFI check rejects livelock values (incl. 270, 280, N-1)
+ 73450.01ns WARNING  cocotb.regression                  test_g2a_v1.test_ref_trefi_min_bound_and_progress failed
+                                                        Traceback (most recent call last):
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 1354, in test_ref_trefi_min_bound_and_progress
+                                                            tb.assert_clean_dfi()
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 579, in assert_clean_dfi
+                                                            assert not self.mon.timing_errors, f"DFI timing errors: {self.mon.timing_errors[:5]}"
+                                                        AssertionError: DFI timing errors: ['tRCD(WR) vio b1 c=680: 19<20', 'tRCD(RD) vio b1 c=949: 19<20']
+                                                        assert not ['tRCD(WR) vio b1 c=680: 19<20', 'tRCD(RD) vio b1 c=949: 19<20']
+                                                         +  where ['tRCD(WR) vio b1 c=680: 19<20', 'tRCD(RD) vio b1 c=949: 19<20'] = <test_g2a_v1.DFIMonitor object at 0x7a72677e4070>.timing_errors
+                                                         +    where <test_g2a_v1.DFIMonitor object at 0x7a72677e4070> = <test_g2a_v1.TB object at 0x7a7267797fd0>.mon
+ 73450.01ns INFO     cocotb.regression                  running test_g2a_v1.test_slverr_stream_no_starvation (13/13)
+                                                            G2a-F2: Reproduces Codex continuous SLVERR stream on BOTH RD and WR channels
+ 79650.01ns WARNING  cocotb.regression                  test_g2a_v1.test_slverr_stream_no_starvation failed
+                                                        Traceback (most recent call last):
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 1501, in test_slverr_stream_no_starvation
+                                                            tb.assert_clean_dfi()
+                                                          File "/home/student/lpddr4_work/dv/unit/test_g2a_v1.py", line 579, in assert_clean_dfi
+                                                            assert not self.mon.timing_errors, f"DFI timing errors: {self.mon.timing_errors[:5]}"
+                                                        AssertionError: DFI timing errors: ['tRCD(WR) vio b1 c=80: 19<20', 'tRCD(WR) vio b1 c=231: 19<20', 'tRCD(WR) vio b1 c=332: 19<20']
+                                                        assert not ['tRCD(WR) vio b1 c=80: 19<20', 'tRCD(WR) vio b1 c=231: 19<20', 'tRCD(WR) vio b1 c=332: 19<20']
+                                                         +  where ['tRCD(WR) vio b1 c=80: 19<20', 'tRCD(WR) vio b1 c=231: 19<20', 'tRCD(WR) vio b1 c=332: 19<20'] = <test_g2a_v1.DFIMonitor object at 0x7a72677e4a60>.timing_errors
+                                                         +    where <test_g2a_v1.DFIMonitor object at 0x7a72677e4a60> = <test_g2a_v1.TB object at 0x7a72677e4a00>.mon
+ 79650.01ns INFO     cocotb.regression                  *******************************************************************************************************************
+                                                        ** TEST                                                       STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        *******************************************************************************************************************
+                                                        ** test_g2a_v1.test_b2b_8plus8_bursts                          FAIL        1970.00           0.01     223115.09  **
+                                                        ** test_g2a_v1.test_simultaneous_accept_retire_and_pool_full   FAIL       18040.00           0.05     334555.16  **
+                                                        ** test_g2a_v1.test_aw_missing_w_hazard_and_no_deadlock        FAIL        3930.00           0.01     325663.04  **
+                                                        ** test_g2a_v1.test_simultaneous_aw_ar_and_dual_free_b_rlast   FAIL        1880.00           0.01     293967.26  **
+                                                        ** test_g2a_v1.test_good_err_good_same_id_ordering             FAIL        2210.00           0.01     303288.55  **
+                                                        ** test_g2a_v1.test_warm_reset_preserves_short_trefi           PASS        5150.00           0.01     386247.05  **
+                                                        ** test_g2a_v1.test_refab_under_long_axi_stall                 FAIL       11030.00           0.03     393594.38  **
+                                                        ** test_g2a_v1.test_frfcfs_vs_fcfs_and_intrabank_fairness      FAIL        5400.00           0.02     224337.25  **
+                                                        ** test_g2a_v1.test_tfaw_boundary_profile                      FAIL        1940.00           0.01     260389.40  **
+                                                        ** test_g2a_v1.test_hazards_same_id_and_slverr_stress          FAIL        9400.00           0.03     296895.93  **
+                                                        ** test_g2a_v1.test_error_wrap_18_same_id_ordering             FAIL        2640.00           0.01     292113.05  **
+                                                        ** test_g2a_v1.test_ref_trefi_min_bound_and_progress           FAIL        9860.00           0.03     329098.62  **
+                                                        ** test_g2a_v1.test_slverr_stream_no_starvation                FAIL        6200.00           0.02     254900.58  **
+                                                        *******************************************************************************************************************
+                                                        ** TESTS=13 PASS=1 FAIL=12 SKIP=0                                         79650.01           0.26     304639.68  **
+                                                        *******************************************************************************************************************
+- Verilog $finish
+make: *** [/home/student/eda_venv/lib/python3.10/site-packages/cocotb_tools/makefiles/simulators/Makefile.verilator:74: results.xml] Error 12
+make: Leaving directory '/home/student/lpddr4_work/dv/unit'
+MUT_RC=2
