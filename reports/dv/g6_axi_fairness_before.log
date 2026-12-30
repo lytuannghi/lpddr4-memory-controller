@@ -1,0 +1,55 @@
+﻿make: Entering directory '/home/student/lpddr4_work/dv/unit'
+rm -f results.xml
+rm -f results.xml
+COCOTB_TEST_MODULES=test_axi_adm_fairness COCOTB_TESTCASE=  COCOTB_TOPLEVEL=g2a_sim_top TOPLEVEL_LANG=verilog       \
+         sim_build/Vtop  -I/home/student/lpddr4_work/dv/unit/../../rtl --timing -Wno-WIDTHTRUNC -Wno-WIDTHEXPAND -GPOOL_LINES=4 -GCQ_DEPTH=4    
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/lib/x86_64-linux-gnu/libpython3.10.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '/home/student/eda_venv/lib/python3.10/site-packages/cocotb/simulator.cpython-310-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.10.19 interpreter at /home/student/eda_venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 202604
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /home/student/eda_venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Verilator version 5.055 devel
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_axi_adm_fairness.test_axi_adm_r_fill_rready_alt_starvation (1/4)
+                                                            (a) AR fills 4-slot pool, then RREADY=1,0,1,0... for 20k CK with competing AWVALID=1.
+   400.00ns INFO     cocotb.g2a_sim_top                 INIT_DONE status=0x00000000
+200500.00ns INFO     cocotb.g2a_sim_top                 CASE_A_R_FILL_ALT rlast=1189 opp=1189 aw_cnt=0 ar_cnt=1189 max_aw_gap=1189
+200500.00ns WARNING  cocotb.regression                  test_axi_adm_fairness.test_axi_adm_r_fill_rready_alt_starvation failed
+                                                        Traceback (most recent call last):
+                                                          File "/home/student/lpddr4_work/dv/unit/test_axi_adm_fairness.py", line 173, in test_axi_adm_r_fill_rready_alt_starvation
+                                                            assert aw_cnt > 0, f"STARVATION: 0 AW admitted across {rlast_cnt} RLAST / {both_opp_cnt} opportunities!"
+                                                        AssertionError: STARVATION: 0 AW admitted across 1189 RLAST / 1189 opportunities!
+                                                        assert 0 > 0
+200500.00ns INFO     cocotb.regression                  running test_axi_adm_fairness.test_axi_adm_w_fill_bready_alt_starvation (2/4)
+                                                            (b) AW+W fills 4-slot pool, then BREADY=0,1,0,1... for 20k CK with competing ARVALID=1.
+200910.00ns INFO     cocotb.g2a_sim_top                 INIT_DONE status=0x00000000
+401000.00ns INFO     cocotb.g2a_sim_top                 CASE_B_W_FILL_ALT phase=0 b_hs=2364 opp=2364 aw_cnt=2364 ar_cnt=0 max_ar_gap=2364
+401000.00ns WARNING  cocotb.regression                  test_axi_adm_fairness.test_axi_adm_w_fill_bready_alt_starvation failed
+                                                        Traceback (most recent call last):
+                                                          File "/home/student/lpddr4_work/dv/unit/test_axi_adm_fairness.py", line 267, in test_axi_adm_w_fill_bready_alt_starvation
+                                                            assert ar_cnt > 0, f"STARVATION (phase={phase}): 0 AR admitted across {b_cnt} B / {both_opp_cnt} opportunities!"
+                                                        AssertionError: STARVATION (phase=0): 0 AR admitted across 2364 B / 2364 opportunities!
+                                                        assert 0 > 0
+401000.00ns INFO     cocotb.regression                  running test_axi_adm_fairness.test_axi_adm_single_requester_and_phases (3/4)
+                                                            (c) Single-requester AW-only & AR-only (no hang) + both RREADY/BREADY phases.
+401410.00ns INFO     cocotb.g2a_sim_top                 INIT_DONE status=0x00000000
+403650.00ns INFO     cocotb.g2a_sim_top                 SINGLE_REQ_PASS aw=8 ar=8
+403650.00ns INFO     cocotb.regression                  test_axi_adm_fairness.test_axi_adm_single_requester_and_phases passed
+403650.00ns INFO     cocotb.regression                  running test_axi_adm_fairness.test_axi_adm_backpressure_slverr_reset (4/4)
+                                                            (d) WVALID=0 gaps, SLVERR (LEN!=7) on both channels, and reset recovery.
+404060.00ns INFO     cocotb.g2a_sim_top                 INIT_DONE status=0x00000000
+404840.00ns INFO     cocotb.g2a_sim_top                 SLVERR_AND_RESET_PASS
+404840.00ns INFO     cocotb.regression                  test_axi_adm_fairness.test_axi_adm_backpressure_slverr_reset passed
+404840.00ns INFO     cocotb.regression                  *************************************************************************************************************************
+                                                        ** TEST                                                             STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        *************************************************************************************************************************
+                                                        ** test_axi_adm_fairness.test_axi_adm_r_fill_rready_alt_starvation   FAIL      200500.00           1.25     160727.04  **
+                                                        ** test_axi_adm_fairness.test_axi_adm_w_fill_bready_alt_starvation   FAIL      200500.00           1.22     164597.64  **
+                                                        ** test_axi_adm_fairness.test_axi_adm_single_requester_and_phases    PASS        2650.00           0.01     330730.30  **
+                                                        ** test_axi_adm_fairness.test_axi_adm_backpressure_slverr_reset      PASS        1190.00           0.00     336612.71  **
+                                                        *************************************************************************************************************************
+                                                        ** TESTS=4 PASS=2 FAIL=2 SKIP=0                                                404840.00           2.48     163298.42  **
+                                                        *************************************************************************************************************************
+- Verilog $finish
+make: Leaving directory '/home/student/lpddr4_work/dv/unit'

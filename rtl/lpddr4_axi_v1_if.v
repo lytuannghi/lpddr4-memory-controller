@@ -172,9 +172,12 @@ module lpddr4_axi_v1_if #(
     reg [2:0]        r_beat_q;
     reg [8:0]        r_err_left_q;
 
+    wire aw_can_accept = (aw_w_cnt < 3'd4) && (berr_cnt < 3'd4) && pool_has_free;
+    wire ar_can_accept = (rerr_cnt < 3'd4) && pool_has_free;
+
     // Mutually exclusive registered ready signals (no combo input->output path!)
-    assign s_axi_awready = !arb_prefer_ar_q && (aw_w_cnt < 3'd4) && (berr_cnt < 3'd4) && pool_has_free;
-    assign s_axi_arready =  arb_prefer_ar_q && (rerr_cnt < 3'd4) && pool_has_free;
+    assign s_axi_awready = !arb_prefer_ar_q && aw_can_accept;
+    assign s_axi_arready =  arb_prefer_ar_q && ar_can_accept;
 
     wire aw_fire       = s_axi_awvalid && s_axi_awready;
     wire ar_fire       = s_axi_arvalid && s_axi_arready;
@@ -333,8 +336,11 @@ module lpddr4_axi_v1_if #(
                 pool_wait_rerr[k] <= {RERR_DEPTH{1'b0}};
             end
         end else begin
-            // Strict alternating turn keeps AW and AR fair with zero combo path
-            arb_prefer_ar_q    <= ~arb_prefer_ar_q;
+            // Registered turn update on actual admission, or when an eligible slot goes unused
+            // (holds preference across pool-full stalls so periodic RREADY/BREADY phases cannot starve)
+            if (aw_fire)                             arb_prefer_ar_q <= 1'b1;
+            else if (ar_fire)                        arb_prefer_ar_q <= 1'b0;
+            else if (aw_can_accept || ar_can_accept) arb_prefer_ar_q <= ~arb_prefer_ar_q;
             if (b_good_launch)      b_prefer_good_q <= 1'b0;
             else if (berr_launch)   b_prefer_good_q <= 1'b1;
             if (r_good_launch)      r_prefer_good_q <= 1'b0;
