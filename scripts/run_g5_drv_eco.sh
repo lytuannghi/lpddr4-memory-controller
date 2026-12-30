@@ -13,6 +13,15 @@ ANT_ITER_BASE="${ANT_ITER_BASE:-10}"
 TO_STEP="${TO_STEP:-}"
 RUN_DIR="$RUNS_HOST/runs/$RUN_TAG"
 OUT_DIR="reports/pnr"
+[[ -n "$RUN_TAG" && "$RUN_TAG" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "ERROR: Invalid RUN_TAG=$RUN_TAG" >&2; exit 1; }
+if [ -e "$RUN_DIR" ]; then
+  if [ "${FORCE_CLEAN:-0}" = "1" ]; then
+    rm -rf "$RUN_DIR"
+  else
+    echo "ERROR: $RUN_DIR already exists! Refusing to reuse stale run (set FORCE_CLEAN=1 or new RUN_TAG)." >&2
+    exit 1
+  fi
+fi
 mkdir -p "$OUT_DIR" "$ECO_DIR"
 
 BASE_ODB="${BASE_ODB:-$RUNS_HOST/eco_g5_ant0/lpddr4_mc_top.odb}"
@@ -211,9 +220,7 @@ if via_hits: m["route__vias"] = int(via_hits[-1])
 dst_state.write_text(json.dumps(st, indent=2) + "\n")
 PY
 
-if [ -e "$RUN_DIR" ] && [ "${FORCE_CLEAN:-0}" = "1" ]; then
-  rm -rf "$RUN_DIR"
-fi
+# RUN_DIR already validated & cleaned (if FORCE_CLEAN=1) at script start
 
 OL_LOG="$RUNS_HOST/${RUN_TAG}_openlane.log"
 OL_RC=0
@@ -241,8 +248,10 @@ flow.start(**kw)
 
 echo "OPENLANE_RC=$OL_RC"
 tail -n 35 "$OL_LOG"
+[ "$OL_RC" -eq 0 ] || { echo "ERROR: OpenLane failed with OL_RC=$OL_RC" >&2; exit "$OL_RC"; }
 
 if [ -z "$TO_STEP" ]; then
+  [ -f "$RUN_DIR/final/metrics.json" ] || { echo "ERROR: Missing $RUN_DIR/final/metrics.json" >&2; exit 1; }
   echo "=== [4/4] EXTRACT SIGN-OFF REPORTS & 9-CORNER LIBERTY AUDIT ==="
   python3 scripts/extract_g5_reports.py "$RUN_DIR" "$OUT_DIR" "$OL_RC" "$RUN_TAG"
 fi

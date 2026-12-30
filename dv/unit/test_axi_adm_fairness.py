@@ -276,29 +276,30 @@ async def test_axi_adm_single_requester_and_phases(dut):
     dut.s_axi_bready.value = 1
     dut.s_axi_rready.value = 1
 
-    # AW-only: 8 writes, ARVALID=0
+    # AW-only: 8 writes (64 W beats), ARVALID=0
     aw_done = 0
-    w_beat = 0
+    w_hs = 0
     b_done = 0
     dut.s_axi_arvalid.value = 0
     for _ in range(1500):
         dut.s_axi_awvalid.value = 1 if aw_done < 8 else 0
         dut.s_axi_awid.value = aw_done % 8
         dut.s_axi_awaddr.value = 64 * aw_done
-        dut.s_axi_wvalid.value = 1 if b_done < 8 else 0
-        dut.s_axi_wlast.value = 1 if (w_beat == 7) else 0
+        dut.s_axi_wvalid.value = 1 if w_hs < 64 else 0
+        dut.s_axi_wlast.value = 1 if ((w_hs % 8) == 7) else 0
         await RisingEdge(dut.clk)
         if int(dut.s_axi_awvalid.value) and int(dut.s_axi_awready.value):
             aw_done += 1
         if int(dut.s_axi_wvalid.value) and int(dut.s_axi_wready.value):
-            w_beat = (w_beat + 1) % 8
+            w_hs += 1
         if int(dut.s_axi_bvalid.value) and int(dut.s_axi_bready.value):
+            assert int(dut.s_axi_bid.value) == (b_done % 8), f"BID mismatch: got {int(dut.s_axi_bid.value)} exp {b_done % 8}"
             b_done += 1
-        if b_done == 8:
+        if b_done == 8 and w_hs == 64:
             break
-    assert aw_done == 8 and b_done == 8, f"AW-only hang: aw={aw_done}, b={b_done}"
+    assert aw_done == 8 and w_hs == 64 and b_done == 8, f"AW-only mismatch: aw={aw_done} w={w_hs} b={b_done}"
 
-    # AR-only: 8 reads, AWVALID=0
+    # AR-only: 8 reads, AWVALID=0, WVALID=0
     ar_done = 0
     rlast_done = 0
     dut.s_axi_awvalid.value = 0
@@ -310,12 +311,14 @@ async def test_axi_adm_single_requester_and_phases(dut):
         await RisingEdge(dut.clk)
         if int(dut.s_axi_arvalid.value) and int(dut.s_axi_arready.value):
             ar_done += 1
-        if int(dut.s_axi_rvalid.value) and int(dut.s_axi_rready.value) and int(dut.s_axi_rlast.value):
-            rlast_done += 1
+        if int(dut.s_axi_rvalid.value) and int(dut.s_axi_rready.value):
+            assert int(dut.s_axi_rid.value) == (rlast_done % 8), f"RID mismatch: got {int(dut.s_axi_rid.value)} exp {rlast_done % 8}"
+            if int(dut.s_axi_rlast.value):
+                rlast_done += 1
         if rlast_done == 8:
             break
     assert ar_done == 8 and rlast_done == 8, f"AR-only hang: ar={ar_done}, rlast={rlast_done}"
-    dut._log.info(f"SINGLE_REQ_PASS aw={aw_done} ar={ar_done}")
+    dut._log.info(f"SINGLE_REQ_PASS aw={aw_done} w={w_hs} ar={ar_done}")
 
 
 @cocotb.test()
@@ -328,8 +331,10 @@ async def test_axi_adm_backpressure_slverr_reset(dut):
     # Send 1 illegal AW (awlen=0 -> SLVERR) and 1 illegal AR (arlen=3 -> SLVERR) simultaneously
     aw_err_seen = False
     ar_err_seen = False
+    w_err_hs = 0
     b_err_got = 0
     r_err_beats = 0
+    r_err_last = 0
     dut.s_axi_awvalid.value = 1
     dut.s_axi_awid.value = 3
     dut.s_axi_awaddr.value = 0x100
@@ -338,10 +343,15 @@ async def test_axi_adm_backpressure_slverr_reset(dut):
     dut.s_axi_arid.value = 4
     dut.s_axi_araddr.value = 0x200
     dut.s_axi_arlen.value = 3
+    dut.s_axi_wvalid.value = 0
+    dut.s_axi_wlast.value = 1
 
     for cyc in range(300):
-        dut.s_axi_wvalid.value = 1 if (cyc % 3 == 0) else 0
-        dut.s_axi_wlast.value = 1
+        # Delay WVALID by 2 cycles after start, then hold VALID=1 until exactly 1 W handshake
+        if w_err_hs == 0 and cyc >= 2:
+            dut.s_axi_wvalid.value = 1
+        else:
+            dut.s_axi_wvalid.value = 0
         await RisingEdge(dut.clk)
         if int(dut.s_axi_awvalid.value) and int(dut.s_axi_awready.value):
             aw_err_seen = True
@@ -349,21 +359,31 @@ async def test_axi_adm_backpressure_slverr_reset(dut):
         if int(dut.s_axi_arvalid.value) and int(dut.s_axi_arready.value):
             ar_err_seen = True
             dut.s_axi_arvalid.value = 0
+        if int(dut.s_axi_wvalid.value) and int(dut.s_axi_wready.value):
+            w_err_hs += 1
+            dut.s_axi_wvalid.value = 0
         if int(dut.s_axi_bvalid.value) and int(dut.s_axi_bready.value):
             assert int(dut.s_axi_bresp.value) == 2, f"Expected SLVERR(2), got {int(dut.s_axi_bresp.value)}"
+            assert int(dut.s_axi_bid.value) == 3, f"BID mismatch: got {int(dut.s_axi_bid.value)}"
             b_err_got += 1
         if int(dut.s_axi_rvalid.value) and int(dut.s_axi_rready.value):
             assert int(dut.s_axi_rresp.value) == 2, f"Expected SLVERR(2), got {int(dut.s_axi_rresp.value)}"
+            assert int(dut.s_axi_rid.value) == 4, f"RID mismatch: got {int(dut.s_axi_rid.value)}"
             r_err_beats += 1
-        if b_err_got == 1 and r_err_beats == 4:
+            if int(dut.s_axi_rlast.value):
+                r_err_last += 1
+        if b_err_got == 1 and r_err_beats == 4 and r_err_last == 1:
             break
-    assert aw_err_seen and ar_err_seen and b_err_got == 1 and r_err_beats == 4, (
-        f"SLVERR mismatch: aw={aw_err_seen} ar={ar_err_seen} b={b_err_got} r_beats={r_err_beats}"
+    assert aw_err_seen and ar_err_seen and w_err_hs == 1 and b_err_got == 1 and r_err_beats == 4 and r_err_last == 1, (
+        f"SLVERR mismatch: aw={aw_err_seen} ar={ar_err_seen} w={w_err_hs} b={b_err_got} r={r_err_beats} rlast={r_err_last}"
     )
 
-    # Reset recovery & verify normal legal traffic still works
+    # Reset recovery & verify normal legal traffic still works (stop WVALID after 8 beats)
     dut.por_rst_n.value = 0
     dut.warm_rst_n.value = 0
+    dut.s_axi_awvalid.value = 0
+    dut.s_axi_arvalid.value = 0
+    dut.s_axi_wvalid.value = 0
     for _ in range(4):
         await RisingEdge(dut.clk)
     dut.por_rst_n.value = 1
@@ -377,19 +397,20 @@ async def test_axi_adm_backpressure_slverr_reset(dut):
     dut.s_axi_awlen.value = 7
     dut.s_axi_awid.value = 1
     dut.s_axi_awaddr.value = 0
-    dut.s_axi_wvalid.value = 1
-    w_beat = 0
+    w_hs_rst = 0
     b_ok = 0
     for _ in range(500):
-        dut.s_axi_wlast.value = 1 if (w_beat == 7) else 0
+        dut.s_axi_wvalid.value = 1 if w_hs_rst < 8 else 0
+        dut.s_axi_wlast.value = 1 if (w_hs_rst == 7) else 0
         await RisingEdge(dut.clk)
         if int(dut.s_axi_awvalid.value) and int(dut.s_axi_awready.value):
             dut.s_axi_awvalid.value = 0
         if int(dut.s_axi_wvalid.value) and int(dut.s_axi_wready.value):
-            w_beat = (w_beat + 1) % 8
+            w_hs_rst += 1
         if int(dut.s_axi_bvalid.value) and int(dut.s_axi_bready.value):
             assert int(dut.s_axi_bresp.value) == 0
+            assert int(dut.s_axi_bid.value) == 1
             b_ok = 1
             break
-    assert b_ok == 1, "Reset recovery failed!"
+    assert b_ok == 1 and w_hs_rst == 8, f"Reset recovery failed: b={b_ok} w_hs={w_hs_rst}"
     dut._log.info("SLVERR_AND_RESET_PASS")

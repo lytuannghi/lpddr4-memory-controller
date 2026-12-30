@@ -2,9 +2,10 @@
 set -euo pipefail
 
 export PATH="$HOME/eda_venv/bin:$HOME/oss-cad-suite/bin:$PATH"
+RUNS_HOST="${RUNS_HOST:-$HOME/lpddr4_runs/g5_v2_gds}"
 RUN_TAG="${RUN_TAG:-g5_v2_p4c4_20mhz_ant0}"
-RUN_DIR="${RUN_DIR:-$HOME/lpddr4_runs/g5_v2_gds/runs/$RUN_TAG}"
-TMP_DIR="$HOME/lpddr4_runs/g5_v2_gds/gls_tmp"
+RUN_DIR="${RUN_DIR:-$RUNS_HOST/runs/$RUN_TAG}"
+TMP_DIR="${TMP_DIR:-$RUNS_HOST/gls_tmp}"
 OUT_DIR="reports/gls"
 PDK_V="$HOME/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog"
 POSTROUTE_NL="$RUN_DIR/final/nl/lpddr4_mc_top.nl.v"

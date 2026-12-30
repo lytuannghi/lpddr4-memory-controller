@@ -1,0 +1,16 @@
+# Normalize line endings across Windows & Linux without churning archived logs
+*.v    text eol=lf
+*.sv   text eol=lf
+*.vh   text eol=lf
+*.sh   text eol=lf
+*.py   text eol=lf
+*.sby  text eol=lf
+*.sdc  text eol=lf
+*.tcl  text eol=lf
+*.md   text eol=lf
+*.yml  text eol=lf
+*.yaml text eol=lf
+Makefile* text eol=lf
+
+# Preserve raw verification logs byte-for-byte
+*.log  -text

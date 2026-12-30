@@ -2,10 +2,19 @@
 set -euo pipefail
 
 export PATH="$HOME/eda_venv/bin:$HOME/oss-cad-suite/bin:$PATH"
-RUNS_HOST="$HOME/lpddr4_runs/g5_v2_gds"
-RUN_TAG="g5_v2_p4c4_20mhz_drv1"
+RUNS_HOST="${RUNS_HOST:-$HOME/lpddr4_runs/g5_v2_gds}"
+RUN_TAG="${RUN_TAG:-g5_v2_p4c4_20mhz_drv1}"
 RUN_DIR="$RUNS_HOST/runs/$RUN_TAG"
 OUT_DIR="reports/pnr"
+[[ -n "$RUN_TAG" && "$RUN_TAG" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "ERROR: Invalid RUN_TAG=$RUN_TAG" >&2; exit 1; }
+if [ -e "$RUN_DIR" ]; then
+  if [ "${FORCE_CLEAN:-0}" = "1" ]; then
+    rm -rf "$RUN_DIR"
+  else
+    echo "ERROR: $RUN_DIR already exists! Set FORCE_CLEAN=1 to overwrite." >&2
+    exit 1
+  fi
+fi
 mkdir -p "$OUT_DIR"
 
 echo "=== [1/4] LOCATE OR EXTRACT BASELINE SYNTH NL FOR LEC & RECORD RTL SHA-256 ==="
@@ -27,14 +36,7 @@ V2_RTL="rtl/lpddr4_addr_mapper.v rtl/lpddr4_apb_csr.v rtl/lpddr4_axi_v1_if.v rtl
 sha256sum rtl/lpddr4_mc_defs.vh $V2_RTL > "$OUT_DIR/g5_rtl_sha256.txt"
 
 echo "=== [2/4] RUN FULL OPENLANE 2.3.10 SIGN-OFF (g5_v2_p4c4_20mhz_drv1) ==="
-if [ -e "$RUN_DIR" ]; then
-  if [ "${FORCE_CLEAN:-0}" = "1" ]; then
-    rm -rf "$RUN_DIR"
-  else
-    echo "ERROR: $RUN_DIR already exists! Set FORCE_CLEAN=1 to overwrite." >&2
-    exit 1
-  fi
-fi
+# RUN_DIR already validated & cleaned (if FORCE_CLEAN=1) at script start
 OL_LOG="$RUNS_HOST/${RUN_TAG}_openlane.log"
 OL_RC=0
 docker run --rm \

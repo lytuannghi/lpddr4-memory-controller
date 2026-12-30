@@ -3,10 +3,11 @@ set -euo pipefail
 trap 'pkill -P $$ 2>/dev/null || true' EXIT
 
 export PATH="$HOME/eda_venv/bin:$HOME/oss-cad-suite/bin:$PATH"
+RUNS_HOST="${RUNS_HOST:-$HOME/lpddr4_runs/g5_v2_gds}"
 RUN_TAG="${RUN_TAG:-g5_v2_p4c4_20mhz_ant0}"
 SYNTH_RUN_TAG="${SYNTH_RUN_TAG:-g5_v2_p4c4_20mhz}"
-RUN_DIR="${RUN_DIR:-$HOME/lpddr4_runs/g5_v2_gds/runs/$RUN_TAG}"
-SYNTH_DIR="$HOME/lpddr4_runs/g5_v2_gds/runs/$SYNTH_RUN_TAG"
+RUN_DIR="${RUN_DIR:-$RUNS_HOST/runs/$RUN_TAG}"
+SYNTH_DIR="${SYNTH_DIR:-$RUNS_HOST/runs/$SYNTH_RUN_TAG}"
 OUT_DIR="reports/pnr"
 PDK_LIB="$HOME/.volare/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib"
 SYNTH_NL=$(ls -1 "$RUN_DIR"/*-yosys-synthesis/lpddr4_mc_top.nl.v 2>/dev/null | tail -n 1 || true)
@@ -14,7 +15,7 @@ if [ -z "$SYNTH_NL" ]; then
   SYNTH_NL=$(ls -1 "$SYNTH_DIR"/*-yosys-synthesis/lpddr4_mc_top.nl.v | tail -n 1)
 fi
 POSTROUTE_NL="$RUN_DIR/final/nl/lpddr4_mc_top.nl.v"
-TMP_DIR="$HOME/lpddr4_runs/g5_v2_gds/lec_cec_tmp"
+TMP_DIR="${TMP_DIR:-$RUNS_HOST/lec_cec_tmp}"
 mkdir -p "$OUT_DIR" "$TMP_DIR"
 
 V1_RTL="rtl/lpddr4_addr_mapper.v rtl/lpddr4_apb_csr.v rtl/lpddr4_axi_v1_if.v rtl/lpddr4_data_pool.v rtl/lpddr4_bank_queue.v rtl/lpddr4_timing_guard.v rtl/lpddr4_refresh_ctrl.v rtl/lpddr4_scheduler.v rtl/lpddr4_dfi_v1_if.v rtl/lpddr4_mc_top.v"

@@ -1,0 +1,49 @@
+name: LPDDR4 MC Lightweight CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  lint-and-hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check whitespace and public safety hygiene
+        run: |
+          git diff --check
+          python3 - <<'PY'
+          import pathlib, re, subprocess
+          tracked = subprocess.check_output(["git", "ls-files"], text=True).splitlines()
+          bad = [f for f in tracked if any(x in f.lower() for x in ["local_study", "local_private", ".docx", ".pdf", "dramsim3", "tcris1711"])]
+          assert not bad, f"Forbidden tracked files: {bad}"
+          rx = re.compile(r"tcris1711|-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}")
+          for f in tracked:
+              if f == ".github/workflows/ci.yml":
+                  continue
+              p = pathlib.Path(f)
+              if p.is_file() and rx.search(p.read_text(errors="ignore")):
+                  raise AssertionError(f"Sensitive pattern in {f}")
+          print(f"CI_PUBLIC_SAFETY_OK ({len(tracked)} tracked files)")
+          PY
+
+      - name: Python syntax & shell syntax checks
+        run: |
+          python3 -m py_compile dv/unit/*.py scripts/*.py
+          for f in scripts/*.sh flow/syn_lec/*.sh flow/gls/*.sh; do
+            bash -n "$f"
+          done
+
+      - name: Install Verilator & Icarus Verilog
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y iverilog verilator
+
+      - name: RTL Lint (Verilator -Wall & Icarus -Wall -g2005)
+        run: |
+          verilator --lint-only -Wall -Irtl -GPOOL_LINES=4 -GCQ_DEPTH=4 rtl/lpddr4_mc_top.v
+          iverilog -Wall -g2005 -Irtl -o /tmp/mc_lint.vvp rtl/*.v models/lpddr4_dram_model.v
+          rm -f /tmp/mc_lint.vvp

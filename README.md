@@ -13,7 +13,7 @@
       ┌────────────────────┐                        ┌────────────────────────┐
       │ lpddr4_axi_v1_if   │                        │    lpddr4_apb_csr      │
       │ (AW/W/B, AR/R,     │                        │ (Pre-lock min_tREFI &  │
-      │  256b SLVERR, ID)  │                        │  min_pb_period checks) │
+      │  1-256 beat SLVERR)│                        │  min_pb_period checks) │
       └─────────┬──────────┘                        └───────────┬────────────┘
                 │                                               │
                 ▼                                               │
@@ -42,7 +42,7 @@
 ```
 
 - **Logical `x32` Lockstep Memory Geometry:** `1` channel, `1` rank, `8` banks × `32,768` rows × `64` line-cols × `64 B/line` = `1 GiB` (`addr[29:0]`).
-- **`v1.0` Features (`d81d00a`):** 4 bijective address mappers (`RoBaCo`, `RoCoBa`, `RoBaCo-XOR`, `RoBaCo-XOR1`), APB3 lockable CSRs with warm-reset retention, Shared Data Pool (`p4_c4`) + global `RAW/WAR/WAW` serialization from `ACCEPT` (including incomplete `AW`), up to 256-beat `SLVERR` handling (`AWLEN`/`ARLEN` > `7` -> `SLVERR`), `FCFS` / `FR-FCFS` with `hit_cap` fairness, `REFab` hard deadline + closed-form `min_tREFI` pre-lock check.
+- **`v1.0` Features (`d81d00a`):** 4 bijective address mappers (`RoBaCo`, `RoCoBa`, `RoBaCo-XOR`, `RoBaCo-XOR1`), APB3 lockable CSRs with warm-reset retention, Shared Data Pool (`p4_c4`: `POOL_LINES=4, CQ_DEPTH=4`; note `lpddr4_mc_top.v` parameter default is `CQ_DEPTH=2`, overridden to `4` in all `p4_c4` DV and OpenLane sign-off builds) + global `RAW/WAR/WAW` serialization from `ACCEPT` (including incomplete `AW`), `1–256` beat `SLVERR` handling when `AWLEN`/`ARLEN != 7` (legal transfers are fixed `8×64`-bit), `FCFS` / `FR-FCFS` with `hit_cap` fairness, `REFab` hard deadline + closed-form `min_tREFI` pre-lock check.
 - **`v2.0` Features (`0x0002_0004`):**
   1. **G3a — Programmable Idle-Row Precharge Timeout `T`** (`CSR_POLICY_CFG_0=0x01C`, `CSR_PERF_IDLE_PRE_CNT=0x060`).
   2. **G3b — Write-Drain Threshold + `idle_drain`** (`CSR_POLICY_CFG_1=0x020`, `CSR_PERF_WR_DRAIN_CNT=0x064`) with `rd_turn_q` anti-starvation.

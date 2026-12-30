@@ -11,6 +11,15 @@ RUN_DIR="$RUNS_HOST/runs/$RUN_TAG"
 OUT_DIR="reports/pnr"
 MAX_ITERS="${MAX_ITERS:-8}"
 RESET_ECO="${RESET_ECO:-0}"
+[[ -n "$RUN_TAG" && "$RUN_TAG" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "ERROR: Invalid RUN_TAG=$RUN_TAG" >&2; exit 1; }
+if [ -e "$RUN_DIR" ]; then
+  if [ "${FORCE_CLEAN:-0}" = "1" ]; then
+    rm -rf "$RUN_DIR"
+  else
+    echo "ERROR: $RUN_DIR already exists! Refusing to overwrite (set FORCE_CLEAN=1)." >&2
+    exit 1
+  fi
+fi
 mkdir -p "$OUT_DIR" "$ECO_DIR"
 
 V1_RTL="rtl/lpddr4_addr_mapper.v rtl/lpddr4_apb_csr.v rtl/lpddr4_axi_v1_if.v rtl/lpddr4_data_pool.v rtl/lpddr4_bank_queue.v rtl/lpddr4_timing_guard.v rtl/lpddr4_refresh_ctrl.v rtl/lpddr4_scheduler.v rtl/lpddr4_dfi_v1_if.v rtl/lpddr4_mc_top.v"
@@ -27,14 +36,7 @@ if [ ! -f "$BASE_PRE_DRT_ODB" ] || [ ! -f "$BASE_POST_DRT_ODB" ] || [ ! -f "$BAS
   exit 1
 fi
 
-if [ -e "$RUN_DIR" ]; then
-  if [ "${FORCE_CLEAN:-0}" = "1" ]; then
-    rm -rf "$RUN_DIR"
-  else
-    echo "ERROR: $RUN_DIR already exists! Refusing to overwrite (set FORCE_CLEAN=1)." >&2
-    exit 1
-  fi
-fi
+# RUN_DIR already validated & cleaned (if FORCE_CLEAN=1) at script start
 
 echo "=== [2/4] RUN HYBRID ANTENNA-0 ECO LOOP (iter1: global GRT+DRT from r9/38/1; iter2+: incremental FIXED-wire DRT) ==="
 SUMMARY_LOG="$ECO_DIR/eco_summary.log"
@@ -229,6 +231,7 @@ flow.start(tag='$RUN_TAG', with_initial_state=init_st, frm='OpenROAD.CheckAntenn
 
 echo "OPENLANE_RC=$OL_RC"
 tail -n 35 "$OL_LOG"
+[ "$OL_RC" -eq 0 ] || { echo "ERROR: OpenLane failed with OL_RC=$OL_RC" >&2; exit "$OL_RC"; }
 
 if [ ! -f "$RUN_DIR/final/metrics.json" ]; then
   echo "ERROR: Missing $RUN_DIR/final/metrics.json (OL_RC=$OL_RC)" >&2

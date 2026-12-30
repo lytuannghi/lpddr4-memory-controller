@@ -1,0 +1,7 @@
+﻿BASH_SYNTAX_ALL_6=PASS
+NEG_TEST_1_STALE_RUN_DIR_RC=1
+ERROR: /tmp/g6_script_neg/runs_host/runs/drv_existing already exists! Refusing to reuse stale run (set FORCE_CLEAN=1 or new RUN_TAG).
+NEG_TEST_1_STALE_RUN_DIR=PASS
+NEG_TEST_2_DOCKER_37_WITH_TO_STEP_RC=37
+NEG_TEST_2_DOCKER_37_WITH_TO_STEP=PASS
+G6_SCRIPT_NEG_TESTS=PASS
