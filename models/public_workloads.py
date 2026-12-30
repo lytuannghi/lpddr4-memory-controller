@@ -195,3 +195,28 @@ GAP_WORKLOAD_REGISTRY = {
     "sparse_bank_conflict": gen_sparse_bank_conflict,
     "sparse_row_hit": gen_sparse_row_hit,
 }
+
+
+def gen_rw_turnaround_mix(count: int = 64, seed: int = 909) -> list[MemReq]:
+    """Clean-room alternating R/W workload across 4 open banks (row 0) stressing R2W/W2R turnaround."""
+    rng = random.Random(seed)
+    reqs: list[MemReq] = []
+    # Prime 4 banks x 4 cols so reads hit deterministic data on open rows
+    for b in range(4):
+        addr = (b << ROBACO_BANK_SHIFT)
+        reqs.append(MemReq(True, addr, b, _make_line(rng, addr, b)))
+    for i in range(4, count):
+        bank = i % 4
+        # Alternating 1R/1W across distinct columns so writes and reads compete without RAW hazard
+        is_wr = (i % 2) == 1
+        col = (2 + (i // 4) % 4) if is_wr else ((i // 4) % 2)
+        addr = (bank << ROBACO_BANK_SHIFT) | (col * LINE_BYTES)
+        rid = (i & 0x7) if is_wr else (8 + (i & 0x7))
+        data = _make_line(rng, addr, 300 + i) if is_wr else b""
+        reqs.append(MemReq(is_wr, addr, rid, data))
+    return reqs
+
+
+G3B_WORKLOAD_REGISTRY = {
+    "rw_turnaround_mix": gen_rw_turnaround_mix,
+}

@@ -20,6 +20,11 @@ module lpddr4_scheduler #(
     input  wire [3:0]                  cfg_hit_cap,
     input  wire [1:0]                  cfg_row_policy,
     input  wire [11:0]                 cfg_idle_timeout,
+    input  wire [3:0]                  cfg_wr_hi_wm,
+    input  wire [3:0]                  cfg_wr_lo_wm,
+    input  wire                        cfg_idle_drain_en,
+    input  wire [3:0]                  cfg_wr_drain_cap,
+    input  wire [7:0]                  cfg_wr_starve_cap,
 
     // Refresh interface
     input  wire                        ref_quiesce,
@@ -70,15 +75,31 @@ module lpddr4_scheduler #(
     output reg                         perf_ev_row_hit,
     output reg                         perf_ev_row_miss,
     output reg                         perf_ev_row_empty,
-    output reg                         perf_ev_idle_pre
+    output reg                         perf_ev_idle_pre,
+    output reg                         perf_ev_wr_drain
 );
     // Avoid unused warnings on CQ_DEPTH/bq_* if needed
     reg [2:0]  rr_ptr_q;
     reg [3:0]  hit_streak_q [0:7];
     reg [11:0] idle_cnt_q   [0:7];
 
+    // Write-drain policy state (active only in FR-FCFS when hi_wm!=0 or idle_drain_en==1)
+    reg        wr_drain_q;
+    reg        wr_drain_rescue_q;
+    reg        rd_turn_q;
+    reg [3:0]  drain_wr_cnt_q;
+    reg [3:0]  rd_turn_cnt_q;
+    reg [7:0]  rd_since_wr_q;
+    reg [5:0]  wr_idle_hold_q;
+
     wire        idle_en         = (cfg_row_policy == `ROW_POLICY_TIMEOUT) && (cfg_idle_timeout != 12'd0);
     wire [11:0] eff_idle_thresh = (cfg_idle_timeout >= 12'd2) ? (cfg_idle_timeout - 12'd2) : 12'd0;
+
+    wire        wr_thresh_en    = (cfg_wr_hi_wm != 4'd0);
+    wire        wd_active       = cfg_sched_frfcfs && (wr_thresh_en || cfg_idle_drain_en);
+    wire [3:0]  eff_lo_wm       = wr_thresh_en ? ((cfg_wr_lo_wm < cfg_wr_hi_wm) ? cfg_wr_lo_wm : (cfg_wr_hi_wm - 4'd1)) : 4'd0;
+    wire [3:0]  eff_drain_cap   = (cfg_wr_drain_cap  == 4'd0) ? 4'd4  : cfg_wr_drain_cap;
+    wire [7:0]  eff_starve_cap  = (cfg_wr_starve_cap == 8'd0) ? 8'd16 : cfg_wr_starve_cap;
 
     // Helper unpack arrays
     wire [14:0] b_row [0:7];
@@ -100,6 +121,33 @@ module lpddr4_scheduler #(
         end
     endgenerate
 
+    // Pool-level ready-write accounting (strictly excludes incomplete AW and issued WR awaiting B)
+    reg [3:0] ready_wr_cnt;
+    reg       any_unblk_ready_wr;
+    reg       wr_blocks_rd;
+    integer wi;
+    always @(*) begin
+        ready_wr_cnt       = 4'd0;
+        any_unblk_ready_wr = 1'b0;
+        wr_blocks_rd       = 1'b0;
+        for (wi = 0; wi < POOL_LINES; wi = wi + 1) begin
+            if (slot_valid[wi] && slot_is_wr[wi] && slot_wdata_ready[wi] && !slot_issued[wi] && !slot_done[wi]) begin
+                ready_wr_cnt = ready_wr_cnt + 4'd1;
+                if (!slot_hazard_blk[wi] && !(cas_deq_fire && (wi[SLOT_W-1:0] == cmd_slot))) begin
+                    any_unblk_ready_wr = 1'b1;
+                end
+            end
+            if (slot_valid[wi] && !slot_is_wr[wi] && !slot_issued[wi] && !slot_done[wi] && slot_hazard_blk[wi]) begin
+                wr_blocks_rd = 1'b1;
+            end
+        end
+    end
+
+    wire       wr_cas_fired      = cmd_fire && (cmd_type == `DFI_CMD_WR);
+    wire       rd_cas_fired      = cmd_fire && (cmd_type == `DFI_CMD_RD);
+    wire [3:0] post_ready_wr_cnt = (wr_cas_fired && (ready_wr_cnt > 4'd0)) ? (ready_wr_cnt - 4'd1) : ready_wr_cnt;
+    wire       pool_all_valid    = &slot_valid;
+
     // Per-bank candidate selection from bank_queue
     reg        bk_has_cand      [0:7];
     reg        bk_cand_hit      [0:7];
@@ -108,10 +156,27 @@ module lpddr4_scheduler #(
     reg        bk_has_ready_hit [0:7];
     reg [SLOT_W-1:0] bk_cand_slot [0:7];
 
+    // Direction-separated per-bank candidates (used when wd_active == 1)
+    reg        bk_rd_has        [0:7];
+    reg        bk_rd_hit        [0:7];
+    reg        bk_rd_miss       [0:7];
+    reg        bk_rd_emp        [0:7];
+    reg [SLOT_W-1:0] bk_rd_slot [0:7];
+    reg        bk_wr_has        [0:7];
+    reg        bk_wr_hit        [0:7];
+    reg        bk_wr_miss       [0:7];
+    reg        bk_wr_emp        [0:7];
+    reg [SLOT_W-1:0] bk_wr_slot [0:7];
+    reg        has_elig_rd;
+    reg        has_elig_wr;
+
     integer b, e, p, q, off, rp;
     reg [2:0] bi;
     reg [SLOT_W-1:0] ent_slot, cand_ent_slot, old_slot, hit_slot;
+    reg [SLOT_W-1:0] rd_old_slot, rd_hit_slot, wr_old_slot, wr_hit_slot;
     reg found_old, found_hit, force_miss;
+    reg found_rd_old, found_rd_hit, force_miss_rd;
+    reg found_wr_old, found_wr_hit, force_miss_wr;
     reg [SLOT_W-1:0] cas_slot, act_slot, pre_slot;
     reg        cas_ok, act_ok, pre_ok, idle_pre_ok;
     reg [2:0]  cas_bank, act_bank, pre_bank, idle_pre_bank;
@@ -120,14 +185,26 @@ module lpddr4_scheduler #(
     reg        sel_is_older;
 
     always @(*) begin
-        e          = 0;
-        rp         = 0;
-        found_old  = 1'b0;
-        found_hit  = 1'b0;
-        old_slot   = {SLOT_W{1'b0}};
-        hit_slot   = {SLOT_W{1'b0}};
-        ent_slot   = {SLOT_W{1'b0}};
-        force_miss = 1'b0;
+        e             = 0;
+        rp            = 0;
+        found_old     = 1'b0;
+        found_hit     = 1'b0;
+        old_slot      = {SLOT_W{1'b0}};
+        hit_slot      = {SLOT_W{1'b0}};
+        ent_slot      = {SLOT_W{1'b0}};
+        force_miss    = 1'b0;
+        found_rd_old  = 1'b0;
+        found_rd_hit  = 1'b0;
+        rd_old_slot   = {SLOT_W{1'b0}};
+        rd_hit_slot   = {SLOT_W{1'b0}};
+        force_miss_rd = 1'b0;
+        found_wr_old  = 1'b0;
+        found_wr_hit  = 1'b0;
+        wr_old_slot   = {SLOT_W{1'b0}};
+        wr_hit_slot   = {SLOT_W{1'b0}};
+        force_miss_wr = 1'b0;
+        has_elig_rd   = 1'b0;
+        has_elig_wr   = 1'b0;
         // Determine per-bank selected candidate (head oldest non-hazard, or hit unless hit_cap triggers)
         for (b = 0; b < 8; b = b + 1) begin
             bk_has_ready_hit[b] = 1'b0;
@@ -139,10 +216,18 @@ module lpddr4_scheduler #(
                 end
             end
 
-            found_old = 1'b0;
-            found_hit = 1'b0;
-            old_slot  = {SLOT_W{1'b0}};
-            hit_slot  = {SLOT_W{1'b0}};
+            found_old    = 1'b0;
+            found_hit    = 1'b0;
+            old_slot     = {SLOT_W{1'b0}};
+            hit_slot     = {SLOT_W{1'b0}};
+            found_rd_old = 1'b0;
+            found_rd_hit = 1'b0;
+            rd_old_slot  = {SLOT_W{1'b0}};
+            rd_hit_slot  = {SLOT_W{1'b0}};
+            found_wr_old = 1'b0;
+            found_wr_hit = 1'b0;
+            wr_old_slot  = {SLOT_W{1'b0}};
+            wr_hit_slot  = {SLOT_W{1'b0}};
             for (e = 0; e < CQ_DEPTH; e = e + 1) begin
                 if (bq_valid_flat[b*CQ_DEPTH + e]) begin
                     ent_slot = bq_slot_flat[(b*CQ_DEPTH + e)*SLOT_W +: SLOT_W];
@@ -154,6 +239,27 @@ module lpddr4_scheduler #(
                         if (cfg_sched_frfcfs && !found_hit && bank_open[b] && (s_row[ent_slot] == b_row[b])) begin
                             found_hit = 1'b1;
                             hit_slot  = ent_slot;
+                        end
+                        if (!(cas_deq_fire && (ent_slot == cmd_slot))) begin
+                            if (!slot_is_wr[ent_slot]) begin
+                                if (!found_rd_old) begin
+                                    found_rd_old = 1'b1;
+                                    rd_old_slot  = ent_slot;
+                                end
+                                if (!found_rd_hit && bank_open[b] && (s_row[ent_slot] == b_row[b])) begin
+                                    found_rd_hit = 1'b1;
+                                    rd_hit_slot  = ent_slot;
+                                end
+                            end else begin
+                                if (!found_wr_old) begin
+                                    found_wr_old = 1'b1;
+                                    wr_old_slot  = ent_slot;
+                                end
+                                if (!found_wr_hit && bank_open[b] && (s_row[ent_slot] == b_row[b])) begin
+                                    found_wr_hit = 1'b1;
+                                    wr_hit_slot  = ent_slot;
+                                end
+                            end
                         end
                     end
                 end
@@ -182,8 +288,60 @@ module lpddr4_scheduler #(
                     bk_cand_miss[b] = 1'b1;
                 end
             end
+
+            // Direction-separated RD candidate
+            force_miss_rd = (cfg_hit_cap != 4'd0) &&
+                            (hit_streak_q[b] >= cfg_hit_cap) &&
+                            found_rd_old && bank_open[b] && (s_row[rd_old_slot] != b_row[b]);
+            bk_rd_has[b]  = found_rd_old;
+            bk_rd_hit[b]  = 1'b0;
+            bk_rd_miss[b] = 1'b0;
+            bk_rd_emp[b]  = 1'b0;
+            bk_rd_slot[b] = rd_old_slot;
+            if (found_rd_old) begin
+                has_elig_rd = 1'b1;
+                if (found_rd_hit && !force_miss_rd) begin
+                    bk_rd_slot[b] = rd_hit_slot;
+                    bk_rd_hit[b]  = 1'b1;
+                end else if (!bank_open[b]) begin
+                    bk_rd_emp[b]  = 1'b1;
+                end else if (s_row[rd_old_slot] == b_row[b]) begin
+                    bk_rd_hit[b]  = 1'b1;
+                end else begin
+                    bk_rd_miss[b] = 1'b1;
+                end
+            end
+
+            // Direction-separated WR candidate
+            force_miss_wr = (cfg_hit_cap != 4'd0) &&
+                            (hit_streak_q[b] >= cfg_hit_cap) &&
+                            found_wr_old && bank_open[b] && (s_row[wr_old_slot] != b_row[b]);
+            bk_wr_has[b]  = found_wr_old;
+            bk_wr_hit[b]  = 1'b0;
+            bk_wr_miss[b] = 1'b0;
+            bk_wr_emp[b]  = 1'b0;
+            bk_wr_slot[b] = wr_old_slot;
+            if (found_wr_old) begin
+                has_elig_wr = 1'b1;
+                if (found_wr_hit && !force_miss_wr) begin
+                    bk_wr_slot[b] = wr_hit_slot;
+                    bk_wr_hit[b]  = 1'b1;
+                end else if (!bank_open[b]) begin
+                    bk_wr_emp[b]  = 1'b1;
+                end else if (s_row[wr_old_slot] == b_row[b]) begin
+                    bk_wr_hit[b]  = 1'b1;
+                end else begin
+                    bk_wr_miss[b] = 1'b1;
+                end
+            end
         end
     end
+
+    // Turnaround holdoff & fallback decisions (wd_active only)
+    wire wr_idle_allow = cfg_idle_drain_en || wr_blocks_rd || pool_all_valid || (wr_idle_hold_q >= 6'd32);
+    wire prefer_wr     = wr_drain_q && has_elig_wr && dfi_wr_fifo_room;
+    wire prefer_rd     = !prefer_wr && has_elig_rd && dfi_rd_fifo_room;
+    wire allow_wr_cmd  = prefer_wr || (!prefer_rd && wr_idle_allow);
 
     // Stage-1 combinational next-command candidates (gated by !cmd_fire)
     reg              nxt_cmd_fire;
@@ -199,6 +357,7 @@ module lpddr4_scheduler #(
     reg              nxt_ev_miss;
     reg              nxt_ev_empty;
     reg              nxt_ev_idle_pre;
+    reg              nxt_ev_wr_drain;
 
     always @(*) begin
         // Default outputs (incl. all temp vars to guarantee zero Yosys proc_dlatch!)
@@ -221,6 +380,7 @@ module lpddr4_scheduler #(
         nxt_ev_miss       = 1'b0;
         nxt_ev_empty      = 1'b0;
         nxt_ev_idle_pre   = 1'b0;
+        nxt_ev_wr_drain   = 1'b0;
 
         // Collect best CAS / ACT / PRE / idle-timeout PRE candidate
         cas_ok = 1'b0; cas_bank = 3'd0; cas_slot = {SLOT_W{1'b0}}; cas_is_wr = 1'b0;
@@ -259,8 +419,8 @@ module lpddr4_scheduler #(
                     end
                 end
             end
-        end else begin
-            // FR-FCFS: round-robin across 8 banks for CAS, then ACT, then PRE
+        end else if (!wd_active) begin
+            // FR-FCFS (G3a baseline): round-robin across 8 banks for CAS, then ACT, then PRE
             for (off = 0; off < 8; off = off + 1) begin
                 bi = rr_ptr_q + off[2:0];
                 if (!cas_ok && bk_has_cand[bi] && bk_cand_hit[bi]) begin
@@ -283,6 +443,101 @@ module lpddr4_scheduler #(
                     pre_ok   = 1'b1;
                     pre_bank = bi[2:0];
                     pre_slot = bk_cand_slot[bi];
+                end
+            end
+        end else if (prefer_wr) begin
+            // Write-drain preferred: hold off RD CAS so t_r2w counts down cleanly without reload
+            for (off = 0; off < 8; off = off + 1) begin
+                bi = rr_ptr_q + off[2:0];
+                if (!cas_ok && bk_wr_has[bi] && bk_wr_hit[bi] && can_wr[bi] && dfi_wr_fifo_room) begin
+                    cas_ok    = 1'b1;
+                    cas_bank  = bi[2:0];
+                    cas_slot  = bk_wr_slot[bi];
+                    cas_is_wr = 1'b1;
+                end
+                if (!act_ok && bk_wr_has[bi] && bk_wr_emp[bi] && can_act[bi]) begin
+                    act_ok     = 1'b1;
+                    act_bank   = bi[2:0];
+                    act_slot   = bk_wr_slot[bi];
+                    act_is_emp = 1'b1;
+                end
+                if (!pre_ok && bk_wr_has[bi] && bk_wr_miss[bi] && can_pre[bi]) begin
+                    pre_ok   = 1'b1;
+                    pre_bank = bi[2:0];
+                    pre_slot = bk_wr_slot[bi];
+                end
+            end
+            // Background RD ACT/PRE only on banks with no eligible WR
+            if (!cas_ok && !act_ok && !pre_ok) begin
+                for (off = 0; off < 8; off = off + 1) begin
+                    bi = rr_ptr_q + off[2:0];
+                    if (!act_ok && !bk_wr_has[bi] && bk_rd_has[bi] && bk_rd_emp[bi] && can_act[bi]) begin
+                        act_ok     = 1'b1;
+                        act_bank   = bi[2:0];
+                        act_slot   = bk_rd_slot[bi];
+                        act_is_emp = 1'b1;
+                    end
+                    if (!pre_ok && !bk_wr_has[bi] && bk_rd_has[bi] && bk_rd_miss[bi] && can_pre[bi]) begin
+                        pre_ok   = 1'b1;
+                        pre_bank = bi[2:0];
+                        pre_slot = bk_rd_slot[bi];
+                    end
+                end
+            end
+        end else if (prefer_rd) begin
+            // Read preferred: hold off WR CAS so t_w2r counts down cleanly without reload
+            for (off = 0; off < 8; off = off + 1) begin
+                bi = rr_ptr_q + off[2:0];
+                if (!cas_ok && bk_rd_has[bi] && bk_rd_hit[bi] && can_rd[bi] && dfi_rd_fifo_room) begin
+                    cas_ok    = 1'b1;
+                    cas_bank  = bi[2:0];
+                    cas_slot  = bk_rd_slot[bi];
+                    cas_is_wr = 1'b0;
+                end
+                if (!act_ok && bk_rd_has[bi] && bk_rd_emp[bi] && can_act[bi]) begin
+                    act_ok     = 1'b1;
+                    act_bank   = bi[2:0];
+                    act_slot   = bk_rd_slot[bi];
+                    act_is_emp = 1'b1;
+                end
+                if (!pre_ok && bk_rd_has[bi] && bk_rd_miss[bi] && can_pre[bi]) begin
+                    pre_ok   = 1'b1;
+                    pre_bank = bi[2:0];
+                    pre_slot = bk_rd_slot[bi];
+                end
+            end
+            // Background WR ACT on closed banks with no eligible RD when draining or idle_drain enabled
+            if (!cas_ok && !act_ok && !pre_ok && (cfg_idle_drain_en || wr_drain_q)) begin
+                for (off = 0; off < 8; off = off + 1) begin
+                    bi = rr_ptr_q + off[2:0];
+                    if (!act_ok && !bank_open[bi] && !bk_rd_has[bi] && bk_wr_has[bi] && bk_wr_emp[bi] && can_act[bi]) begin
+                        act_ok     = 1'b1;
+                        act_bank   = bi[2:0];
+                        act_slot   = bk_wr_slot[bi];
+                        act_is_emp = 1'b1;
+                    end
+                end
+            end
+        end else if (allow_wr_cmd) begin
+            // No preferred direction active (e.g. only WR eligible, or RD FIFO full fallback)
+            for (off = 0; off < 8; off = off + 1) begin
+                bi = rr_ptr_q + off[2:0];
+                if (!cas_ok && bk_wr_has[bi] && bk_wr_hit[bi] && can_wr[bi] && dfi_wr_fifo_room) begin
+                    cas_ok    = 1'b1;
+                    cas_bank  = bi[2:0];
+                    cas_slot  = bk_wr_slot[bi];
+                    cas_is_wr = 1'b1;
+                end
+                if (!act_ok && bk_wr_has[bi] && bk_wr_emp[bi] && can_act[bi]) begin
+                    act_ok     = 1'b1;
+                    act_bank   = bi[2:0];
+                    act_slot   = bk_wr_slot[bi];
+                    act_is_emp = 1'b1;
+                end
+                if (!pre_ok && bk_wr_has[bi] && bk_wr_miss[bi] && can_pre[bi]) begin
+                    pre_ok   = 1'b1;
+                    pre_bank = bi[2:0];
+                    pre_slot = bk_wr_slot[bi];
                 end
             end
         end
@@ -318,6 +573,9 @@ module lpddr4_scheduler #(
                     nxt_cmd_col      = s_col[cas_slot];
                     nxt_cmd_slot     = cas_slot;
                     nxt_cas_deq_fire = 1'b1;
+                    if (cas_is_wr && wd_active && (wr_drain_q || (cfg_idle_drain_en && !has_elig_rd))) begin
+                        nxt_ev_wr_drain = 1'b1;
+                    end
                     if (!slot_classified[cas_slot]) begin
                         nxt_classify_fire = 1'b1;
                         nxt_classify_slot = cas_slot;
@@ -357,6 +615,11 @@ module lpddr4_scheduler #(
         end
     end
 
+    wire [3:0] nxt_drain_cnt   = (wr_cas_fired && (drain_wr_cnt_q < 4'd15)) ? (drain_wr_cnt_q + 4'd1) : drain_wr_cnt_q;
+    wire [3:0] nxt_rd_turn_cnt = (rd_cas_fired && (rd_turn_cnt_q  < 4'd15)) ? (rd_turn_cnt_q  + 4'd1) : rd_turn_cnt_q;
+    wire [7:0] nxt_rd_since_wr = (rd_cas_fired && (rd_since_wr_q  < 8'hFF)) ? (rd_since_wr_q  + 8'd1) : rd_since_wr_q;
+    wire       rd_turn_done    = !rd_turn_q || !has_elig_rd || (nxt_rd_turn_cnt >= eff_drain_cap);
+
     integer hb;
     always @(posedge clk) begin
         if (!rst_n) begin
@@ -374,6 +637,14 @@ module lpddr4_scheduler #(
             perf_ev_row_miss  <= 1'b0;
             perf_ev_row_empty <= 1'b0;
             perf_ev_idle_pre  <= 1'b0;
+            perf_ev_wr_drain  <= 1'b0;
+            wr_drain_q        <= 1'b0;
+            wr_drain_rescue_q <= 1'b0;
+            rd_turn_q         <= 1'b0;
+            drain_wr_cnt_q    <= 4'd0;
+            rd_turn_cnt_q     <= 4'd0;
+            rd_since_wr_q     <= 8'd0;
+            wr_idle_hold_q    <= 6'd0;
             for (hb = 0; hb < 8; hb = hb + 1) begin
                 hit_streak_q[hb] <= 4'd0;
                 idle_cnt_q[hb]   <= 12'd0;
@@ -393,6 +664,90 @@ module lpddr4_scheduler #(
             perf_ev_row_miss  <= nxt_ev_miss;
             perf_ev_row_empty <= nxt_ev_empty;
             perf_ev_idle_pre  <= nxt_ev_idle_pre;
+            perf_ev_wr_drain  <= nxt_ev_wr_drain;
+
+            // Write-drain state machine (cleared when disabled or in FCFS mode)
+            if (!wd_active) begin
+                wr_drain_q        <= 1'b0;
+                wr_drain_rescue_q <= 1'b0;
+                rd_turn_q         <= 1'b0;
+                drain_wr_cnt_q    <= 4'd0;
+                rd_turn_cnt_q     <= 4'd0;
+                rd_since_wr_q     <= 8'd0;
+                wr_idle_hold_q    <= 6'd0;
+            end else begin
+                // Lone-write hold counter when idle_drain is OFF (prevents instant drain while avoiding starvation)
+                if (wr_cas_fired || !has_elig_wr || has_elig_rd || wr_drain_q) begin
+                    wr_idle_hold_q <= 6'd0;
+                end else if (!cfg_idle_drain_en && !wr_blocks_rd && !pool_all_valid && !ref_quiesce &&
+                             (wr_idle_hold_q < 6'd32)) begin
+                    wr_idle_hold_q <= wr_idle_hold_q + 6'd1;
+                end
+
+                // Continuous-read starvation counter (counts RD CAS while an unblocked ready WR waits)
+                if (wr_cas_fired || !any_unblk_ready_wr) begin
+                    rd_since_wr_q <= 8'd0;
+                end else if (rd_cas_fired && any_unblk_ready_wr && (rd_since_wr_q < 8'hFF)) begin
+                    rd_since_wr_q <= rd_since_wr_q + 8'd1;
+                end
+
+                if (wr_drain_q) begin
+                    if (!any_unblk_ready_wr) begin
+                        wr_drain_q        <= 1'b0;
+                        wr_drain_rescue_q <= 1'b0;
+                        drain_wr_cnt_q    <= 4'd0;
+                        if (has_elig_rd) begin
+                            rd_turn_q     <= 1'b1;
+                            rd_turn_cnt_q <= 4'd0;
+                        end
+                    end else if (wr_drain_rescue_q && wr_cas_fired &&
+                                 !(wr_thresh_en && (post_ready_wr_cnt >= cfg_wr_hi_wm))) begin
+                        wr_drain_q        <= 1'b0;
+                        wr_drain_rescue_q <= 1'b0;
+                        drain_wr_cnt_q    <= 4'd0;
+                        if (has_elig_rd) begin
+                            rd_turn_q     <= 1'b1;
+                            rd_turn_cnt_q <= 4'd0;
+                        end
+                    end else if (!wr_drain_rescue_q && wr_thresh_en && (post_ready_wr_cnt <= eff_lo_wm)) begin
+                        wr_drain_q        <= 1'b0;
+                        wr_drain_rescue_q <= 1'b0;
+                        drain_wr_cnt_q    <= 4'd0;
+                        if (has_elig_rd) begin
+                            rd_turn_q     <= 1'b1;
+                            rd_turn_cnt_q <= 4'd0;
+                        end
+                    end else if (has_elig_rd && (nxt_drain_cnt >= eff_drain_cap)) begin
+                        wr_drain_q        <= 1'b0;
+                        wr_drain_rescue_q <= 1'b0;
+                        drain_wr_cnt_q    <= 4'd0;
+                        rd_turn_q         <= 1'b1;
+                        rd_turn_cnt_q     <= 4'd0;
+                    end else begin
+                        drain_wr_cnt_q <= nxt_drain_cnt;
+                    end
+                end else begin
+                    if (rd_turn_q) begin
+                        if (!has_elig_rd || (nxt_rd_turn_cnt >= eff_drain_cap)) begin
+                            rd_turn_q     <= 1'b0;
+                            rd_turn_cnt_q <= 4'd0;
+                        end else begin
+                            rd_turn_cnt_q <= nxt_rd_turn_cnt;
+                        end
+                    end
+                    if (any_unblk_ready_wr && rd_turn_done) begin
+                        if (wr_thresh_en && (post_ready_wr_cnt >= cfg_wr_hi_wm)) begin
+                            wr_drain_q        <= 1'b1;
+                            wr_drain_rescue_q <= 1'b0;
+                            drain_wr_cnt_q    <= 4'd0;
+                        end else if (nxt_rd_since_wr >= eff_starve_cap) begin
+                            wr_drain_q        <= 1'b1;
+                            wr_drain_rescue_q <= 1'b1;
+                            drain_wr_cnt_q    <= 4'd0;
+                        end
+                    end
+                end
+            end
 
             // Per-bank idle timer anchored strictly on cmd_fire
             for (hb = 0; hb < 8; hb = hb + 1) begin

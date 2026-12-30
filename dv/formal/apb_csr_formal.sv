@@ -21,8 +21,9 @@ module apb_csr_formal (
 );
     wire [31:0] prdata;
     wire        pready, pslverr;
-    wire        cfg_locked, cfg_sched_frfcfs;
-    wire [3:0]  cfg_hit_cap, err_status;
+    wire        cfg_locked, cfg_sched_frfcfs, cfg_idle_drain_en;
+    wire [3:0]  cfg_hit_cap, err_status, cfg_wr_hi_wm, cfg_wr_lo_wm, cfg_wr_drain_cap;
+    wire [7:0]  cfg_wr_starve_cap;
     wire [1:0]  cfg_row_policy, cfg_addr_map_sel;
     wire [7:0]  cfg_trp, cfg_trcd, cfg_tras, cfg_trc, cfg_rl, cfg_wl, cfg_twr, cfg_trtp;
     wire [7:0]  cfg_r2w, cfg_w2r, cfg_trrd, cfg_tfaw, cfg_tccd;
@@ -40,9 +41,14 @@ module apb_csr_formal (
         .perf_ev_rd(1'b0), .perf_ev_wr(1'b0),
         .perf_ev_row_hit(1'b0), .perf_ev_row_miss(1'b0), .perf_ev_row_empty(1'b0),
         .perf_ev_refab(1'b0), .perf_ev_axi_stall(1'b0), .perf_ev_idle_pre(1'b0),
+        .perf_ev_wr_drain(1'b0),
         .cfg_locked(cfg_locked), .cfg_sched_frfcfs(cfg_sched_frfcfs),
         .cfg_hit_cap(cfg_hit_cap), .cfg_row_policy(cfg_row_policy),
         .cfg_idle_timeout(cfg_idle_timeout),
+        .cfg_wr_hi_wm(cfg_wr_hi_wm), .cfg_wr_lo_wm(cfg_wr_lo_wm),
+        .cfg_idle_drain_en(cfg_idle_drain_en),
+        .cfg_wr_drain_cap(cfg_wr_drain_cap),
+        .cfg_wr_starve_cap(cfg_wr_starve_cap),
         .cfg_addr_map_sel(cfg_addr_map_sel),
         .cfg_trp(cfg_trp), .cfg_trcd(cfg_trcd), .cfg_tras(cfg_tras), .cfg_trc(cfg_trc),
         .cfg_rl(cfg_rl), .cfg_wl(cfg_wl), .cfg_twr(cfg_twr), .cfg_trtp(cfg_trtp),
@@ -64,6 +70,11 @@ module apb_csr_formal (
                 assert($stable(cfg_hit_cap));
                 assert($stable(cfg_row_policy));
                 assert($stable(cfg_idle_timeout));
+                assert($stable(cfg_wr_hi_wm));
+                assert($stable(cfg_wr_lo_wm));
+                assert($stable(cfg_idle_drain_en));
+                assert($stable(cfg_wr_drain_cap));
+                assert($stable(cfg_wr_starve_cap));
                 assert($stable(cfg_addr_map_sel));
                 assert($stable(cfg_trp));
                 assert($stable(cfg_trcd));
@@ -89,10 +100,10 @@ module apb_csr_formal (
                 assert(err_status[1] == 1'b0);
             end
 
-            // 3. Writing locked ADDR_MAP_CFG or POLICY_CFG_0 sets err_status[0] (W1C cannot hit same addr)
+            // 3. Writing locked ADDR_MAP_CFG, POLICY_CFG_0 or POLICY_CFG_1 sets err_status[0] (W1C cannot hit same addr)
             if ($past(por_rst_n) && $past(warm_rst_n) &&
                 $past(cfg_locked && psel && penable && pwrite && pready &&
-                      (paddr == `CSR_ADDR_MAP_CFG || paddr == `CSR_POLICY_CFG_0))) begin
+                      (paddr == `CSR_ADDR_MAP_CFG || paddr == `CSR_POLICY_CFG_0 || paddr == `CSR_POLICY_CFG_1))) begin
                 assert(err_status[0] == 1'b1);
             end
 
@@ -100,6 +111,7 @@ module apb_csr_formal (
             cover(cfg_locked && cfg_addr_map_sel == `MAP_ROBACO_XOR1);
             cover(cfg_locked && !warm_rst_n && cfg_addr_map_sel == `MAP_ROBACO_XOR);
             cover(cfg_locked && !warm_rst_n && cfg_row_policy == 2'd1 && cfg_idle_timeout == 12'd32);
+            cover(cfg_locked && !warm_rst_n && cfg_wr_hi_wm == 4'd2 && cfg_idle_drain_en == 1'b1);
             cover(err_status[0] == 1'b1);
             cover(warm_rst_n && psel && penable && pwrite && paddr == `CSR_ERR_STATUS && pwdata[1] && hw_err_axi_unsup_wr);
         end

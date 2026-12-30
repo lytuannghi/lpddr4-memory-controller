@@ -236,3 +236,45 @@
     - *Win (`sparse_bank_conflict`, `gap=96`):* `G3a_Open (T=off)` `2,946 cyc / 79.78 CK` (`17 miss / 1 empty`) → `T=32/64`: **`2,626 cyc / 62.00 CK`** (`1 miss / 17 empty / 16 idle PRE`, `-22.3%` latency).
     - *Win (`refresh_and_stall_stress` dense trace, `stall_mode=False`):* `910 cyc / 102.62 CK` → `T=64`: **`778 cyc / 88.12 CK`** (`32 → 0 miss`, `-14.5%` cycles).
     - *Honest trade-off (`sparse_row_hit`, `gap=96`):* `2,252 cyc / 41.00 CK` (`19 hit`) → `T=32/64`: `2,572 cyc / 57.00 CK` (`3 hit / 17 empty`, `+39.0%` latency when locality exceeds `T`).
+
+---
+
+## 10. Gate G3b (`v2.0` Stage 2) — Write-Drain Threshold & `idle_drain`
+
+- **IP Version:** `32'h0002_0002` (`lpddr4_mc_top`).
+- **New CSR Registers (`lpddr4_apb_csr.v`, locked with `CTRL.lock`, preserved across `warm_rst_n` when locked, cleared on `por_rst_n`):**
+  - `0x020` `CSR_POLICY_CFG_1` (RW/Lock, reset `0`):
+    - `[3:0] cfg_wr_hi_wm`: write-drain high watermark (`0` = threshold mode disabled; active `1..POOL_LINES`).
+    - `[7:4] cfg_wr_lo_wm`: hysteresis low watermark; effective `eff_lo_wm = (cfg_wr_lo_wm < cfg_wr_hi_wm) ? cfg_wr_lo_wm : (cfg_wr_hi_wm - 1)` when `cfg_wr_hi_wm > 0`, else `0`.
+    - `[8] cfg_idle_drain_en`: `1` = allow draining writes immediately whenever no eligible read exists in `bank_queue`.
+    - `[15:12] cfg_wr_drain_cap`: max consecutive write CAS issued per drain episode while an eligible read waits (and max read CAS per granted `rd_turn_q` window; `0` defaults to `4`).
+    - `[23:16] cfg_wr_starve_cap`: anti-starvation rescue threshold — read CAS count while an unblocked ready write waits before triggering `wr_drain_rescue_q` (`0` defaults to `16`).
+  - `0x064` `CSR_PERF_WR_DRAIN_CNT` (RO, warm-resettable, snapshot-freezable/clearable): increments strictly when a `WR` CAS `cmd_fire` commits while `wd_active && (wr_drain_q || (cfg_idle_drain_en && !has_elig_rd))` (aligned 1:1 with registered `cmd_fire`, zero phantom counts).
+- **Mode Scope & Exact Disabled Parity (`lpddr4_scheduler.v`):**
+  - Active strictly when `wd_active = cfg_sched_frfcfs && ((cfg_wr_hi_wm != 4'd0) || cfg_idle_drain_en)`.
+  - In **disabled mode** (`CSR_POLICY_CFG_1 == 0`) or **`FCFS`** (`cfg_sched_frfcfs == 0`), all write-drain state registers hold `0`, `perf_ev_wr_drain == 0`, and scheduling uses the exact unmodified G3a `bk_cand_*` path.
+- **Strict Ready-Write Accounting (Anti-Double-Count / Anti-Phantom):**
+  - `ready_wr_cnt` counts strictly `slot_valid && slot_is_wr && slot_wdata_ready && !slot_issued && !slot_done`.
+  - **Excludes** incomplete `AW` requests missing `WDATA` (`!slot_wdata_ready`) AND already-issued `WR` commands awaiting `B` (`slot_issued == 1`).
+  - `post_ready_wr_cnt = (wr_cas_fired && ready_wr_cnt > 0) ? (ready_wr_cnt - 1) : ready_wr_cnt` compensates for the 1-cycle registered `cmd_fire` pipeline before `slot_issued` updates.
+- **Direction Holdoff, Anti-Starvation & Deadlock Freedom:**
+  - **Why holdoff matters:** Issuing back-to-back commands of one direction continually reloads `t_w2r`/`t_r2w` (`30`/`25` CK), starving the opposite direction (measured on `G3a`: `988 CK` read starvation on 96 writes, `1,263 CK` write starvation on 96 reads).
+  - **Protected turnaround (`prefer_wr` / `prefer_rd`):** When `prefer_wr` (`wr_drain_q && has_elig_wr && dfi_wr_fifo_room`), `RD CAS` is strictly held off so `t_r2w` expires cleanly (background `RD ACT/PRE` allowed only on banks with `!bk_wr_has[bi]`). When `prefer_rd` (`!prefer_wr && has_elig_rd && dfi_rd_fifo_room`), `WR CAS` is strictly held off so `t_w2r` expires cleanly (background `WR ACT` allowed on closed banks with `!bk_rd_has[bi]` only when `cfg_idle_drain_en || wr_drain_q`).
+  - **`rd_turn_q` on ALL 4 exit branches (Codex precheck fix):** Whenever `wr_drain_q` exits (due to `!any_unblk_ready_wr`, `wr_drain_rescue_q` completing, `post_ready_wr_cnt <= eff_lo_wm`, OR `nxt_drain_cnt >= eff_drain_cap`) and `has_elig_rd == 1`, the FSM grants `rd_turn_q <= 1; rd_turn_cnt_q <= 0;`. While `rd_turn_q == 1`, `wr_drain_q` **cannot re-enter** until `RD` actually fires (`eff_drain_cap` reads) or `!has_elig_rd` — preventing newly arriving writes from resetting `drain_wr_cnt_q` and endlessly reloading `t_w2r`.
+  - **Lone-write flush & `wr_blocks_rd` scope:** When `cfg_idle_drain_en == 0` and no eligible read exists, a lone ready write waits up to `wr_idle_hold_q == 32` CK so an arriving read can preempt it; it bypasses this hold immediately if `wr_blocks_rd || pool_all_valid`. *Exact RTL scope:* `wr_blocks_rd` asserts for **any** pending unissued, undone `RD` with `slot_hazard_blk == 1` (including same-ID `RD` ordering behind an older `RD`, not strictly `RAW` behind a `WR`).
+  - **Priority & `REFab` dominance:** `Init PREA > REFab > Ref PREA > !ref_quiesce:(CAS > ACT > Demand Miss-PRE > Idle-Row Timeout PRE)`. Refresh hard deadline always overrides drain mode.
+- **Verification & Honest Evidence Summary (`reports/dv/g3b_*`):**
+  - Verilator `-Wall` (6/6 configs): `0` warnings; Icarus `-Wall -g2005 -tnull`: `0` errors, **`126` benign `@*` array-word sensitivity warnings** (`reports/dv/g3b_icarus_lint.log`); Yosys: `0 $dlatch` (`reports/pnr/g3b_yosys_check.log`).
+  - SymbiYosys formal (`reports/dv/g3b_formal.log`): **bounded `BMC + cover` (`3/3 PASS`) strictly on `apb_csr` (extended with `$stable` + locked-write `ERR_STATUS[0]` + warm-reset cover on `CSR_POLICY_CFG_1`), `v1_credit`, and `v1_refresh`** — **NOT** a formal proof of `lpddr4_scheduler`.
+  - Cocotb `test_g3b_wr_drain` (`reports/dv/g3b_cocotb_wr_drain.log`): **`9/9 PASS, 0 FAIL, 0 SKIP`** — incl. `N-1/N/N+1` exact order & `wr_drain` (`RRRW/0`, `WWRR/2`, `WRRW/1`, `WWRW/2`, `WWWR/3`), incomplete `AW` (`mid_wr_drain=0`) & issued `WR @ BVALID` (`wr_drain=0`) separation, `idle_drain` on/off (`4 CK` vs `35 CK` + `RW` preempt), hazards (`RAW=101 CK`, `WAR`, `WAR+indep WR`, 48 mixed w/ `W`-delay & `B/R` backpressure), short-`tREFI` (`calc_min_trefi(DEF_TIMING) = 282`, `30 REFab`, `0` watchdog errors, `ERR_STATUS[3]==0`), `IP_VERSION=0x0002_0002` + lock/warm-reset/snapshot/POR, and full 5-way A/B + Codex continuous-stream stress (`48`/`96` WRs w/ `gap=0/5 CK`).
+  - Regression parity (`reports/dv/g3b_regression_parity.log`): `G1 E2E` **`6/6 PASS`**, `G2a p4_c4` **`13/13 PASS`**, `G3a p4_c4` **`8/8 PASS`**.
+  - **Codex Continuous-Stream Starvation Stress (`p4_c4`, `FR-FCFS`, `T=off`, `tREFI=61440`, `drain_cap=4`, `starve_cap=16`; exact CK may vary slightly vs Icarus due to injection phase):**
+    - `G3a_base (hi=0, lo=0, idle=0)`: Case A `AR→RD` = **`988 CK`** (`96/96 WR`) | Case B `WLAST→WR` = **`1,263 CK`** (`96/96 RD`, `89` after `WLAST`).
+    - `G3b (hi=1, lo=0, idle=0/1)`: Case A = **`36 CK`** (`7/96 WR`, **27.4×**) | Case B = **`23 CK`** (`7/96 RD`, `0` after `WLAST`, **54.9×**).
+    - `G3b (hi=2, lo=0, idle=0/1)`: Case A = **`66 CK`** (`9/96 WR`) | Case B = **`245 CK`** (`23/96 RD`, `16` after `WLAST` = exact `starve_cap=16`).
+    - `G3b (hi=2, lo=1, idle=0)`: Case A = **`50 CK`** (`7/96 WR`) | Case B = **`245 CK`** (`23/96 RD`, `16` after `WLAST`).
+    - `G3b (hi=0, lo=0, idle=1)`: Case A = **`26 CK`** (`6/96 WR`) | Case B = **`245 CK`** (`23/96 RD`, `16` after `WLAST`).
+  - **5-Way A/B Highlights (`reports/dv/g3b_ab_comparison.md`, same `G3b` RTL toggling CSRs, `T=64` held constant across G3a/G3b):**
+    - `random_mix` (64 reqs): `G3a_T64` `1,361 cyc / 94.5 CK / 25 turns` → `G3b_Thresh` / `G3b_ThreshIdle`: **`14 turns` (`-44.0%` R2W/W2R turnarounds)**, `1,655 / 1,517 cyc` (`118.0 / 109.1 CK`, write-batching trade-off).
+    - `stride_l2_conflict` (32 reqs): `G3a_T64` `2,293 cyc / 330.5 CK` → `G3b_IdleOnly`: **`2,059 cyc / 303.5 CK`** (`-10.2%` cycles, `4 hit / 23 miss`).
+    - `sparse_bank_conflict` (`gap=96`): `G3b_IdleOnly` / `G3b_ThreshIdle` preserve full `G3a_T64` gain (**`2,626 cyc / 62.0 CK`**), whereas `G3b_Thresh` alone adds `+138 cyc` (`2,764 cyc / 70.2 CK`) from `wr_idle_hold=32` on lone writes.

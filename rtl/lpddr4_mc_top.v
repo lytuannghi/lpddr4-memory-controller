@@ -73,8 +73,9 @@ module lpddr4_mc_top #(
     wire dp_rst_n = por_rst_n & warm_rst_n;
 
     // CSR wires
-    wire        cfg_locked, cfg_sched_frfcfs;
-    wire [3:0]  cfg_hit_cap;
+    wire        cfg_locked, cfg_sched_frfcfs, cfg_idle_drain_en;
+    wire [3:0]  cfg_hit_cap, cfg_wr_hi_wm, cfg_wr_lo_wm, cfg_wr_drain_cap;
+    wire [7:0]  cfg_wr_starve_cap;
     wire [1:0]  cfg_row_policy, cfg_addr_map_sel;
     wire [7:0]  cfg_trp, cfg_trcd, cfg_tras, cfg_trc, cfg_rl, cfg_wl, cfg_twr, cfg_trtp;
     wire [7:0]  cfg_r2w, cfg_w2r, cfg_trrd, cfg_tfaw, cfg_tccd;
@@ -212,13 +213,13 @@ module lpddr4_mc_top #(
     wire [14:0]  cmd_row;
     wire [5:0]   cmd_col;
     wire [SLOT_W-1:0] cmd_slot, classify_slot;
-    wire         perf_ev_row_hit, perf_ev_row_miss, perf_ev_row_empty, perf_ev_idle_pre;
+    wire         perf_ev_row_hit, perf_ev_row_miss, perf_ev_row_empty, perf_ev_idle_pre, perf_ev_wr_drain;
 
     wire _unused_top_ok = &{1'b0, err_status, map_byte_off,
                             pool_used_cnt, pool_free_cnt, wr_fetch_active, 1'b0};
 
     lpddr4_apb_csr #(
-        .IP_VERSION(32'h0002_0001),
+        .IP_VERSION(32'h0002_0002),
         .CHECK_REF_MIN(1)
     ) u_apb_csr (
         .clk               (clk),
@@ -246,11 +247,17 @@ module lpddr4_mc_top #(
         .perf_ev_refab     (perf_ev_refab),
         .perf_ev_axi_stall (axi_stall_event),
         .perf_ev_idle_pre  (perf_ev_idle_pre),
+        .perf_ev_wr_drain  (perf_ev_wr_drain),
         .cfg_locked        (cfg_locked),
         .cfg_sched_frfcfs  (cfg_sched_frfcfs),
         .cfg_hit_cap       (cfg_hit_cap),
         .cfg_row_policy    (cfg_row_policy),
         .cfg_idle_timeout  (cfg_idle_timeout),
+        .cfg_wr_hi_wm      (cfg_wr_hi_wm),
+        .cfg_wr_lo_wm      (cfg_wr_lo_wm),
+        .cfg_idle_drain_en (cfg_idle_drain_en),
+        .cfg_wr_drain_cap  (cfg_wr_drain_cap),
+        .cfg_wr_starve_cap (cfg_wr_starve_cap),
         .cfg_addr_map_sel  (cfg_addr_map_sel),
         .cfg_trp           (cfg_trp),
         .cfg_trcd          (cfg_trcd),
@@ -512,6 +519,11 @@ module lpddr4_mc_top #(
         .cfg_hit_cap      (cfg_hit_cap),
         .cfg_row_policy   (cfg_row_policy),
         .cfg_idle_timeout (cfg_idle_timeout),
+        .cfg_wr_hi_wm     (cfg_wr_hi_wm),
+        .cfg_wr_lo_wm     (cfg_wr_lo_wm),
+        .cfg_idle_drain_en(cfg_idle_drain_en),
+        .cfg_wr_drain_cap (cfg_wr_drain_cap),
+        .cfg_wr_starve_cap(cfg_wr_starve_cap),
         .ref_quiesce      (ref_quiesce),
         .ref_req_prea     (ref_req_prea),
         .ref_req_refab    (ref_req_refab),
@@ -548,7 +560,8 @@ module lpddr4_mc_top #(
         .perf_ev_row_hit  (perf_ev_row_hit),
         .perf_ev_row_miss (perf_ev_row_miss),
         .perf_ev_row_empty(perf_ev_row_empty),
-        .perf_ev_idle_pre (perf_ev_idle_pre)
+        .perf_ev_idle_pre (perf_ev_idle_pre),
+        .perf_ev_wr_drain (perf_ev_wr_drain)
     );
 
     lpddr4_dfi_v1_if #(

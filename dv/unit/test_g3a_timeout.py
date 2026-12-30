@@ -303,7 +303,7 @@ async def test_g3a_boundary_t_minus1_t_t_plus1(dut):
     T = 64
     tb = await start_g3a_tb(dut, row_policy=ROW_POLICY_TIMEOUT, idle_timeout=T, sched_frfcfs=1)
     ver = await tb.apb_read(CSR_VERSION)
-    assert ver == 0x0002_0001, f"Expected VERSION=0x00020001, got 0x{ver:08x}"
+    assert ver >= 0x0002_0001, f"Expected VERSION>=0x00020001, got 0x{ver:08x}"
 
     addr_r0_c0 = 0x0000_0000
     addr_r0_c1 = 0x0000_0040

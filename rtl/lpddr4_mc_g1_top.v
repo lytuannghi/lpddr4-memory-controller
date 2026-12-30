@@ -68,8 +68,9 @@ module lpddr4_mc_g1_top #(
     wire dp_rst_n = por_rst_n & warm_rst_n;
 
     // CSR wires
-    wire        cfg_locked, cfg_sched_frfcfs;
-    wire [3:0]  cfg_hit_cap;
+    wire        cfg_locked, cfg_sched_frfcfs, cfg_idle_drain_en;
+    wire [3:0]  cfg_hit_cap, cfg_wr_hi_wm, cfg_wr_lo_wm, cfg_wr_drain_cap;
+    wire [7:0]  cfg_wr_starve_cap;
     wire [1:0]  cfg_row_policy, cfg_addr_map_sel;
     wire [7:0]  cfg_trp, cfg_trcd, cfg_tras, cfg_trc, cfg_rl, cfg_wl, cfg_twr, cfg_trtp;
     wire [7:0]  cfg_r2w, cfg_w2r, cfg_trrd, cfg_tfaw, cfg_tccd;
@@ -255,7 +256,9 @@ module lpddr4_mc_g1_top #(
     end
 
     // Suppress unused-signal lint warnings cleanly
-    wire _unused_ok = &{1'b0, cfg_sched_frfcfs, cfg_hit_cap, cfg_row_policy, cfg_idle_timeout, cfg_tras, cfg_trc,
+    wire _unused_ok = &{1'b0, cfg_sched_frfcfs, cfg_hit_cap, cfg_row_policy, cfg_idle_timeout,
+                        cfg_wr_hi_wm, cfg_wr_lo_wm, cfg_idle_drain_en, cfg_wr_drain_cap, cfg_wr_starve_cap,
+                        cfg_tras, cfg_trc,
                         cfg_rl, cfg_trrd, cfg_tfaw, cfg_tccd, cfg_trefi, cfg_trfcab, err_status,
                         req_id, map_byte_off, 1'b0};
 
@@ -285,11 +288,17 @@ module lpddr4_mc_g1_top #(
         .perf_ev_refab     (1'b0),
         .perf_ev_axi_stall (axi_stall_event),
         .perf_ev_idle_pre  (1'b0),
+        .perf_ev_wr_drain  (1'b0),
         .cfg_locked        (cfg_locked),
         .cfg_sched_frfcfs  (cfg_sched_frfcfs),
         .cfg_hit_cap       (cfg_hit_cap),
         .cfg_row_policy    (cfg_row_policy),
         .cfg_idle_timeout  (cfg_idle_timeout),
+        .cfg_wr_hi_wm      (cfg_wr_hi_wm),
+        .cfg_wr_lo_wm      (cfg_wr_lo_wm),
+        .cfg_idle_drain_en (cfg_idle_drain_en),
+        .cfg_wr_drain_cap  (cfg_wr_drain_cap),
+        .cfg_wr_starve_cap (cfg_wr_starve_cap),
         .cfg_addr_map_sel  (cfg_addr_map_sel),
         .cfg_trp           (cfg_trp),
         .cfg_trcd          (cfg_trcd),

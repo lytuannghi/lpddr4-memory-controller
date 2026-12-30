@@ -40,6 +40,7 @@
 `define CSR_TIMING_CFG_2      12'h014
 `define CSR_TIMING_CFG_3      12'h018
 `define CSR_POLICY_CFG_0      12'h01C
+`define CSR_POLICY_CFG_1      12'h020
 `define CSR_REF_CFG           12'h028
 `define CSR_STATUS            12'h02C
 `define CSR_ERR_STATUS        12'h030
@@ -53,6 +54,7 @@
 `define CSR_PERF_REFAB_CNT    12'h058
 `define CSR_PERF_AXI_STALL    12'h05C
 `define CSR_PERF_IDLE_PRE_CNT 12'h060
+`define CSR_PERF_WR_DRAIN_CNT 12'h064
 
 // Default Phase-0 logic CK timing profile (LPDDR4-2133 cycles)
 `define DEF_TRP    8'd20
