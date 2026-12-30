@@ -66,7 +66,7 @@ echo "=== [5/6] COCOTB G3A TIMEOUT & A/B WORKLOAD SUITE (p4_c4) ==="
 make -C dv/unit -f Makefile.g3a clean >/dev/null 2>&1 || true
 make -C dv/unit -f Makefile.g3a POOL_LINES=4 CQ_DEPTH=4 2>&1 | tee reports/dv/g3a_cocotb_timeout.log
 grep -q "FAIL=0" reports/dv/g3a_cocotb_timeout.log
-grep -q "PASS=7" reports/dv/g3a_cocotb_timeout.log
+grep -q "PASS=8" reports/dv/g3a_cocotb_timeout.log
 echo "G3A_COCOTB_TIMEOUT=PASS"
 
 echo "=== [6/6] FULL REGRESSION PARITY (G1 E2E + G2a p4_c4) ==="

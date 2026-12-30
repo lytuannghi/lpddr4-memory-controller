@@ -2,6 +2,7 @@
 
 - **Config:** `POOL_LINES=4`, `CQ_DEPTH=4`, `FR-FCFS`, `RoBaCo` (`map_sel=0`), `hit_cap=4`, `LPDDR4-2133` logic `CK` profile (`100 MHz` synthetic sim ref — separate from `20.0 MHz` Sky130A hard macro clock).
 - **Parity Guarantee:** Identical input trace, seed, and CSR config across `G3a_Open (T=off)` (`row_policy=0, T=0`) vs `T ∈ {32, 64, 128}` (`row_policy=1`). `G3a_Open (T=off)` runs on Gate G3a RTL with timeout disabled (separate `v1.0-gds` binary parity verified independently by Codex: `11,384 == 11,384` cycles). All runs achieved `0` data mismatches and `0` DFI protocol/timing errors.
+- **Methodology Notes (`G3a-N1`):** `Avg Req Lat (CK)` records `t0` right **before** `send_aw`/`send_ar`, so it includes AXI acceptance wait. In the dense A/B table below, `refresh_and_stall_stress` is the **trace name only** (`stall_mode=False`, `0 REFab`); dedicated refresh+stall verification runs in `test_g3a_refresh_conflict_and_rb_stalls` (`tREFI=292`, `refab=12`, `idle_pre=10`).
 
 | Workload | Mode | Policy | Cycles | Avg Req Lat (CK) | Row Hit | Row Miss | Row Empty | Idle PRE | REFab |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |

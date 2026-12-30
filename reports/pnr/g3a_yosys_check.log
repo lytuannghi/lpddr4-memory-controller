@@ -2344,6 +2344,6 @@ Found and reported 0 problems.
         1   lpddr4_timing_guard
 
 Warnings: 12 unique messages, 23 total
-End of script. Logfile hash: 24082b7b88, time: 1.37s, user: 1.35s, system: 0.04s, MEM: 80.36 MB peak
+End of script. Logfile hash: 24082b7b88, time: 1.90s, user: 1.69s, system: 0.19s, MEM: 79.98 MB peak
 Yosys 0.72+113 (git sha1 9e486d9dc, Release, Clang /usr/bin/clang++ 21.1.8)
 Time spent: 24% 11x read_verilog (0 sec), 22% 1x hierarchy (0 sec), ...

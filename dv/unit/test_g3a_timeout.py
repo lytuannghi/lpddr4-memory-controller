@@ -598,6 +598,7 @@ async def test_g3a_ab_workloads(dut):
         "",
         "- **Config:** `POOL_LINES=4`, `CQ_DEPTH=4`, `FR-FCFS`, `RoBaCo` (`map_sel=0`), `hit_cap=4`, `LPDDR4-2133` logic `CK` profile (`100 MHz` synthetic sim ref — separate from `20.0 MHz` Sky130A hard macro clock).",
         "- **Parity Guarantee:** Identical input trace, seed, and CSR config across `G3a_Open (T=off)` (`row_policy=0, T=0`) vs `T ∈ {32, 64, 128}` (`row_policy=1`). `G3a_Open (T=off)` runs on Gate G3a RTL with timeout disabled (separate `v1.0-gds` binary parity verified independently by Codex: `11,384 == 11,384` cycles). All runs achieved `0` data mismatches and `0` DFI protocol/timing errors.",
+        "- **Methodology Notes (`G3a-N1`):** `Avg Req Lat (CK)` records `t0` right **before** `send_aw`/`send_ar`, so it includes AXI acceptance wait. In the dense A/B table below, `refresh_and_stall_stress` is the **trace name only** (`stall_mode=False`, `0 REFab`); dedicated refresh+stall verification runs in `test_g3a_refresh_conflict_and_rb_stalls` (`tREFI=292`, `refab=12`, `idle_pre=10`).",
         "",
         "| Workload | Mode | Policy | Cycles | Avg Req Lat (CK) | Row Hit | Row Miss | Row Empty | Idle PRE | REFab |",
         "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
@@ -615,3 +616,106 @@ async def test_g3a_ab_workloads(dut):
     ])
     out_path.write_text("\n".join(lines), encoding="utf-8")
     dut._log.info(f"WROTE_G3A_AB_REPORT={out_path}")
+
+
+@cocotb.test()
+async def test_g3a_aw_early_vs_late_wdata(dut):
+    """G3a-F1: Same AW accept before T-1 protects row-hit ONLY when WLAST/slot_wdata_ready completes in time.
+
+    Tested for both FCFS (0) and FR-FCFS (1) with T=64, tREFI=61440, addr=0x0:
+      - Case A (early W): AW accepted around c_rd+46, all 8 W beats sent immediately (WLAST <= c_rd+T-2)
+        -> NO timeout PRE, WR hits open row (idle_pre=0, hit=1, miss=0, empty=1), B=OKAY, readback matches.
+      - Case B (late W):  AW accepted around c_rd+46, WVALID held 0 past c_rd+T+6 (24+ CK stall)
+        -> incomplete AW does NOT pin row; timeout PRE fires at exact c_rd+T (64),
+           then WR after WLAST opens ROW_EMPTY (idle_pre=1, hit=0, miss=0, empty=2), zero phantom count, readback matches.
+    """
+    T = 64
+    t_cfg = dict(DEF_TIMING)
+    t_cfg["tREFI"] = 61440
+    addr0 = 0x0000_0000
+    cocotb.start_soon(Clock(dut.clk, 10, unit="ns").start())
+    tb = TB(dut)
+    tb.mon.start()
+
+    for sched_mode, sched_name in ((0, "FCFS"), (1, "FR-FCFS")):
+        for case_name, stall_w in (("EARLY_W", False), ("LATE_W", True)):
+            await tb.reset(warm_only=False)
+            await configure_g3a(
+                tb,
+                row_policy=ROW_POLICY_TIMEOUT,
+                idle_timeout=T,
+                sched_frfcfs=sched_mode,
+                timing=t_cfg,
+            )
+            init_pat = bytes([(0x31 + i) & 0xFF for i in range(64)])
+            new_pat = bytes([((0xA0 if not stall_w else 0xC0) + sched_mode * 16 + i) & 0xFF for i in range(64)])
+            await tb.do_write(addr0, init_pat, awid=0)
+            await wait_dfi_cmd(tb, DFI_PRE, target_bank=0, timeout=140)
+            for _ in range(30):
+                await RisingEdge(dut.clk)
+
+            await perf_clear(tb)
+            prev_pre_cnt = tb.mon.cmd_counts[DFI_PRE]
+            await tb.do_read(addr0, arid=1)
+            c_rd = tb.mon.last_rd_bank[0]
+            prev_pre = tb.mon.last_pre_bank[0]
+
+            while (await mon_cycle(tb)) < c_rd + 46:
+                pass
+            await tb.send_aw(addr0, awid=2)
+            aw_c = await mon_cycle(tb)
+            assert aw_c <= c_rd + T - 10, f"{sched_name}/{case_name}: AW too late (aw_c={aw_c}, c_rd={c_rd})"
+
+            if not stall_w:
+                await tb.send_w_burst(new_pat)
+                wlast_c = await mon_cycle(tb)
+                bid, bresp = await tb.recv_b()
+                assert bid == 2 and bresp == 0
+                c_wr = tb.mon.last_wr_bank[0]
+                assert tb.mon.last_pre_bank[0] == prev_pre, (
+                    f"{sched_name}/{case_name}: unexpected PRE at {tb.mon.last_pre_bank[0]} (c_rd={c_rd})"
+                )
+                p = await perf_read(tb)
+                assert p["idle_pre"] == 0 and p["hit"] == 1 and p["miss"] == 0 and p["empty"] == 1, (
+                    f"{sched_name}/{case_name}: bad perf={p}"
+                )
+                assert tb.mon.cmd_counts[DFI_PRE] == prev_pre_cnt, (
+                    f"{sched_name}/{case_name}: unexpected DFI PRE count"
+                )
+                tb._model_write(addr0, new_pat, (1 << 64) - 1)
+                await tb.do_read(addr0, arid=3)
+                dut._log.info(
+                    f"AW_EARLY_W_OK ({sched_name}): AW=+{aw_c-c_rd} WLAST=+{wlast_c-c_rd} WR=+{c_wr-c_rd} "
+                    f"idle_pre=0 hit=1 empty=1 readback=OK"
+                )
+            else:
+                # Hold WVALID=0 past expiry c_rd + T so incomplete AW cannot pin open row
+                dut.s_axi_wvalid.value = 0
+                c_pre = await wait_dfi_cmd(tb, DFI_PRE, target_bank=0, timeout=80)
+                assert c_pre == c_rd + T, (
+                    f"{sched_name}/{case_name}: expected PRE at c_rd+{T}, got c_rd+{c_pre-c_rd}"
+                )
+                while (await mon_cycle(tb)) < c_rd + T + 6:
+                    pass
+                await tb.send_w_burst(new_pat)
+                wlast_c = await mon_cycle(tb)
+                bid, bresp = await tb.recv_b()
+                assert bid == 2 and bresp == 0
+                c_act = tb.mon.last_act_bank[0]
+                c_wr = tb.mon.last_wr_bank[0]
+                assert c_act > c_pre and c_wr > c_act
+                p = await perf_read(tb)
+                obs_pre_delta = tb.mon.cmd_counts[DFI_PRE] - prev_pre_cnt
+                assert p["idle_pre"] == 1 and p["hit"] == 0 and p["miss"] == 0 and p["empty"] == 2, (
+                    f"{sched_name}/{case_name}: bad perf={p}"
+                )
+                assert p["idle_pre"] + p["miss"] == obs_pre_delta, (
+                    f"{sched_name}/{case_name}: phantom count idle_pre={p['idle_pre']} miss={p['miss']} obs_pre={obs_pre_delta}"
+                )
+                tb._model_write(addr0, new_pat, (1 << 64) - 1)
+                await tb.do_read(addr0, arid=3)
+                dut._log.info(
+                    f"AW_LATE_W_OK ({sched_name}): AW=+{aw_c-c_rd} PRE=+{c_pre-c_rd} WLAST=+{wlast_c-c_rd} "
+                    f"ACT=+{c_act-c_rd} WR=+{c_wr-c_rd} idle_pre=1 empty=2 obs_pre={obs_pre_delta} readback=OK"
+                )
+            tb.assert_clean_dfi()
