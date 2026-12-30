@@ -1,24 +1,162 @@
-# LPDDR4 Memory Controller — Full-Flow ASIC (Educational Sky130 Macro)
+# LPDDR4 Digital Memory Controller ASIC (`v1.0` & `v2.0`, RTL → GDSII on Sky130A)
 
-> **Current Status:** `G0 — Infrastructure, Toolchain Pinning & Tiny-Macro SDF GLS Pilot` (in progress).
-> No controller RTL or silicon metrics are claimed yet.
+> **Experimental Open-Source Digital Hard Macro (`sky130A`, `20.0 MHz / 50.0 ns`)** — Synthesizable Verilog-2005 RTL (`IP_VERSION = 32'h0002_0004`, `POOL_LINES=4, CQ_DEPTH=4`), formal verification (SymbiYosys + Yosys/ABC CEC), Cocotb/Verilator + Siemens Questa 2025.2 UVM 1.2/SVA, 5/5 mutation testing, OpenLane `2.3.10` RTL-to-GDSII, 9-corner post-RCX STA, and 3-mode gate-level simulation.
 
-## Scope & Honest Engineering Boundaries
-- **Target:** Digital LPDDR4 Memory Controller ASIC (`AXI4 subset 64-bit + APB3 CSR → DFI-style 1:1 logical x32 [2×x16 lockstep]`).
-- **Technology:** Educational RTL-to-GDSII Hard Macro on experimental **Sky130 (`sky130_fd_sc_hd`)** PDK via **OpenLane 2**. Not a production tapeout and does not include an analog DDR PHY or IO padring.
-- **Logic Profile vs. Physical Clock:** Architecture exploration (`LPDDR4-2133` logic `CK` timing profile) is kept strictly separated from the Sky130 physical clock target (`100 MHz`).
-- **Public-Safety Note:** This repository contains only clean, self-authored RTL, verification harnesses, public workload generators, and curated reports. No private external source code or raw traces are included.
+---
 
-## Planned Gate Progression
-`G0 (Pilot)` → `G1 (Spec/RTM + 1-Line E2E)` → `G2a (v1.0 RTL + Full DV)` → `G2b (v1.0 Hard Macro GDSII + GLS)` → `G3a–d (v2.0 A/B Extensions)` → `G4 (v2.0 Integration & Coverage)` → `G5 (v2.0 Re-Harden)` → `G6 (Clean Checkout & Portfolio Release)`
+## 1. Architecture Overview (`p4_c4`, 10 Synthesizable Modules)
 
-## Directory Layout
 ```text
-spec/       Architecture spec, CSR map, timing table, DFI contract, RTM, WaveDrom
-rtl/        Synthesizable Verilog-2005 RTL
-dv/         unit/ (Cocotb+Verilator), uvm/ (Questa), sva/, formal/, mutation/
-models/     Behavioral DRAM responder & self-authored public workload generators
-flow/       pilot_tiny_macro/, syn_lec/, openlane2/, gls/
-scripts/    VM sync, environment check, regression & audit helpers
-reports/    codex_audits/, dv/, pnr/, gls/
+  AXI4 (64b, 8-beat INCR, 64B line)           APB3 CSRs (0x000..0x06C, Lock + Warm-Reset)
+                 │                                              │
+                 ▼                                              ▼
+      ┌────────────────────┐                        ┌────────────────────────┐
+      │ lpddr4_axi_v1_if   │                        │    lpddr4_apb_csr      │
+      │ (AW/W/B, AR/R,     │                        │ (Pre-lock min_tREFI &  │
+      │  256b SLVERR, ID)  │                        │  min_pb_period checks) │
+      └─────────┬──────────┘                        └───────────┬────────────┘
+                │                                               │
+                ▼                                               │
+      ┌────────────────────┐   ┌────────────────────┐           │
+      │ lpddr4_addr_mapper │   │  lpddr4_data_pool  │◄──────────┤
+      │ (4 bijective modes)│   │ (4x64B + W2R Fwd + │           │
+      └─────────┬──────────┘   │  Global Age Order) │           │
+                │              └─────────┬──────────┘           │
+                ▼                        │                      │
+      ┌────────────────────┐             │                      │
+      │ lpddr4_bank_queue  │◄────────────┘                      │
+      │ (8x4 metadata Qs)  │                                    │
+      └─────────┬──────────┘                                    │
+                │                                               │
+                ▼                                               ▼
+      ┌────────────────────┐   ┌────────────────────┐   ┌────────────────────┐
+      │  lpddr4_scheduler  │◄──┤lpddr4_timing_guard │   │lpddr4_refresh_ctrl │
+      │ (FCFS / FR-FCFS +  │   │ (tRP/tRCD/tRAS/tRC │   │ (REFab & REFpb     │
+      │  Timeout T + WD)   │   │  tRRD/tFAW/tRFCpb) │   │  round-robin 0..7) │
+      └─────────┬──────────┘   └────────────────────┘   └────────────────────┘
+                │
+                ▼ (1-stage registered cmd_fire)
+      ┌────────────────────┐
+      │ lpddr4_dfi_v1_if   │──► DFI-style 1:1 LPDDR4 (ACT/PRE/PREA/RD/WR/REFAB/REFPB)
+      └────────────────────┘
 ```
+
+- **Logical `x32` Lockstep Memory Geometry:** `1` channel, `1` rank, `8` banks × `32,768` rows × `64` line-cols × `64 B/line` = `1 GiB` (`addr[29:0]`).
+- **`v1.0` Features (`d81d00a`):** 4 bijective address mappers (`RoBaCo`, `RoCoBa`, `RoBaCo-XOR`, `RoBaCo-XOR1`), APB3 lockable CSRs with warm-reset retention, Shared Data Pool (`p4_c4`) + global `RAW/WAR/WAW` serialization from `ACCEPT` (including incomplete `AW`), up to 256-beat `SLVERR` handling (`AWLEN`/`ARLEN` > `7` -> `SLVERR`), `FCFS` / `FR-FCFS` with `hit_cap` fairness, `REFab` hard deadline + closed-form `min_tREFI` pre-lock check.
+- **`v2.0` Features (`0x0002_0004`):**
+  1. **G3a — Programmable Idle-Row Precharge Timeout `T`** (`CSR_POLICY_CFG_0=0x01C`, `CSR_PERF_IDLE_PRE_CNT=0x060`).
+  2. **G3b — Write-Drain Threshold + `idle_drain`** (`CSR_POLICY_CFG_1=0x020`, `CSR_PERF_WR_DRAIN_CNT=0x064`) with `rd_turn_q` anti-starvation.
+  3. **G3c — Per-Bank Refresh `REFpb`** (`CSR_REF_CFG_1=0x024`, `CSR_PERF_REFPB_CNT=0x068`) with `min_pb_period_17` anti-livelock.
+  4. **G3d — Byte-Accurate W2R Forwarding** (`CSR_POLICY_CFG_1[9]`, `CSR_PERF_W2R_FWD_CNT=0x06C`) selecting newest-older-write per byte, with safe fallback on incomplete older `WR` or partial union.
+
+---
+
+## 2. Attribution, Provenance & Scope Limitations
+
+- **Project Governance & AI-Assisted Workflow:** Project owner **Lý Tuấn Nghĩa** defined the project scope, gate criteria, and final sign-off reviews; **Antigravity** assisted RTL, DV, and physical implementation; **Codex** served as independent review gatekeeper (`PASS_GATE` audits in `reports/codex_audits/`); and mentor **Phan Xuân Trường** supported **Phase 0** (`DRAMSim3`/`gem5` exploration).
+- **Phase 0 Separation & Cleanliness:** Earlier `DRAMSim3`/`gem5` exploration (`Phase 0`) is a separate system-level simulation context and is **not** RTL-equivalent; no Phase 0 numbers are mixed into RTL workload tables. Zero files or traces from any external private repository exist in this repo.
+- **Verification Scope & Limitations:**
+  - **Coverage (`g4_critical_bins.md`):** `20/20` functional reachable scenario bins HIT (`51/51` Cocotb tests, `5/5` mutations KILLED, QuestaSim `2025.2` UVM 1.2 + SVA `79/79` txns) + `2/2` negative fault-injection checks (`cov_merge=EXCLUDE_NEGATIVE`). Coverage is scenario/bin-based rather than full RTL line/toggle closure.
+  - **Bounded Formal (`g4_formal.log`):** SymbiYosys `4` harnesses × `(BMC + cover)` = `8/8` (`20` cover hits; bounded model checking depth, with `v1_credit` proved under `cfg_w2r_fwd_en=0`), plus Yosys/ABC `cec` equivalence (`5,062/5,062` FFs) and negative mutation check.
+  - **Physical & GLS Limitations (`G0.4`):** Experimental **single-clock** digital-only hard macro on `sky130A` (`sky130_fd_sc_hd`) — **no** hardened PHY/PLL/IO pads/Caravel wrapper/OpenRAM. Icarus Verilog 14.0 runs **cell-delay TT SDF GLS (`IOPATH + SETUP`, full CTS clock tree)** with `INTERCONNECT` and negative `HOLD` covered by 9-corner OpenSTA SPEF sign-off.
+
+---
+
+## 3. Performance & Physical Sign-Off Comparison
+
+### 3.1 Public Synthetic Workloads (`100 MHz` Synthetic Sim Ref, `p4_c4`, `outstanding <= 3`)
+
+| Workload | `v1.0 FCFS` / `v2-off` Cyc (`GB/s`) | `v1.0 FR-FCFS` / `v2-off` Cyc (`GB/s`) | `v2.0` Cyc (`GB/s`) | `v2.0` vs `v1.0 FR` | Notes |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| `streaming` | 473 (0.4330) | 473 (0.4330) | **472 (0.4339)** | -0.2% | High row-hit stream (`g4_phase0_v1_v2_comparison.md`) |
+| `stride_l2_conflict` | 2295 (0.0892) | 2295 (0.0892) | **2294 (0.0893)** | -0.0% | Every access row-miss (`g4_phase0_v1_v2_comparison.md`) |
+| `ai_burst` | 912 (0.2807) | 888 (0.2883) | **1092 (0.2344)** | +23.0% | `T=64` precharges 23 idle rows |
+| `cpu_mix` | 1886 (0.1629) | 1640 (0.1873) | **1735 (0.1771)** | +5.8% | `T=64` precharges 29 idle rows |
+| `random_mix` | 2814 (0.1456) | 2116 (0.1936) | **2061 (0.1987)** | **-2.6%** | `p95` `112 → 108 CK` |
+| `refresh_and_stall_stress` | 1958 (0.1307) | 2295 (0.1115) | **1377 (0.1859)** | -40.0%* | *Unequal budget: `v1.0` `tREFI=180 AB` vs `v2.0` `tREFI=1440 PB` (`8x` lower freq) |
+| `raw_producer_consumer` (`G4`, `B`-drained) | 2641 (0.1551) | 2641 (0.1551) | **3201 (0.1280)** | +21.2% | `G2a`-parity driver drains `B` before `AR` (`FWD=0`; `T=64/WD` overhead only) |
+| `raw_producer_consumer` (`G3d` overlap A/B) | — | 1449 (avg `103.8 CK`) | **1105 (avg `75.5 CK`)** | **-23.7% cyc (`-27.3%` lat)** | Overlapping `AR` (`11` W2R fwd, `DFI RD 32→21 (-34.4%)`, [`g3d_ab_comparison.md`](reports/dv/g3d_ab_comparison.md)) |
+
+*(Note: All 7 `G4` workloads are in [`g4_phase0_v1_v2_comparison.md`](reports/dv/g4_phase0_v1_v2_comparison.md); overlapping `W2R_FWD` speedup is isolated in [`g3d_ab_comparison.md`](reports/dv/g3d_ab_comparison.md).)*
+
+### 3.2 Hard Macro Sign-Off (`v1.0` vs `v2.0` on Sky130A `20.0 MHz / 50.0 ns`)
+
+| Metric | `v1.0` Hard Macro (`d81d00a`, `r9_ant0`) | `v2.0` Hard Macro (`g5_v2_p4c4_20mhz_drv1`) |
+| :--- | :---: | :---: |
+| Verified Sign-Off Clock (Est. Fmax) | `20.0 MHz` (`24.81 MHz` est.) | **`20.0 MHz`** (`22.96 MHz` est.) |
+| Stdcell Count (OpenLane, incl. tap/diode) | `66,574` | **`90,407`** |
+| Post-Route NL (Total / Logic+CTS / Diode / Fill) | `187,745 / 44,507 / 3,703 / 139,535` | **`221,173 / 58,677 / 6,495 / 156,001`** |
+| Die Area / Core Util / Power | `1,568,430 µm²` / `32.45%` / `11.57 mW` | **`1,811,590 µm²` / `35.47%` / `14.29 mW`** |
+| Route / Magic / KLayout DRC / XOR / LVS / Ant | `0 / 0 / 0 / 0 / 0 / 0` | **`0 / 0 / 0 / 0 / 0 / 0`** |
+| 9-Corner Setup WNS / Hold WNS (`TNS=0`) | `+9.686 ns` / `+0.169 ns` | **`+6.445 ns` / `+0.215 ns`** |
+| **Liberty Slew / Cap Violations (9 Corners)** | `0` (`max_ss`; `1,123/307/662` SDC-only) | **`0 / 0` across ALL 9 corners** (`3,231/567/1,092` SDC-only `max_ss`) |
+| Formal LEC (`rtl_vs_synth` & `rtl_vs_postroute`) | `4,524 / 4,524` FF-cut ABC `cec` | **`5,062 / 5,062`** FF-cut ABC `cec` |
+| 3-Mode GLS (Zero-Delay + Cell-Delay SDF + Neg) | `33 / 33 PASS` | **`47 / 47 PASS`** (`v2_fwd=1, v2_refpb=2`, `339 ps` CK→Q) |
+
+---
+
+## 4. Three Real Engineering Bug Case Studies
+
+1. **`G3b` Write-Drain Oscillation Starvation (`988 → 36 CK` & `1,263 → 23 CK`):**
+   When `wr_drain_q` exited via `drain_wr_cnt_q >= cfg_wr_drain_cap` or `<= cfg_wr_lo_wm` while `has_elig_rd == 1`, `rd_turn_q` was only set on one exit branch. Newly arriving writes every `10 CK` re-entered `wr_drain_q` and endlessly reloaded `tWTR = 30 CK`. Setting `rd_turn_q <= 1` on **all 4 exit branches** whenever `has_elig_rd == 1` — paired with the `hi=1` write-drain watermark and holdoff mechanism (spec §261–274) vs `hi=0, holdoff=0` baseline — cut worst-case read starvation `27.4×` (`988 → 36 CK`) and write starvation `54.9×` (`1,263 → 23 CK`).
+2. **`G3c` `REFpb` Shared-`t_rr_act` Livelock (`min_pb_period_17`):**
+   Because `lpddr4_timing_guard` shares `t_rr_act` (`tRRD`) between `ACT` and `REFPB`, setting `tREFI` too small under long `tRRD` or `tRFCpb` prevented `ACT` from ever issuing after `REFPB`. Adding the closed-form pre-lock check `min_pb_period_17 = pb_qmargin_16 + max(max(tRFCpb, 2) + 2, tRRD)` against `tREFIpb = floor(tREFI / 8)` rejects unsafe configs at `CTRL.lock=1` while preserving valid profiles (`736/744` & `2160/2168`).
+3. **`G5` Post-DRT Liberty DRV & Diode-Paired Spatial Clustering (`150/19 → 44/3 → 0/0`):**
+   After `ant0` (`0/0` antenna), `max_ss_100C_1v60` still had `150` Liberty slew and `19` Liberty cap violations across `25` nets (including `clkbuf_0_clk/A` at `1.60 ns > 1.50 ns`). Inserting `clkbuf_8` at the `clk` BTerm (`~12 µm`) in **`drv0`** resolved the `clk` input slew, but naive sink splitting left `4` nets (`44/3`) because arbitrary slice order separated sinks from local `diode_2` cells and placed buffers far from the driver. In **`drv1`** (without adding another `clkbuf_8`), keeping only sinks within `<= 60 µm` on the original net, placing `buf_12` near the driver (`1/4` toward each spatial sink cluster), and pairing each `diode_2` with its nearest logic sink achieved **`0 / 0` Liberty violations across all 9 PVT corners** with **`0` Antenna** and **`0` DRC/LVS/XOR**.
+
+---
+
+## 5. Clean-Checkout Reproduce Commands
+
+### 5.1 Local / VM Clean-Checkout DV & Public Workloads (No `.tar.gz` or VM-only Paths Required)
+```bash
+# From a clean git checkout (requires Verilator, Icarus Verilog, Yosys, SymbiYosys, Cocotb):
+make -C dv/unit -f Makefile.g3d POOL_LINES=4 CQ_DEPTH=4          # G3d W2R Forwarding + A/B (7/7 PASS)
+make -C dv/unit -f Makefile.g4  POOL_LINES=4 CQ_DEPTH=4          # G4 7 Public Workloads on v2.0 (PASS)
+bash scripts/run_g4_verify.sh                                   # Full G4: Lint, Yosys, 4/4 Formal, 51/51 Cocotb, 5/5 Mutation, Workloads
+```
+
+### 5.2 Full `v2.0` OpenLane `2.3.10` RTL-to-GDSII + LEC + GLS Chain (EDA VM w/ Docker + Sky130A)
+```bash
+# 1) Baseline OpenLane 2.3.10 P&R (g5_v2_p4c4_20mhz)
+bash scripts/run_g5_openlane.sh
+# 2) Hybrid Antenna-0 ECO (g5_v2_p4c4_20mhz_ant0)
+bash scripts/run_g5_ant0_eco.sh
+# 3) Liberty DRV ECO pass 1 (g5_v2_p4c4_20mhz_drv0, DRV_ITER=1)
+bash scripts/run_g5_drv_eco.sh
+# 4) Reproducing the drv1 state cleanly from drv0:
+#    4a) Run DRV pass 2 + incremental ant0 cleanup (iter21 = ANT_ITER_BASE=20 + AIT=1):
+BASE_TAG=g5_v2_p4c4_20mhz_drv0 RUN_TAG=g5_v2_p4c4_20mhz_drv1 \
+  ECO_DIR=$HOME/lpddr4_runs/g5_v2_gds/eco_g5_drv1 ECO_SUB=eco_g5_drv1 \
+  DRV_ITER=2 ANT_ITER_BASE=20 \
+  BASE_ODB=$HOME/lpddr4_runs/g5_v2_gds/eco_g5_drv0/drv0_ant3.odb \
+  BASE_ODB_REL=/cfg/eco_g5_drv0/drv0_ant3.odb \
+  BASE_STATE=$HOME/lpddr4_runs/g5_v2_gds/eco_g5_drv0/initial_state.json \
+  bash scripts/run_g5_drv_eco.sh
+#    4b) If residual Liberty DRV remains on a single net (e.g., _07802___drv_eco_2_0 / _47722_ / B)
+#        after iter21 (drv0_ant1.odb), apply the targeted buffer + diode ECO and run OpenLane sign-off:
+#        bash scripts/run_g5_drv1_final.sh   (uses FORCE_CLEAN=1 when overwriting RUN_TAG)
+# 5) Formal LEC (2 netlists + mutation) & 3-Mode GLS on g5_v2_p4c4_20mhz_drv1
+RUN_TAG=g5_v2_p4c4_20mhz_drv1 SYNTH_RUN_TAG=g5_v2_p4c4_20mhz \
+  RUN_DIR=$HOME/lpddr4_runs/g5_v2_gds/runs/g5_v2_p4c4_20mhz_drv1 bash flow/syn_lec/run_g5_lec.sh
+RUN_TAG=g5_v2_p4c4_20mhz_drv1 \
+  RUN_DIR=$HOME/lpddr4_runs/g5_v2_gds/runs/g5_v2_p4c4_20mhz_drv1 bash flow/gls/run_g5_gls.sh
+```
+
+---
+
+## 6. Evidence & Gate Audit Index
+
+| Gate | Scope | Local Commit SHA | Codex Audit Report | Key Evidence |
+| :-: | :--- | :---: | :--- | :--- |
+| **G0** | Environment & G0.4 SDF GLS Pilot | `5bcb1d3e0f626465a5521c777eef51423c4546da` | [`G0_codex_audit.md`](reports/codex_audits/G0_codex_audit.md) | [`g0_pilot_summary.md`](reports/pnr/g0_pilot_summary.md) |
+| **G1** | Baseline `v0.1` RTL, Mapper Formal, AXI/DFI E2E | `ca25fb2f867cbbc4badcad86ac60c6104894a053` | [`G1_codex_audit.md`](reports/codex_audits/G1_codex_audit.md) | [`g1_cocotb_e2e.log`](reports/dv/g1_cocotb_e2e.log) |
+| **G2a** | `v1.0` Pool/Scheduler/Hazards/REFab, Questa UVM/SVA, 4/4 Mut | `df7c3995e125ef8f0f2dd41701204c7c83509420` | [`G2a_codex_audit.md`](reports/codex_audits/G2a_codex_audit.md) | [`g2a_critical_bins.md`](reports/dv/g2a_critical_bins.md) |
+| **G2b** | `v1.0` Sky130A GDSII (`v1.0-gds` tag) | `d81d00a967629edd19415f871b523843566b5453` | [`G2b_codex_audit.md`](reports/codex_audits/G2b_codex_audit.md) | [`g2b_v1_sta_9corner_summary.md`](reports/pnr/g2b_v1_sta_9corner_summary.md) |
+| **G3a** | Programmable Idle-Row Precharge Timeout `T` | `20f2232d55d5531b33935942cfe8817a589f618f` | [`G3a_codex_audit.md`](reports/codex_audits/G3a_codex_audit.md) | [`g3a_ab_comparison.md`](reports/dv/g3a_ab_comparison.md) |
+| **G3b** | Write-Drain Threshold + `idle_drain` | `0f95bd70f71e09b4adec71991d7aeb7caa44663e` | [`G3b_codex_audit.md`](reports/codex_audits/G3b_codex_audit.md) | [`g3b_ab_comparison.md`](reports/dv/g3b_ab_comparison.md) |
+| **G3c** | Per-Bank Refresh `REFpb` | `442e3b45c814f9bed1d0e00005aa1824bec318f6` | [`G3c_codex_audit.md`](reports/codex_audits/G3c_codex_audit.md) | [`g3c_ab_comparison.md`](reports/dv/g3c_ab_comparison.md) |
+| **G3d** | Byte-Accurate W2R Forwarding + Mutation #5 | `7419ea6916718a904b694bd28453bfbb9a8e3dd7` | [`G3d_codex_audit.md`](reports/codex_audits/G3d_codex_audit.md) | [`g3d_ab_comparison.md`](reports/dv/g3d_ab_comparison.md) |
+| **G4** | Integrated `v2.0` Regression (`51/51`), `5/5` Mut, Questa UVM | `061da1dd9cb602e5e64f020924233d5cda0c25a0` | [`G4_codex_audit.md`](reports/codex_audits/G4_codex_audit.md) | [`g4_critical_bins.md`](reports/dv/g4_critical_bins.md), [`g4_mutation_summary.md`](reports/dv/g4_mutation_summary.md) |
+| **G5** | `v2.0` Sky130A GDSII (`0/0` Liberty 9-corner, LEC, GLS) | `cad0c625c5bbe6ebc78e85039f1b172be24d2d9e` | [`G5_codex_audit.md`](reports/codex_audits/G5_codex_audit.md) | [`g5_v2_sta_9corner_summary.md`](reports/pnr/g5_v2_sta_9corner_summary.md), [`g5_lec_rtl_vs_postroute_summary.txt`](reports/pnr/g5_lec_rtl_vs_postroute_summary.txt) |
+| **G6** | Clean Checkout, Public Safety Audit & Portfolio | HEAD | Pending G6 | [`spec/RTM.md`](spec/RTM.md), [`spec/LPDDR4_MC_ARCH_SPEC.md`](spec/LPDDR4_MC_ARCH_SPEC.md) |

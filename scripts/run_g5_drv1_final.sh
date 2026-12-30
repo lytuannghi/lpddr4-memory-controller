@@ -8,8 +8,20 @@ RUN_DIR="$RUNS_HOST/runs/$RUN_TAG"
 OUT_DIR="reports/pnr"
 mkdir -p "$OUT_DIR"
 
-echo "=== [1/4] EXTRACT BASELINE SYNTH NL FOR LEC & RECORD RTL SHA-256 ==="
-tar -xzf "$RUNS_HOST/runs/g5_v2_p4c4_20mhz.tar.gz" -C "$RUNS_HOST/runs" g5_v2_p4c4_20mhz/02-yosys-synthesis/lpddr4_mc_top.nl.v
+echo "=== [1/4] LOCATE OR EXTRACT BASELINE SYNTH NL FOR LEC & RECORD RTL SHA-256 ==="
+SYNTH_NL="$RUNS_HOST/runs/g5_v2_p4c4_20mhz/02-yosys-synthesis/lpddr4_mc_top.nl.v"
+if [ ! -f "$SYNTH_NL" ]; then
+  if [ -f "$RUNS_HOST/runs/g5_v2_p4c4_20mhz.tar.gz" ]; then
+    tar -xzf "$RUNS_HOST/runs/g5_v2_p4c4_20mhz.tar.gz" -C "$RUNS_HOST/runs" g5_v2_p4c4_20mhz/02-yosys-synthesis/lpddr4_mc_top.nl.v
+  else
+    echo "ERROR: Missing $SYNTH_NL (and no tarball). From clean source, run in order:" >&2
+    echo "  1) bash scripts/run_g5_openlane.sh" >&2
+    echo "  2) bash scripts/run_g5_ant0_eco.sh" >&2
+    echo "  3) bash scripts/run_g5_drv_eco.sh   # drv0 (DRV_ITER=1)" >&2
+    echo "  4) BASE_TAG=g5_v2_p4c4_20mhz_drv0 RUN_TAG=g5_v2_p4c4_20mhz_drv1 ECO_DIR=\$HOME/lpddr4_runs/g5_v2_gds/eco_g5_drv1 ECO_SUB=eco_g5_drv1 DRV_ITER=2 ANT_ITER_BASE=20 bash scripts/run_g5_drv_eco.sh" >&2
+    exit 1
+  fi
+fi
 V2_RTL="rtl/lpddr4_addr_mapper.v rtl/lpddr4_apb_csr.v rtl/lpddr4_axi_v1_if.v rtl/lpddr4_data_pool.v rtl/lpddr4_bank_queue.v rtl/lpddr4_timing_guard.v rtl/lpddr4_refresh_ctrl.v rtl/lpddr4_scheduler.v rtl/lpddr4_dfi_v1_if.v rtl/lpddr4_mc_top.v"
 sha256sum rtl/lpddr4_mc_defs.vh $V2_RTL > "$OUT_DIR/g5_rtl_sha256.txt"
 
