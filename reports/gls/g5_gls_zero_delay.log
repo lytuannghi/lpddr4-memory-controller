@@ -1,0 +1,84 @@
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:44396: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:44817: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:45232: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:45619: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:45991: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:46364: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:46725: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:47083: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:47441: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:47809: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:48183: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:48547: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:48905: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:49263: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:49610: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:49950: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:50281: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:50607: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:50933: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:52548: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:52941: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:53328: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:53713: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:54089: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:54459: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:54829: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:55197: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:55564: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:55931: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:56288: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:56638: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:56982: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:61695: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:62057: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:134536: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:135005: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:135468: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:135908: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:136335: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:136758: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:137171: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:137582: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:137993: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:138414: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:138841: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:139258: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:139669: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:140080: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:140476: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:140864: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:141243: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:141617: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:141991: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:143503: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:143918: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:144324: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:144725: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:145126: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+MON_FF_CK2Q: t=25000ps Q=0 delta=0ps
+GLS_TOP_EDGE: t=275000ps rel_clk=0ps dfi_cmd_valid=1 pready=1
+GLS_TOP_EDGE: t=325000ps rel_clk=0ps dfi_cmd_valid=0 pready=1
+GLS_MODE: FULL_POST_LAYOUT_CHECK (20.0 MHz / 50.0 ns)
+GLS_TOP_EDGE: t=2825000ps rel_clk=0ps dfi_cmd_valid=1 pready=1
+GLS_TOP_EDGE: t=2875000ps rel_clk=0ps dfi_cmd_valid=0 pready=1
+GLS_RESET_OK: cold+warm lock & REF_CFG preserved
+GLS_TOP_EDGE: t=5075000ps rel_clk=0ps dfi_cmd_valid=1 pready=1
+GLS_TOP_EDGE: t=5125000ps rel_clk=0ps dfi_cmd_valid=0 pready=1
+GLS_TOP_EDGE: t=6075000ps rel_clk=0ps dfi_cmd_valid=1 pready=1
+GLS_TOP_EDGE: t=6125000ps rel_clk=0ps dfi_cmd_valid=0 pready=1
+GLS_B_OK: bid=1 bresp=0 stall=10
+GLS_TOP_EDGE: t=7975000ps rel_clk=0ps dfi_cmd_valid=1 pready=1
+GLS_TOP_EDGE: t=8025000ps rel_clk=0ps dfi_cmd_valid=0 pready=1
+GLS_B_OK: bid=2 bresp=0 stall=0
+GLS_B_OK: bid=3 bresp=0 stall=0
+GLS_R_OK: rid=4 stall=10
+GLS_R_OK: rid=5 stall=0
+GLS_R_OK: rid=6 stall=0
+GLS_REF_OK: ref_cnt=4 max_gap=93/125 err=0x00000000
+GLS_R_OK: rid=9 stall=0
+GLS_B_OK: bid=7 bresp=0 stall=0
+GLS_B_OK: bid=8 bresp=0 stall=0
+GLS_V2_FEAT_OK: fwd_cnt=1 refpb_cnt=2
+GLS_SUMMARY: status=PASS checks=47 mismatches=0 dram_err=0 ref_cnt=4 ref_max_gap=93 v2_fwd=1 v2_refpb=2
+flow/gls/tb_g5_mc_gls.v:462: $finish called at 58900000 (1ps)

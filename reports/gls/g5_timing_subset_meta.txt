@@ -1,0 +1,7 @@
+source_verilog=/home/student/.volare/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v
+source_sha256=fbf3b406a2ee7b47e4d28ab3f2ebf80e2a755a316fe8fb1f4b1873f71b563f3b
+used_fd_cells=224
+extracted_fd_cells=224
+missing_cells=[]
+ef_empty_stubs=['sky130_ef_sc_hd__decap_12']
+subset_sha256=575c8bcd28c23555fc7c95b594b173597ca1a1b2976a2bee02993bffdc98476a

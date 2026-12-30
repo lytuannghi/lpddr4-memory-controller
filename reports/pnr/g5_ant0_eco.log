@@ -1,0 +1,28 @@
+--- ECO iter=1 mode=global (IN_ODB=/cfg/runs/g5_v2_p4c4_20mhz/38-openroad-repairantennas/1-diodeinsertion/lpddr4_mc_top.odb, ANT_RPT_IN=/cfg/runs/g5_v2_p4c4_20mhz/42-openroad-checkantennas-1/reports/antenna.rpt) ---
+  iter=1 GRT_ROUTED_NETS=58058
+[ANT0_ECO] iter=1 INPUT rpt=/cfg/runs/g5_v2_p4c4_20mhz/42-openroad-checkantennas-1/reports/antenna.rpt nets=316 pins=425 rows=430
+[ANT0_ECO] iter=1 applied diodes=455 bufs=30 (cum diodes=455 bufs=30)
+[ANT0_ECO] iter=1 mode=global moved_existing_insts=1181 dirty_nets=1103 cleared_wires=0 frozen_nets=0
+[ANT0_ECO] iter=1 RESULT: TrDRC=0 unrouted=0 bad_wiretype=0 ant_nets=217 ant_pins=277 ant_rows=285 layers={'met2': 42, 'met1': 37, 'met3': 191, 'met4': 15}
+--- ECO iter=2 mode=incremental (IN_ODB=/cfg/eco_g5_ant0/iter1.odb, ANT_RPT_IN=/cfg/eco_g5_ant0/iter1_ant.rpt) ---
+[ANT0_ECO] iter=2 INPUT rpt=/cfg/eco_g5_ant0/iter1_ant.rpt nets=217 pins=277 rows=285
+[ANT0_ECO] iter=2 applied diodes=292 bufs=22 (cum diodes=747 bufs=52)
+[ANT0_ECO] iter=2 mode=incremental moved_existing_insts=0 dirty_nets=239 cleared_wires=217 frozen_nets=57842
+[ANT0_ECO] iter=2 RESULT: TrDRC=0 unrouted=0 bad_wiretype=0 ant_nets=21 ant_pins=25 ant_rows=27 layers={'met4': 5, 'met3': 13, 'met2': 8, 'met1': 1}
+--- ECO iter=3 mode=incremental (IN_ODB=/cfg/eco_g5_ant0/iter2.odb, ANT_RPT_IN=/cfg/eco_g5_ant0/iter2_ant.rpt) ---
+[ANT0_ECO] iter=3 INPUT rpt=/cfg/eco_g5_ant0/iter2_ant.rpt nets=21 pins=25 rows=27
+[ANT0_ECO] iter=3 applied diodes=30 bufs=6 (cum diodes=777 bufs=58)
+[ANT0_ECO] iter=3 mode=incremental moved_existing_insts=0 dirty_nets=27 cleared_wires=21 frozen_nets=58060
+[ANT0_ECO] iter=3 RESULT: TrDRC=0 unrouted=0 bad_wiretype=0 ant_nets=0 ant_pins=0 ant_rows=0 layers={}
+CONVERGED at iter=3: ant_nets=0 ant_pins=0 TrDRC=0 unrouted=0
+in_odb=/home/student/lpddr4_runs/g5_v2_gds/runs/g5_v2_p4c4_20mhz/38-openroad-repairantennas/1-diodeinsertion/lpddr4_mc_top.odb
+in_odb_sha256=1f7f473ad590f850004fb24230b49524453b531f3c6ef85bf83ae62ba059713a
+iter1_odb=/home/student/lpddr4_runs/g5_v2_gds/eco_g5_ant0/iter1.odb
+iter1_odb_sha256=4985de7e81b5a09a2cb1243af8b0cd6469a71e043dc2acacdd26219d27554567
+out_odb=/home/student/lpddr4_runs/g5_v2_gds/eco_g5_ant0/lpddr4_mc_top.odb
+out_odb_sha256=ff89c31a43a7ed28cdf99a24e3071bcb6e4d94f5e8b536e008e030aed065e9e6
+last_trdrc_report=/home/student/lpddr4_runs/g5_v2_gds/eco_g5_ant0/final_eco.drc
+real_eco_trdrc_errors=0
+real_eco_wirelength_um=4129729
+real_eco_vias=534806
+real_eco_nl_instances=91348

@@ -1,0 +1,49 @@
+# Gate G5 — Intentional Setup Timing Violation Summary (Icarus 14.0)
+run_tag=g5_v2_p4c4_20mhz_drv1
+full_raw_log_vm=/home/student/lpddr4_runs/g5_v2_gds/gls_tmp/g5_gls_timing_viol_raw.log
+sdf_syntax_errors=0
+vpi_neg_hold_lines=10124
+setup_violations=21
+target_hit=PASS
+--- Resolved Violated FF -> Q Net ---
+  _73479_ -> err_unsup_wr_pulse
+  _73480_ -> err_unsup_rd_pulse
+  _73483_ -> \u_axi_if.aw_w_head[0]
+  _73484_ -> \u_axi_if.aw_w_head[1]
+  _73486_ -> \u_axi_if.aw_w_tail[1]
+  _73491_ -> \u_axi_if.aw_w_cnt[0]
+  _73492_ -> \u_axi_if.aw_w_cnt[1]
+  _73495_ -> \u_axi_if.berr_valid[1]
+  _73500_ -> \u_axi_if.berr_tail[0]
+  _73506_ -> \u_axi_if.berr_cnt[0]
+  _73516_ -> \u_axi_if.rerr_valid[3]
+  _73521_ -> \u_axi_if.rerr_cnt[1]
+  _73837_ -> \u_apb_csr.cnt_stall[0]
+  _74380_ -> \cfg_addr_map_sel[0]
+  _74381_ -> \cfg_addr_map_sel[1]
+  _75652_ -> \u_axi_if.rerr_left[3][0]
+  _75858_ -> \u_axi_if.rerr_left[2][0]
+  _78196_ -> _00001_
+--- First Timing Violations ---
+Timing violation: $setuphold setup at 2026.84 (module units), interval=0.01 limit=0.053, /home/student/lpddr4_runs/g5_v2_gds/gls_tmp/sky130_g5_timing.v:4011, scope=tb_g5_mc_gls.u_dut._75652_
+Timing violation: $setuphold setup at 2126.84 (module units), interval=0.044 limit=0.051, /home/student/lpddr4_runs/g5_v2_gds/gls_tmp/sky130_g5_timing.v:4011, scope=tb_g5_mc_gls.u_dut._75858_
+Timing violation: $setuphold setup at 2176.84 (module units), interval=0.041 limit=0.053, /home/student/lpddr4_runs/g5_v2_gds/gls_tmp/sky130_g5_timing.v:4011, scope=tb_g5_mc_gls.u_dut._73495_
+Timing violation: $setuphold setup at 2226.85 (module units), interval=0.042 limit=0.053, /home/student/lpddr4_runs/g5_v2_gds/gls_tmp/sky130_g5_timing.v:4011, scope=tb_g5_mc_gls.u_dut._73516_
+Timing violation: $setuphold setup at 2426.85 (module units), interval=0.065 limit=0.111, /home/student/lpddr4_runs/g5_v2_gds/gls_tmp/sky130_g5_timing.v:4012, scope=tb_g5_mc_gls.u_dut._73484_
+Timing violation: $setuphold setup at 2726.84 (module units), interval=0.066 limit=0.102, /home/student/lpddr4_runs/g5_v2_gds/gls_tmp/sky130_g5_timing.v:4012, scope=tb_g5_mc_gls.u_dut._73521_
+Timing violation: $setuphold setup at 2776.84 (module units), interval=0.117 limit=0.162, /home/student/lpddr4_runs/g5_v2_gds/gls_tmp/sky130_g5_timing.v:4091, scope=tb_g5_mc_gls.u_dut._73479_
+Timing violation: $setuphold setup at 2776.84 (module units), interval=0.055 limit=0.107, /home/student/lpddr4_runs/g5_v2_gds/gls_tmp/sky130_g5_timing.v:4012, scope=tb_g5_mc_gls.u_dut._73486_
+Timing violation: $setuphold setup at 2776.85 (module units), interval=0.02 limit=0.101, /home/student/lpddr4_runs/g5_v2_gds/gls_tmp/sky130_g5_timing.v:4012, scope=tb_g5_mc_gls.u_dut._73506_
+Timing violation: $setuphold setup at 2826.8 (module units), interval=0.032 limit=0.104, /home/student/lpddr4_runs/g5_v2_gds/gls_tmp/sky130_g5_timing.v:4012, scope=tb_g5_mc_gls.u_dut._73837_
+Timing violation: $setuphold setup at 2826.84 (module units), interval=0.02 limit=0.103, /home/student/lpddr4_runs/g5_v2_gds/gls_tmp/sky130_g5_timing.v:4012, scope=tb_g5_mc_gls.u_dut._73491_
+Timing violation: $setuphold setup at 2826.85 (module units), interval=0.024 limit=0.056, /home/student/lpddr4_runs/g5_v2_gds/gls_tmp/sky130_g5_timing.v:4051, scope=tb_g5_mc_gls.u_dut._78196_
+Timing violation: $setuphold setup at 2876.84 (module units), interval=0.017 limit=0.162, /home/student/lpddr4_runs/g5_v2_gds/gls_tmp/sky130_g5_timing.v:4091, scope=tb_g5_mc_gls.u_dut._73479_
+Timing violation: $setuphold setup at 2926.85 (module units), interval=0.001 limit=0.072, /home/student/lpddr4_runs/g5_v2_gds/gls_tmp/sky130_g5_timing.v:4011, scope=tb_g5_mc_gls.u_dut._73483_
+Timing violation: $setuphold setup at 2976.82 (module units), interval=0.023 limit=0.106, /home/student/lpddr4_runs/g5_v2_gds/gls_tmp/sky130_g5_timing.v:4052, scope=tb_g5_mc_gls.u_dut._73500_
+Timing violation: $setuphold setup at 3076.82 (module units), interval=0.06 limit=0.068, /home/student/lpddr4_runs/g5_v2_gds/gls_tmp/sky130_g5_timing.v:4091, scope=tb_g5_mc_gls.u_dut._74380_
+Timing violation: $setuphold setup at 3126.82 (module units), interval=0.01 limit=0.068, /home/student/lpddr4_runs/g5_v2_gds/gls_tmp/sky130_g5_timing.v:4091, scope=tb_g5_mc_gls.u_dut._74380_
+Timing violation: $setuphold setup at 3176.84 (module units), interval=0.013 limit=0.102, /home/student/lpddr4_runs/g5_v2_gds/gls_tmp/sky130_g5_timing.v:4012, scope=tb_g5_mc_gls.u_dut._73492_
+Timing violation: $setuphold setup at 3176.84 (module units), interval=0.073 limit=0.103, /home/student/lpddr4_runs/g5_v2_gds/gls_tmp/sky130_g5_timing.v:4012, scope=tb_g5_mc_gls.u_dut._73491_
+Timing violation: $setuphold setup at 3226.82 (module units), interval=0.037 limit=0.057, /home/student/lpddr4_runs/g5_v2_gds/gls_tmp/sky130_g5_timing.v:4011, scope=tb_g5_mc_gls.u_dut._74381_
+Timing violation: $setuphold setup at 3226.85 (module units), interval=0.07 limit=0.096, /home/student/lpddr4_runs/g5_v2_gds/gls_tmp/sky130_g5_timing.v:4091, scope=tb_g5_mc_gls.u_dut._73480_
+GLS_VIOL_END: t=4875000ps

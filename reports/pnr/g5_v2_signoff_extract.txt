@@ -1,0 +1,191 @@
+=== STAPostPNR summary.rpt ===
+(source: /home/student/lpddr4_runs/g5_v2_gds/runs/g5_v2_p4c4_20mhz_drv1/10-openroad-stapostpnr/summary.rpt, total_lines=16)
+┏━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━┓
+┃                      ┃ Hold     ┃ Reg to   ┃          ┃          ┃ of which  ┃ Setup    ┃           ┃          ┃           ┃ of which ┃           ┃          ┃
+┃                      ┃ Worst    ┃ Reg      ┃          ┃ Hold Vio ┃ reg to    ┃ Worst    ┃ Reg to    ┃ Setup    ┃ Setup Vio ┃ reg to   ┃ Max Cap   ┃ Max Slew ┃
+┃ Corner/Group         ┃ Slack    ┃ Paths    ┃ Hold TNS ┃ Count    ┃ reg       ┃ Slack    ┃ Reg Paths ┃ TNS      ┃ Count     ┃ reg      ┃ Violatio… ┃ Violati… ┃
+┡━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━┩
+│ Overall              │ 0.2149   │ 0.2149   │ 0.0000   │ 0        │ 0         │ 6.4450   │ 6.4450    │ 0.0000   │ 0         │ 0        │ 567       │ 3231     │
+│ nom_tt_025C_1v80     │ 0.5005   │ 0.5005   │ 0.0000   │ 0        │ 0         │ 25.5949  │ 28.8237   │ 0.0000   │ 0         │ 0        │ 419       │ 199      │
+│ nom_ss_100C_1v60     │ 1.2321   │ 1.2321   │ 0.0000   │ 0        │ 0         │ 7.6929   │ 7.6929    │ 0.0000   │ 0         │ 0        │ 419       │ 2032     │
+│ nom_ff_n40C_1v95     │ 0.2179   │ 0.2179   │ 0.0000   │ 0        │ 0         │ 27.1331  │ 36.8449   │ 0.0000   │ 0         │ 0        │ 419       │ 0        │
+│ min_tt_025C_1v80     │ 0.5102   │ 0.5102   │ 0.0000   │ 0        │ 0         │ 25.7198  │ 29.5225   │ 0.0000   │ 0         │ 0        │ 279       │ 26       │
+│ min_ss_100C_1v60     │ 1.2148   │ 1.2148   │ 0.0000   │ 0        │ 0         │ 8.9780   │ 8.9780    │ 0.0000   │ 0         │ 0        │ 282       │ 1111     │
+│ min_ff_n40C_1v95     │ 0.2282   │ 0.2282   │ 0.0000   │ 0        │ 0         │ 27.2118  │ 37.3216   │ 0.0000   │ 0         │ 0        │ 279       │ 0        │
+│ max_tt_025C_1v80     │ 0.4999   │ 0.4999   │ 0.0000   │ 0        │ 0         │ 25.4719  │ 28.1081   │ 0.0000   │ 0         │ 0        │ 566       │ 343      │
+│ max_ss_100C_1v60     │ 1.2502   │ 1.2502   │ 0.0000   │ 0        │ 0         │ 6.4450   │ 6.4450    │ 0.0000   │ 0         │ 0        │ 567       │ 3231     │
+│ max_ff_n40C_1v95     │ 0.2149   │ 0.2149   │ 0.0000   │ 0        │ 0         │ 27.0537  │ 36.3603   │ 0.0000   │ 0         │ 0        │ 564       │ 56       │
+└──────────────────────┴──────────┴──────────┴──────────┴──────────┴───────────┴──────────┴───────────┴──────────┴───────────┴──────────┴───────────┴──────────┘
+
+=== STAPostPNR min.rpt (worst hold) ===
+(source: /home/student/lpddr4_runs/g5_v2_gds/runs/g5_v2_p4c4_20mhz_drv1/10-openroad-stapostpnr/max_ff_n40C_1v95/min.rpt, total_lines=84736)
+
+===========================================================================
+report_checks -path_delay min (Hold)
+============================================================================
+======================= max_ff_n40C_1v95 Corner ===================================
+
+Startpoint: _77966_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _77945_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock source latency
+     1    0.005671    0.023908    0.014685    0.014685 ^ clk (in)
+                                                         clk (net)
+                      0.023912    0.000000    0.014685 ^ DRV_ECO_INBUF_1_9/A (sky130_fd_sc_hd__clkbuf_8)
+     2    0.262407    0.293514    0.162703    0.177388 ^ DRV_ECO_INBUF_1_9/X (sky130_fd_sc_hd__clkbuf_8)
+                                                         clk__drv_in_1_9 (net)
+                      0.575989    0.254745    0.432134 ^ clkbuf_0_clk/A (sky130_fd_sc_hd__clkbuf_16)
+     4    0.157093    0.135854    0.213514    0.645647 ^ clkbuf_0_clk/X (sky130_fd_sc_hd__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.137314    0.011162    0.656809 ^ clkbuf_2_1_0_clk/A (sky130_fd_sc_hd__clkbuf_8)
+     3    0.105176    0.141724    0.169342    0.826151 ^ clkbuf_2_1_0_clk/X (sky130_fd_sc_hd__clkbuf_8)
+                                                         clknet_2_1_0_clk (net)
+                      0.157267    0.035709    0.861860 ^ clkbuf_3_3_0_clk/A (sky130_fd_sc_hd__clkbuf_8)
+     9    0.155231    0.205400    0.231131    1.092991 ^ clkbuf_3_3_0_clk/X (sky130_fd_sc_hd__clkbuf_8)
+                                                         clknet_3_3_0_clk (net)
+                      0.206448    0.011939    1.104930 ^ clkbuf_6_24_0_clk/A (sky130_fd_sc_hd__clkbuf_8)
+     2    0.039934    0.063836    0.142380    1.247310 ^ clkbuf_6_24_0_clk/X (sky130_fd_sc_hd__clkbuf_8)
+                                                         clknet_6_24_0_clk (net)
+                      0.064158    0.003264    1.250573 ^ clkbuf_7_49__f_clk/A (sky130_fd_sc_hd__clkbuf_16)
+    12    0.111896    0.098013    0.142306    1.392880 ^ clkbuf_7_49__f_clk/X (sky130_fd_sc_hd__clkbuf_16)
+                                                         clknet_7_49__leaf_clk (net)
+                      0.098693    0.006576    1.399456 ^ clkbuf_leaf_165_clk/A (sky130_fd_sc_hd__clkbuf_8)
+     7    0.023055    0.041885    0.109483    1.508939 ^ clkbuf_leaf_165_clk/X (sky130_fd_sc_hd__clkbuf_8)
+                                                         clknet_leaf_165_clk (net)
+                      0.041923    0.001120    1.510059 ^ _77966_/CLK (sky130_fd_sc_hd__dfxtp_1)
+     2    0.007684    0.061378    0.211132    1.721191 ^ _77966_/Q (sky130_fd_sc_hd__dfxtp_1)
+
+=== Magic DRC report ===
+(source: /home/student/lpddr4_runs/g5_v2_gds/runs/g5_v2_p4c4_20mhz_drv1/18-magic-drc/reports/drc_violations.magic.rpt, total_lines=5)
+lpddr4_mc_top
+----------------------------------------
+[INFO] COUNT: 0
+[INFO] Should be divided by 3 or 4
+
+
+=== KLayout DRC log tail ===
+(source: /home/student/lpddr4_runs/g5_v2_gds/runs/g5_v2_p4c4_20mhz_drv1/19-klayout-drc/klayout-drc.log, total_lines=2564)
+"output" in: sky130A_mr.drc:891
+    Edge pairs: 0 (flat)  0 (hierarchical)
+    Elapsed: 0.020s  Memory: 3353.00M
+"ongrid" in: sky130A_mr.drc:892
+    Edge pairs: 0 (flat)  0 (hierarchical)
+    Elapsed: 0.010s  Memory: 3353.00M
+"output" in: sky130A_mr.drc:892
+    Edge pairs: 0 (flat)  0 (hierarchical)
+    Elapsed: 0.000s  Memory: 3353.00M
+"with_angle" in: sky130A_mr.drc:893
+    Edge pairs: 0 (flat)  0 (hierarchical)
+    Elapsed: 0.010s  Memory: 3353.00M
+"output" in: sky130A_mr.drc:893
+    Edge pairs: 0 (flat)  0 (hierarchical)
+    Elapsed: 0.020s  Memory: 3353.00M
+"ongrid" in: sky130A_mr.drc:894
+    Edge pairs: 0 (flat)  0 (hierarchical)
+    Elapsed: 0.020s  Memory: 3353.00M
+"output" in: sky130A_mr.drc:894
+    Edge pairs: 0 (flat)  0 (hierarchical)
+    Elapsed: 0.000s  Memory: 3353.00M
+"with_angle" in: sky130A_mr.drc:895
+    Edge pairs: 0 (flat)  0 (hierarchical)
+    Elapsed: 0.010s  Memory: 3353.00M
+"output" in: sky130A_mr.drc:895
+    Edge pairs: 0 (flat)  0 (hierarchical)
+    Elapsed: 0.010s  Memory: 3353.00M
+"ongrid" in: sky130A_mr.drc:896
+    Edge pairs: 0 (flat)  0 (hierarchical)
+    Elapsed: 0.010s  Memory: 3353.00M
+"output" in: sky130A_mr.drc:896
+    Edge pairs: 0 (flat)  0 (hierarchical)
+    Elapsed: 0.000s  Memory: 3353.00M
+Writing report database: /cfg/runs/g5_v2_p4c4_20mhz_drv1/19-klayout-drc/reports/drc_violations.klayout.xml ..
+Total elapsed: 679.570s  Memory: 2709.00M
+ 
+Cell exclusion list:
+   rule    | cell
+   nwell.6 | sky130_fd_io__gpiov2_amux, sky130_fd_io__simple_pad_and_busses, sram
+   nsd.1   | sram
+   nsd.2   | sram
+   psd.1   | sram
+   psd.2   | sram
+ 
+release 2024.2.11_01.09
+
+=== Netgen LVS summary ===
+(source: /home/student/lpddr4_runs/g5_v2_gds/runs/g5_v2_p4c4_20mhz_drv1/24-netgen-lvs/reports/lvs.netgen.rpt, total_lines=6262)
+s_axi_wdata[30]                            |s_axi_wdata[30]                            
+pwdata[10]                                 |pwdata[10]                                 
+s_axi_wstrb[0]                             |s_axi_wstrb[0]                             
+pwdata[11]                                 |pwdata[11]                                 
+s_axi_wdata[2]                             |s_axi_wdata[2]                             
+s_axi_wstrb[5]                             |s_axi_wstrb[5]                             
+s_axi_wstrb[3]                             |s_axi_wstrb[3]                             
+s_axi_wstrb[4]                             |s_axi_wstrb[4]                             
+pwdata[0]                                  |pwdata[0]                                  
+pwdata[20]                                 |pwdata[20]                                 
+s_axi_wstrb[6]                             |s_axi_wstrb[6]                             
+pwdata[18]                                 |pwdata[18]                                 
+dfi_rddata[3]                              |dfi_rddata[3]                              
+s_axi_wstrb[7]                             |s_axi_wstrb[7]                             
+dfi_rddata[5]                              |dfi_rddata[5]                              
+s_axi_wstrb[2]                             |s_axi_wstrb[2]                             
+s_axi_wdata[10]                            |s_axi_wdata[10]                            
+s_axi_wstrb[1]                             |s_axi_wstrb[1]                             
+dfi_rddata[21]                             |dfi_rddata[21]                             
+s_axi_awburst[0]                           |s_axi_awburst[0]                           
+s_axi_awaddr[5]                            |s_axi_awaddr[5]                            
+dfi_rddata[4]                              |dfi_rddata[4]                              
+s_axi_arvalid                              |s_axi_arvalid                              
+s_axi_awvalid                              |s_axi_awvalid                              
+dfi_rddata[37]                             |dfi_rddata[37]                             
+s_axi_wdata[32]                            |s_axi_wdata[32]                            
+paddr[2]                                   |paddr[2]                                   
+psel                                       |psel                                       
+s_axi_wvalid                               |s_axi_wvalid                               
+s_axi_awaddr[4]                            |s_axi_awaddr[4]                            
+s_axi_arburst[1]                           |s_axi_arburst[1]                           
+s_axi_araddr[0]                            |s_axi_araddr[0]                            
+pwrite                                     |pwrite                                     
+penable                                    |penable                                    
+s_axi_awaddr[2]                            |s_axi_awaddr[2]                            
+warm_rst_n                                 |warm_rst_n                                 
+VGND                                       |VGND                                       
+VPWR                                       |VPWR                                       
+s_axi_wlast                                |s_axi_wlast                                
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes lpddr4_mc_top and lpddr4_mc_top are equivalent.
+
+Final result: Circuits match uniquely.
+.
+
+=== Manufacturability report ===
+(source: /home/student/lpddr4_runs/g5_v2_gds/runs/g5_v2_p4c4_20mhz_drv1/30-misc-reportmanufacturability/manufacturability.rpt, total_lines=9)
+* Antenna
+Passed ✅
+
+* LVS
+Passed ✅
+
+* DRC
+Passed ✅
+
+
+=== OpenROAD Post-Repair Antenna summary ===
+(source: /home/student/lpddr4_runs/g5_v2_gds/runs/g5_v2_p4c4_20mhz_drv1/01-openroad-checkantennas-1/reports/antenna_summary.rpt, total_lines=4)
+┏━━━━━━━┳━━━━━━━━━┳━━━━━━━━━━┳━━━━━┳━━━━━┳━━━━━━━┓
+┃ P / R ┃ Partial ┃ Required ┃ Net ┃ Pin ┃ Layer ┃
+┡━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━╇━━━━━╇━━━━━╇━━━━━━━┩
+└───────┴─────────┴──────────┴─────┴─────┴───────┘
+
+=== OpenROAD checks.rpt Unconstrained Endpoints (max_ss_100C_1v60) ===
+  pready -> ('lpddr4_mc_top_7374', 'HI', '1')
+  pslverr -> ('lpddr4_mc_top_7371', 'LO', '0')
+  s_axi_bresp[0] -> ('lpddr4_mc_top_7372', 'LO', '0')
+  s_axi_rresp[0] -> ('lpddr4_mc_top_7373', 'LO', '0')
+
