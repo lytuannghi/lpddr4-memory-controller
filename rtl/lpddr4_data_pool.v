@@ -13,6 +13,7 @@ module lpddr4_data_pool #(
 ) (
     input  wire                     clk,
     input  wire                     rst_n,
+    input  wire                     cfg_w2r_fwd_en,
 
     // Reserve-on-ACCEPT (from axi_v1_if)
     input  wire                     alloc_fire,
@@ -83,6 +84,8 @@ module lpddr4_data_pool #(
     output reg  [POOL_LINES-1:0]    slot_done,
     output reg  [POOL_LINES-1:0]    slot_classified,
     output reg  [POOL_LINES-1:0]    slot_hazard_blk,
+    output reg  [POOL_LINES-1:0]    slot_fwd_elig,
+    output reg                      perf_ev_w2r_fwd,
     output wire [POOL_LINES*AXI_ID_W-1:0] slot_id_flat,
     output wire [POOL_LINES*15-1:0] slot_row_flat,
     output wire [POOL_LINES*3-1:0]  slot_bank_flat,
@@ -169,7 +172,106 @@ module lpddr4_data_pool #(
         end
     end
 
-    // Select oldest done WR (for B) and oldest done RD (for R)
+    // Stage A: Per-slot byte-accurate W2R forward eligibility
+    // Requires: cfg_w2r_fwd_en, valid un-enqueued unissued undone RD, ZERO incomplete older same-line WR,
+    // and full 64-byte union mask covered by ready older same-line WRs.
+    integer fwr_r, fwr_j;
+    reg [63:0] fwd_union_mask;
+    reg        fwd_inc_older;
+    reg        fwd_same_l;
+    reg [POOL_LINES-1:0] fwd_src_mask [0:POOL_LINES-1];
+    always @(*) begin
+        fwd_union_mask = 64'd0;
+        fwd_inc_older  = 1'b0;
+        fwd_same_l     = 1'b0;
+        for (fwr_r = 0; fwr_r < POOL_LINES; fwr_r = fwr_r + 1) begin
+            fwd_union_mask      = 64'd0;
+            fwd_inc_older       = 1'b0;
+            fwd_src_mask[fwr_r] = {POOL_LINES{1'b0}};
+            for (fwr_j = 0; fwr_j < POOL_LINES; fwr_j = fwr_j + 1) begin
+                if ((fwr_j != fwr_r) && slot_valid[fwr_j] && slot_is_wr[fwr_j] && age_q[fwr_j][fwr_r]) begin
+                    fwd_same_l = (slot_bank[fwr_r] == slot_bank[fwr_j]) &&
+                                 (slot_row[fwr_r]  == slot_row[fwr_j])  &&
+                                 (slot_col[fwr_r]  == slot_col[fwr_j]);
+                    if (fwd_same_l) begin
+                        if (slot_wdata_ready[fwr_j]) begin
+                            fwd_union_mask           = fwd_union_mask | slot_strb[fwr_j];
+                            fwd_src_mask[fwr_r][fwr_j] = 1'b1;
+                        end else begin
+                            fwd_inc_older = 1'b1;
+                        end
+                    end
+                end
+            end
+            slot_fwd_elig[fwr_r] = cfg_w2r_fwd_en &&
+                                   slot_valid[fwr_r] && !slot_is_wr[fwr_r] &&
+                                   !slot_enqueued[fwr_r] && !slot_issued[fwr_r] && !slot_done[fwr_r] &&
+                                   (&fwd_union_mask) && !fwd_inc_older;
+        end
+    end
+
+    // Stage B: Select oldest forward-eligible Read (defense-in-depth excludes same-cycle enq_fire)
+    integer fws_i, fws_j;
+    reg              w2r_fwd_fire;
+    reg [SLOT_W-1:0] w2r_fwd_slot;
+    reg              fws_older;
+    always @(*) begin
+        w2r_fwd_fire = 1'b0;
+        w2r_fwd_slot = {SLOT_W{1'b0}};
+        fws_older    = 1'b0;
+        for (fws_i = 0; fws_i < POOL_LINES; fws_i = fws_i + 1) begin
+            if (!w2r_fwd_fire && slot_fwd_elig[fws_i] && !(enq_fire && (enq_slot == fws_i[SLOT_W-1:0]))) begin
+                fws_older = 1'b0;
+                for (fws_j = 0; fws_j < POOL_LINES; fws_j = fws_j + 1) begin
+                    if ((fws_i != fws_j) && slot_fwd_elig[fws_j] && age_q[fws_j][fws_i])
+                        fws_older = 1'b1;
+                end
+                if (!fws_older) begin
+                    w2r_fwd_fire = 1'b1;
+                    w2r_fwd_slot = fws_i[SLOT_W-1:0];
+                end
+            end
+        end
+    end
+
+    // Stage C: Single 64-byte newest-older-write merge ONLY for w2r_fwd_slot
+    // Uses constant-index mux over fwd_src_mask so Yosys/smt2 sees ZERO false $mem loops!
+    integer fbi, fmj, fmk, fmr;
+    reg [POOL_LINES-1:0] fwd_src_ok;
+    reg [511:0]          fwd_line_data;
+    reg                  fwd_beaten;
+    always @(*) begin
+        fwd_src_ok    = {POOL_LINES{1'b0}};
+        fwd_line_data = 512'd0;
+        fwd_beaten    = 1'b0;
+        for (fmr = 0; fmr < POOL_LINES; fmr = fmr + 1) begin
+            if (w2r_fwd_slot == fmr[SLOT_W-1:0])
+                fwd_src_ok = fwd_src_mask[fmr];
+        end
+        for (fbi = 0; fbi < 64; fbi = fbi + 1) begin
+            for (fmj = 0; fmj < POOL_LINES; fmj = fmj + 1) begin
+                if (fwd_src_ok[fmj] && slot_strb[fmj][fbi]) begin
+                    fwd_beaten = 1'b0;
+                    for (fmk = 0; fmk < POOL_LINES; fmk = fmk + 1) begin
+                        if ((fmk != fmj) && fwd_src_ok[fmk] && slot_strb[fmk][fbi]) begin
+`ifdef MUT_W2R_OLDEST
+                            // Mutation #5: picks OLDEST overlapping write instead of NEWEST
+                            if (age_q[fmk][fmj])
+                                fwd_beaten = 1'b1;
+`else
+                            if (age_q[fmj][fmk])
+                                fwd_beaten = 1'b1;
+`endif
+                        end
+                    end
+                    if (!fwd_beaten)
+                        fwd_line_data[fbi*8 +: 8] = slot_data[fmj][fbi*8 +: 8];
+                end
+            end
+        end
+    end
+
+    // Select oldest done WR (for B) and oldest done RD (for R, preserving same-ID order even if older RD not yet done!)
     integer ri, rj;
     reg has_older_b, has_older_r;
     always @(*) begin
@@ -199,7 +301,9 @@ module lpddr4_data_pool #(
             if (slot_valid[ri] && !slot_is_wr[ri] && slot_done[ri]) begin
                 has_older_r = 1'b0;
                 for (rj = 0; rj < POOL_LINES; rj = rj + 1) begin
-                    if ((ri != rj) && slot_valid[rj] && !slot_is_wr[rj] && slot_done[rj] && age_q[rj][ri])
+                    // Block younger done RD behind older done RD OR any older undone same-ID RD
+                    if ((ri != rj) && slot_valid[rj] && !slot_is_wr[rj] && age_q[rj][ri] &&
+                        (slot_done[rj] || (slot_id[rj] == slot_id[ri])))
                         has_older_r = 1'b1;
                 end
                 if (!has_older_r && !r_rsp_avail) begin
@@ -224,6 +328,7 @@ module lpddr4_data_pool #(
             slot_issued      <= {POOL_LINES{1'b0}};
             slot_done        <= {POOL_LINES{1'b0}};
             slot_classified  <= {POOL_LINES{1'b0}};
+            perf_ev_w2r_fwd  <= 1'b0;
             used_cnt         <= {(SLOT_W+1){1'b0}};
             for (si = 0; si < POOL_LINES; si = si + 1) begin
                 slot_id[si]   <= {AXI_ID_W{1'b0}};
@@ -236,6 +341,7 @@ module lpddr4_data_pool #(
             end
         end else begin
             // Exact single-delta popcount update handling alloc + free_wr + free_rd simultaneously!
+            perf_ev_w2r_fwd <= 1'b0;
 `ifdef MUT_DROP_CREDIT
             used_cnt <= used_cnt + (alloc_fire ? one_val : {(SLOT_W+1){1'b0}});
 `else
@@ -321,6 +427,14 @@ module lpddr4_data_pool #(
             if (classify_fire) slot_classified[classify_slot] <= 1'b1;
             if (wr_done_pulse) slot_done[wr_done_slot]       <= 1'b1;
             if (rd_done_pulse) slot_done[rd_done_slot]       <= 1'b1;
+
+            // Byte-accurate W2R forwarding commit (bypasses bank_queue & DFI DRAM read cleanly)
+            if (w2r_fwd_fire) begin
+                slot_data[w2r_fwd_slot]   <= fwd_line_data;
+                slot_issued[w2r_fwd_slot] <= 1'b1;
+                slot_done[w2r_fwd_slot]   <= 1'b1;
+                perf_ev_w2r_fwd           <= 1'b1;
+            end
         end
     end
 endmodule

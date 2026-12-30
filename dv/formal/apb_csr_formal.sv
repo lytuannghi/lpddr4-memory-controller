@@ -21,7 +21,7 @@ module apb_csr_formal (
 );
     wire [31:0] prdata;
     wire        pready, pslverr;
-    wire        cfg_locked, cfg_sched_frfcfs, cfg_idle_drain_en, cfg_ref_mode_pb;
+    wire        cfg_locked, cfg_sched_frfcfs, cfg_idle_drain_en, cfg_w2r_fwd_en, cfg_ref_mode_pb;
     wire [3:0]  cfg_hit_cap, err_status, cfg_wr_hi_wm, cfg_wr_lo_wm, cfg_wr_drain_cap;
     wire [7:0]  cfg_wr_starve_cap;
     wire [1:0]  cfg_row_policy, cfg_addr_map_sel;
@@ -41,12 +41,13 @@ module apb_csr_formal (
         .perf_ev_rd(1'b0), .perf_ev_wr(1'b0),
         .perf_ev_row_hit(1'b0), .perf_ev_row_miss(1'b0), .perf_ev_row_empty(1'b0),
         .perf_ev_refab(1'b0), .perf_ev_refpb(1'b0), .perf_ev_axi_stall(1'b0), .perf_ev_idle_pre(1'b0),
-        .perf_ev_wr_drain(1'b0),
+        .perf_ev_wr_drain(1'b0), .perf_ev_w2r_fwd(1'b0),
         .cfg_locked(cfg_locked), .cfg_sched_frfcfs(cfg_sched_frfcfs),
         .cfg_hit_cap(cfg_hit_cap), .cfg_row_policy(cfg_row_policy),
         .cfg_idle_timeout(cfg_idle_timeout),
         .cfg_wr_hi_wm(cfg_wr_hi_wm), .cfg_wr_lo_wm(cfg_wr_lo_wm),
         .cfg_idle_drain_en(cfg_idle_drain_en),
+        .cfg_w2r_fwd_en(cfg_w2r_fwd_en),
         .cfg_wr_drain_cap(cfg_wr_drain_cap),
         .cfg_wr_starve_cap(cfg_wr_starve_cap),
         .cfg_addr_map_sel(cfg_addr_map_sel),
@@ -74,6 +75,7 @@ module apb_csr_formal (
                 assert($stable(cfg_wr_hi_wm));
                 assert($stable(cfg_wr_lo_wm));
                 assert($stable(cfg_idle_drain_en));
+                assert($stable(cfg_w2r_fwd_en));
                 assert($stable(cfg_wr_drain_cap));
                 assert($stable(cfg_wr_starve_cap));
                 assert($stable(cfg_addr_map_sel));
@@ -116,6 +118,7 @@ module apb_csr_formal (
             cover(cfg_locked && !warm_rst_n && cfg_addr_map_sel == `MAP_ROBACO_XOR);
             cover(cfg_locked && !warm_rst_n && cfg_row_policy == 2'd1 && cfg_idle_timeout == 12'd32);
             cover(cfg_locked && !warm_rst_n && cfg_wr_hi_wm == 4'd2 && cfg_idle_drain_en == 1'b1);
+            cover(cfg_locked && !warm_rst_n && cfg_w2r_fwd_en == 1'b1);
             cover(cfg_locked && !warm_rst_n && cfg_ref_mode_pb == 1'b1 && cfg_trfcpb == 12'd96);
             cover(err_status[0] == 1'b1);
             cover(warm_rst_n && psel && penable && pwrite && paddr == `CSR_ERR_STATUS && pwdata[1] && hw_err_axi_unsup_wr);

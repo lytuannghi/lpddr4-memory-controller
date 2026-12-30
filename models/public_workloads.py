@@ -245,3 +245,33 @@ def gen_multi_bank_stream_long(count: int = 192, seed: int = 1010) -> list[MemRe
 G3C_WORKLOAD_REGISTRY = {
     "multi_bank_stream_long": gen_multi_bank_stream_long,
 }
+
+
+def gen_raw_producer_consumer(count: int = 64, seed: int = 1111) -> list[MemReq]:
+    """Producer-consumer RAW workload mixing full & overlapping partial writes followed immediately by reads."""
+    rng = random.Random(seed)
+    reqs: list[MemReq] = []
+    full_mask = (1 << 64) - 1
+    half_lo = (1 << 32) - 1
+    half_hi = full_mask ^ half_lo
+    mid_ov = ((1 << 32) - 1) << 16  # overlaps both halves [16..47]
+    for i in range(count // 2):
+        bank = i % 4
+        col = (i // 4) % 2
+        addr = (bank << ROBACO_BANK_SHIFT) | (col * LINE_BYTES)
+        # Alternate full-mask producer + overlapping pair producer
+        if i % 3 == 0:
+            reqs.append(MemReq(True, addr, i & 0x7, _make_line(rng, addr, 700 + i), full_mask))
+            reqs.append(MemReq(False, addr, 8 + (i & 0x7)))
+        elif i % 3 == 1:
+            reqs.append(MemReq(True, addr, i & 0x7, _make_line(rng, addr, 800 + i), half_lo | mid_ov))
+            reqs.append(MemReq(False, addr, 8 + (i & 0x7)))
+        else:
+            reqs.append(MemReq(True, addr, i & 0x7, _make_line(rng, addr, 900 + i), half_hi | mid_ov))
+            reqs.append(MemReq(False, addr, 8 + (i & 0x7)))
+    return reqs
+
+
+G3D_WORKLOAD_REGISTRY = {
+    "raw_producer_consumer": gen_raw_producer_consumer,
+}

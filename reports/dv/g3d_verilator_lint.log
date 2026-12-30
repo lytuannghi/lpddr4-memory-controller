@@ -1,0 +1,24 @@
+--- Verilator lint POOL_LINES=2 CQ_DEPTH=2 ---
+- V e r i l a t i o n   R e p o r t: Verilator 5.055 devel rev v5.054-695-gbc9a26663 (mod)
+- Verilator: Built from 0.875 MB sources in 12 modules, into 1.737 MB in 5 C++ files needing 0.000 MB
+- Verilator: Walltime 0.247 s (elab=0.021, cvt=0.192, bld=0.000); cpu 0.247 s on 1 threads; allocated 43.055 MB
+--- Verilator lint POOL_LINES=2 CQ_DEPTH=4 ---
+- V e r i l a t i o n   R e p o r t: Verilator 5.055 devel rev v5.054-695-gbc9a26663 (mod)
+- Verilator: Built from 0.875 MB sources in 12 modules, into 1.952 MB in 5 C++ files needing 0.000 MB
+- Verilator: Walltime 0.281 s (elab=0.020, cvt=0.226, bld=0.000); cpu 0.280 s on 1 threads; allocated 44.156 MB
+--- Verilator lint POOL_LINES=4 CQ_DEPTH=2 ---
+- V e r i l a t i o n   R e p o r t: Verilator 5.055 devel rev v5.054-695-gbc9a26663 (mod)
+- Verilator: Built from 0.875 MB sources in 12 modules, into 2.451 MB in 6 C++ files needing 0.000 MB
+- Verilator: Walltime 0.430 s (elab=0.021, cvt=0.366, bld=0.000); cpu 0.430 s on 1 threads; allocated 71.891 MB
+--- Verilator lint POOL_LINES=4 CQ_DEPTH=4 ---
+- V e r i l a t i o n   R e p o r t: Verilator 5.055 devel rev v5.054-695-gbc9a26663 (mod)
+- Verilator: Built from 0.875 MB sources in 12 modules, into 2.654 MB in 6 C++ files needing 0.000 MB
+- Verilator: Walltime 0.454 s (elab=0.019, cvt=0.391, bld=0.000); cpu 0.454 s on 1 threads; allocated 72.957 MB
+--- Verilator lint POOL_LINES=8 CQ_DEPTH=2 ---
+- V e r i l a t i o n   R e p o r t: Verilator 5.055 devel rev v5.054-695-gbc9a26663 (mod)
+- Verilator: Built from 0.875 MB sources in 12 modules, into 2.496 MB in 6 C++ files needing 0.000 MB
+- Verilator: Walltime 0.345 s (elab=0.021, cvt=0.284, bld=0.000); cpu 0.345 s on 1 threads; allocated 50.355 MB
+--- Verilator lint POOL_LINES=8 CQ_DEPTH=4 ---
+- V e r i l a t i o n   R e p o r t: Verilator 5.055 devel rev v5.054-695-gbc9a26663 (mod)
+- Verilator: Built from 0.875 MB sources in 12 modules, into 2.711 MB in 6 C++ files needing 0.000 MB
+- Verilator: Walltime 0.369 s (elab=0.021, cvt=0.305, bld=0.000); cpu 0.369 s on 1 threads; allocated 51.449 MB

@@ -73,7 +73,7 @@ module lpddr4_mc_top #(
     wire dp_rst_n = por_rst_n & warm_rst_n;
 
     // CSR wires
-    wire        cfg_locked, cfg_sched_frfcfs, cfg_idle_drain_en, cfg_ref_mode_pb;
+    wire        cfg_locked, cfg_sched_frfcfs, cfg_idle_drain_en, cfg_w2r_fwd_en, cfg_ref_mode_pb;
     wire [3:0]  cfg_hit_cap, cfg_wr_hi_wm, cfg_wr_lo_wm, cfg_wr_drain_cap;
     wire [7:0]  cfg_wr_starve_cap;
     wire [1:0]  cfg_row_policy, cfg_addr_map_sel;
@@ -145,7 +145,7 @@ module lpddr4_mc_top #(
 
     // Pool exported descriptors
     wire [POOL_LINES-1:0] slot_valid, slot_is_wr, slot_wdata_ready, slot_enqueued;
-    wire [POOL_LINES-1:0] slot_issued, slot_done, slot_classified, slot_hazard_blk;
+    wire [POOL_LINES-1:0] slot_issued, slot_done, slot_classified, slot_hazard_blk, slot_fwd_elig;
     wire [POOL_LINES*AXI_ID_W-1:0] slot_id_flat;
     wire [POOL_LINES*15-1:0] slot_row_flat;
     wire [POOL_LINES*3-1:0]  slot_bank_flat;
@@ -173,12 +173,14 @@ module lpddr4_mc_top #(
         eq       = 0;
         for (ep = 0; ep < POOL_LINES; ep = ep + 1) begin
             if (!enq_fire && slot_valid[ep] && !slot_enqueued[ep] &&
+                !slot_issued[ep] && !slot_done[ep] && !slot_fwd_elig[ep] &&
                 !slot_hazard_blk[ep] &&
                 (!slot_is_wr[ep] || slot_wdata_ready[ep]) &&
                 bq_has_room[slot_bank_flat[ep*3 +: 3]]) begin
                 ep_older = 1'b1;
                 for (eq = 0; eq < POOL_LINES; eq = eq + 1) begin
                     if ((ep != eq) && slot_valid[eq] && !slot_enqueued[eq] &&
+                        !slot_issued[eq] && !slot_done[eq] && !slot_fwd_elig[eq] &&
                         !slot_hazard_blk[eq] &&
                         (!slot_is_wr[eq] || slot_wdata_ready[eq]) &&
                         bq_has_room[slot_bank_flat[eq*3 +: 3]]) begin
@@ -214,13 +216,13 @@ module lpddr4_mc_top #(
     wire [14:0]  cmd_row;
     wire [5:0]   cmd_col;
     wire [SLOT_W-1:0] cmd_slot, classify_slot;
-    wire         perf_ev_row_hit, perf_ev_row_miss, perf_ev_row_empty, perf_ev_idle_pre, perf_ev_wr_drain;
+    wire         perf_ev_row_hit, perf_ev_row_miss, perf_ev_row_empty, perf_ev_idle_pre, perf_ev_wr_drain, perf_ev_w2r_fwd;
 
     wire _unused_top_ok = &{1'b0, err_status, map_byte_off,
                             pool_used_cnt, pool_free_cnt, wr_fetch_active, 1'b0};
 
     lpddr4_apb_csr #(
-        .IP_VERSION(32'h0002_0003),
+        .IP_VERSION(32'h0002_0004),
         .CHECK_REF_MIN(1)
     ) u_apb_csr (
         .clk               (clk),
@@ -250,6 +252,7 @@ module lpddr4_mc_top #(
         .perf_ev_axi_stall (axi_stall_event),
         .perf_ev_idle_pre  (perf_ev_idle_pre),
         .perf_ev_wr_drain  (perf_ev_wr_drain),
+        .perf_ev_w2r_fwd   (perf_ev_w2r_fwd),
         .cfg_locked        (cfg_locked),
         .cfg_sched_frfcfs  (cfg_sched_frfcfs),
         .cfg_hit_cap       (cfg_hit_cap),
@@ -258,6 +261,7 @@ module lpddr4_mc_top #(
         .cfg_wr_hi_wm      (cfg_wr_hi_wm),
         .cfg_wr_lo_wm      (cfg_wr_lo_wm),
         .cfg_idle_drain_en (cfg_idle_drain_en),
+        .cfg_w2r_fwd_en    (cfg_w2r_fwd_en),
         .cfg_wr_drain_cap  (cfg_wr_drain_cap),
         .cfg_wr_starve_cap (cfg_wr_starve_cap),
         .cfg_addr_map_sel  (cfg_addr_map_sel),
@@ -372,6 +376,7 @@ module lpddr4_mc_top #(
     ) u_data_pool (
         .clk             (clk),
         .rst_n           (dp_rst_n),
+        .cfg_w2r_fwd_en  (cfg_w2r_fwd_en),
         .alloc_fire      (alloc_fire),
         .alloc_is_wr     (alloc_is_wr),
         .alloc_id        (alloc_id),
@@ -422,6 +427,8 @@ module lpddr4_mc_top #(
         .slot_done       (slot_done),
         .slot_classified (slot_classified),
         .slot_hazard_blk (slot_hazard_blk),
+        .slot_fwd_elig   (slot_fwd_elig),
+        .perf_ev_w2r_fwd (perf_ev_w2r_fwd),
         .slot_id_flat    (slot_id_flat),
         .slot_row_flat   (slot_row_flat),
         .slot_bank_flat  (slot_bank_flat),

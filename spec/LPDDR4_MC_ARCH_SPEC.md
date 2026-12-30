@@ -314,3 +314,33 @@
   - **A/B Highlight (`reports/dv/g3c_ab_comparison.md`, same `G3c` RTL toggling ONLY `CSR_REF_CFG_1[0]`):**
     - `multi_bank_stream_long @ tREFI=1600` (the **only** trace long enough for active `REFab=2` vs `REFpb=29`): `4,342 cyc / 108.4 avg / 429 max` → **`4,139 cyc (-4.7%) / 101.8 avg (-6.1%) / 263 max (-38.7%)`**, with **`338` real concurrent ops** during `tRFCpb`.
     - Shorter traces (`multi_bank_stream_long @ 4164`, `random_mix`, `cpu_mix`, `ai_burst`, `refresh_and_stall_stress @ 1600`) complete with `REFab=0` inside the finite window, so only `multi_bank_stream_long @ 1600` directly compares steady-state refresh overhead.
+
+---
+
+## 12. Gate G3d (`v2.0` Stage 4) — Byte-Accurate W2R Forwarding
+
+- **IP Version:** `32'h0002_0004` (`lpddr4_mc_top`).
+- **New CSR Fields (`lpddr4_apb_csr.v`, locked with `CTRL.lock`, preserved across `warm_rst_n` when locked, cleared on `por_rst_n`):**
+  - `0x020` `CSR_POLICY_CFG_1[9]` `cfg_w2r_fwd_en`: `0` = disabled (default, exact G3c parity), `1` = enable byte-accurate W2R forwarding from live pool write slots.
+  - `0x06C` `CSR_PERF_W2R_FWD_CNT` (RO, warm-resettable, snapshot-freezable/clearable): counts forwarded Reads committed strictly in `lpddr4_data_pool.v` (`perf_ev_w2r_fwd`).
+- **3-Stage Forwarding Microarchitecture (`lpddr4_data_pool.v`):**
+  - **Stage A (Eligibility + `fwd_src_mask` Matrix):** A Read slot `r` is forward-eligible (`slot_fwd_elig[r]`) iff `cfg_w2r_fwd_en == 1`, `r` is valid, un-enqueued, unissued, and undone, **zero** older same-line Writes are missing `WDATA` (`!fwd_inc_older` — strictly blocks forwarding behind an incomplete `W2` even if an even-older `W1` has full mask!), and the bitwise OR union of all ready older same-line Write masks equals `64'hFFFF_FFFF_FFFF_FFFF`. Stores `fwd_src_mask[r][j]` using constant-index loops to avoid false `$mem` combinational loops in Yosys/SMT2.
+  - **Stage B (Selection & Anti-Double-Enqueue):** Picks the oldest forward-eligible Read (`w2r_fwd_fire`, `w2r_fwd_slot`), defense-in-depth excluding same-cycle `enq_fire`. In `lpddr4_mc_top.v`, auto-enqueue gates both outer/inner loops with `!slot_issued && !slot_done && !slot_fwd_elig`, so a forwarded Read **never** enters `bank_queue` or issues a `DFI_RD`.
+  - **Stage C (64-Byte Newest-Older-Write Merge):** Uses a constant-index mux over `fwd_src_mask` (zero dynamic reads of `slot_bank/row/col`) and selects, for each byte `0..63`, the **newest** older ready same-line Write with `slot_strb[j][byte] == 1` (`if (age_q[j][k]) fwd_beaten = 1'b1`). Commits `slot_data`, `slot_issued <= 1`, `slot_done <= 1`, `perf_ev_w2r_fwd <= 1`. Pool credit (`used_cnt`) frees normally on AXI `RLAST && RREADY`.
+- **Same-ID Read Response Ordering Guard:**
+  - In `r_rsp_avail`, a done Read `ri` is blocked behind **any** older valid Read `rj` satisfying `slot_done[rj] || (slot_id[rj] == slot_id[ri])`, guaranteeing a forwarded younger Read can never overtake an older same-ID DRAM Read even under `RREADY=0` stalls.
+- **Exact Accounting Invariants:**
+  - `DFI_RD + PERF_W2R_FWD_CNT == total_RD`
+  - `PERF_RD_CNT == total_RD` (retires on AXI `RLAST && RREADY`)
+  - `PERF_WR_CNT == total_WR` (retires on AXI `BVALID && BREADY`)
+  - `PERF_ROW_HIT + PERF_ROW_MISS + PERF_ROW_EMPTY == total_WR + DFI_RD`
+- **Verification, Mutation #5 & Honest Scope (`reports/dv/g3d_*`):**
+  - Verilator `-Wall` (6/6 configs): `0` warnings; Icarus `-Wall -g2005 -tnull`: `0` errors, **`142` benign `@*` array-word sensitivity warnings** (`reports/dv/g3d_icarus_lint.log`); Yosys: `0 $dlatch` (`reports/pnr/g3d_yosys_check.log`).
+  - SymbiYosys formal (`reports/dv/g3d_formal.log`): **bounded `BMC + cover` (`4/4 PASS`: `apb_csr` [extended w/ `cfg_w2r_fwd_en`], `v1_credit` [ZERO logic loops after `fwd_src_mask` fix; **note `cfg_w2r_fwd_en` is tied to `0` in `v1_credit.sv`, so forwarding itself is NOT formally proved in `v1_credit.sv`**], `v1_refresh`, `v2_refpb`)**.
+  - Cocotb `test_g3d_w2r_fwd` (`reports/dv/g3d_cocotb_w2r_fwd.log`): **`7/7 PASS, 0 FAIL, 0 SKIP`** — incl. 2-way (`[16..47]`) & 3-way (`[24..39]`) overlapping masks, `mask==0` (alone fallback + `full->mask0` fwd), partial union missing byte `32` (safe DRAM fallback), `W1->R1->W2->R2` WAR (full & partial), incomplete `W2` blocking fwd even behind full `W1`, slot reuse + same-ID `R` under `B/R` stalls + active `REFpb` (`tREFI=1440`, `5` fwd, `13 REFpb`), CSR lock/warm-reset/snapshot/POR (`IP_VERSION=0x0002_0004`).
+  - **Mutation #5 (`MUT_W2R_OLDEST`, `reports/dv/g3d_mut5_w2r_oldest.log`):** **KILLED** with strict regex parser (`MUT5_RC=2`, negative self-tests rejecting positive & unrelated-fail logs): `AssertionError: OVERLAP_BYTE_MISMATCH (2way_overlap): bytes=[16, 17, 18, 19, 20, 21, 22, 23] got=20 exp=b0`, `TESTS=1 PASS=0 FAIL=1 SKIP=0`.
+  - Regression parity (`reports/dv/g3d_regression_parity.log`): `G1 6/6`, `G2a p4_c4 13/13`, `G3a p4_c4 8/8`, `G3b p4_c4 9/9`, `G3c p4_c4 8/8` ALL PASS.
+  - **A/B Highlight (`reports/dv/g3d_ab_comparison.md`, same `G3d` RTL toggling ONLY `CSR_POLICY_CFG_1[9]`, `T=64 + WD + REFpb`):**
+    - `raw_producer_consumer` (64 reqs): `1,449 → 1,105 cyc` (**`-23.7%`**), avg **`103.8 → 75.5 CK` (`-27.3%`)**, `DFI RD`: **`32 → 21` (`-34.4%`)**, `11` forwards.
+    - `cpu_mix` (48 reqs): `1,195 → 1,116 cyc` (**`-6.6%`**), avg **`115.2 → 103.5 CK` (`-10.2%`)**, `2` forwards.
+    - `random_mix` (64 reqs): `1,587 → 1,635 cyc` (`+3.0%` honest scheduling-order ripple, `1` forward).

@@ -485,7 +485,7 @@ async def test_g3c_csr_lock_min_trefi_and_warm_reset(dut):
     await tb.reset(warm_only=False)
 
     ver = await tb.apb_read(CSR_VERSION)
-    assert ver == 0x0002_0003, f"Expected VERSION=0x00020003, got 0x{ver:08x}"
+    assert ver >= 0x0002_0003, f"Expected VERSION>=0x00020003, got 0x{ver:08x}"
     assert await tb.apb_read(CSR_REF_CFG_1) == pack_ref_cfg_1(0, 96)
 
     # Pre-lock invalid REFpb tREFI=400 (pb_period=50 < ~164) must reject lock & set ERR_STATUS[0]

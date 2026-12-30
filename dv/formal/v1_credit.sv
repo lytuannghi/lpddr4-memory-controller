@@ -26,7 +26,8 @@ module v1_credit_formal (
     wire [SLOT_W:0]   pool_used_cnt;
     wire [SLOT_W:0]   pool_free_cnt;
     wire [POOL_LINES-1:0] slot_valid;
-    wire [POOL_LINES-1:0] slot_is_wr, slot_wdata_ready, slot_enqueued, slot_issued, slot_done, slot_classified, slot_hazard_blk;
+    wire [POOL_LINES-1:0] slot_is_wr, slot_wdata_ready, slot_enqueued, slot_issued, slot_done, slot_classified, slot_hazard_blk, slot_fwd_elig;
+    wire perf_ev_w2r_fwd;
     wire [POOL_LINES*4-1:0]  slot_id_flat;
     wire [POOL_LINES*15-1:0] slot_row_flat;
     wire [POOL_LINES*3-1:0]  slot_bank_flat;
@@ -50,6 +51,7 @@ module v1_credit_formal (
     ) dut (
         .clk             (clk),
         .rst_n           (rst_n),
+        .cfg_w2r_fwd_en  (1'b0),
         .alloc_fire      (alloc_fire),
         .alloc_is_wr     (alloc_is_wr),
         .alloc_id        (alloc_id),
@@ -100,6 +102,8 @@ module v1_credit_formal (
         .slot_done       (slot_done),
         .slot_classified (slot_classified),
         .slot_hazard_blk (slot_hazard_blk),
+        .slot_fwd_elig   (slot_fwd_elig),
+        .perf_ev_w2r_fwd (perf_ev_w2r_fwd),
         .slot_id_flat    (slot_id_flat),
         .slot_row_flat   (slot_row_flat),
         .slot_bank_flat  (slot_bank_flat),
