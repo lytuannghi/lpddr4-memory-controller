@@ -18,7 +18,8 @@ if [ ! -f "$SYNTH_NL" ]; then
     echo "  1) bash scripts/run_g5_openlane.sh" >&2
     echo "  2) bash scripts/run_g5_ant0_eco.sh" >&2
     echo "  3) bash scripts/run_g5_drv_eco.sh   # drv0 (DRV_ITER=1)" >&2
-    echo "  4) BASE_TAG=g5_v2_p4c4_20mhz_drv0 RUN_TAG=g5_v2_p4c4_20mhz_drv1 ECO_DIR=\$HOME/lpddr4_runs/g5_v2_gds/eco_g5_drv1 ECO_SUB=eco_g5_drv1 DRV_ITER=2 ANT_ITER_BASE=20 bash scripts/run_g5_drv_eco.sh" >&2
+    echo "  4) BASE_TAG=g5_v2_p4c4_20mhz_drv0 RUN_TAG=g5_v2_p4c4_20mhz_drv1 ECO_DIR=\$HOME/lpddr4_runs/g5_v2_gds/eco_g5_drv1 ECO_SUB=eco_g5_drv1 DRV_ITER=2 ANT_ITER_BASE=20 BASE_ODB=\$HOME/lpddr4_runs/g5_v2_gds/eco_g5_drv0/drv0_ant3.odb BASE_ODB_REL=/cfg/eco_g5_drv0/drv0_ant3.odb BASE_STATE=\$HOME/lpddr4_runs/g5_v2_gds/eco_g5_drv0/initial_state.json bash scripts/run_g5_drv_eco.sh" >&2
+    echo "  (See README.md Section 5.2 for REUSE_ANT_STATE=1 iter21 replay and standalone run_g5_drv1_final.sh usage.)" >&2
     exit 1
   fi
 fi

@@ -117,7 +117,35 @@ CUR_LOG_HOST="$ECO_DIR/drv0_eco.log"
 ANT_PINS=$(python3 -c "import json; print(json.load(open('$ECO_DIR/drv0_state.json'))['ant_pins'])")
 if [ "$ANT_PINS" -gt 0 ]; then
   echo "=== [2b/4] CLEAN UP $ANT_PINS RESIDUAL ANTENNA PINS VIA INCREMENTAL ANT0 ECO ==="
-  rm -f "$ECO_DIR/ant_cleanup_state.json"
+  if [ "${REUSE_ANT_STATE:-0}" = "1" ]; then
+    [ -f "$ECO_DIR/ant_cleanup_state.json" ] || { echo "ERROR: REUSE_ANT_STATE=1 requires existing $ECO_DIR/ant_cleanup_state.json" >&2; exit 1; }
+    if [ -n "${EXPECTED_REPLAY_KEY:-}" ]; then
+      python3 - "$ECO_DIR/ant_cleanup_state.json" "$ECO_DIR/drv0_ant.rpt" "$EXPECTED_REPLAY_KEY" <<'PY'
+import json, pathlib, re, sys
+st = json.loads(pathlib.Path(sys.argv[1]).read_text())
+rpt_lines = pathlib.Path(sys.argv[2]).read_text(errors="replace").splitlines()
+exp = tuple(sys.argv[3].split("/"))
+assert len(exp) == 3, f"Bad EXPECTED_REPLAY_KEY={sys.argv[3]!r}"
+repaired = {tuple(x) for x in st.get("repaired_diode", [])}
+repaired_buf = {tuple(x) for x in st.get("repaired_buf", [])}
+assert exp in repaired, f"FAIL-CLOSED: {exp} not in repaired_diode={sorted(repaired)}"
+assert exp not in repaired_buf, f"FAIL-CLOSED: {exp} already in repaired_buf (must replay from 4a state)"
+viols = set()
+cur_net = cur_inst = cur_pin = None
+for line in rpt_lines:
+    mn = re.match(r"^Net:\s+(\S+)", line)
+    if mn: cur_net, cur_inst, cur_pin = mn.group(1), None, None; continue
+    mp = re.match(r"^\s*Pin:\s+(\S+)/([^/\s]+)\s+\(", line)
+    if mp: cur_inst, cur_pin = mp.group(1), mp.group(2); continue
+    if "(VIOLATED)" in line and cur_net and cur_inst and cur_pin:
+        viols.add((cur_net, cur_inst, cur_pin))
+assert exp in viols, f"FAIL-CLOSED: {exp} not in VIOLATED tuples of {sys.argv[2]}"
+print(f"REPLAY_STATE_VERIFIED={sys.argv[3]}")
+PY
+    fi
+  else
+    rm -f "$ECO_DIR/ant_cleanup_state.json"
+  fi
   CUR_ANT_IN="/cfg/$ECO_SUB/drv0_ant.rpt"
   for AIT in 1 2 3 4; do
     docker run --rm \

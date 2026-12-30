@@ -73,7 +73,7 @@
 | `ai_burst` | 912 (0.2807) | 888 (0.2883) | **1092 (0.2344)** | +23.0% | `T=64` precharges 23 idle rows |
 | `cpu_mix` | 1886 (0.1629) | 1640 (0.1873) | **1735 (0.1771)** | +5.8% | `T=64` precharges 29 idle rows |
 | `random_mix` | 2814 (0.1456) | 2116 (0.1936) | **2061 (0.1987)** | **-2.6%** | `p95` `112 → 108 CK` |
-| `refresh_and_stall_stress` | 1958 (0.1307) | 2295 (0.1115) | **1377 (0.1859)** | -40.0%* | *Unequal budget: `v1.0` `tREFI=180 AB` vs `v2.0` `tREFI=1440 PB` (`8x` lower freq) |
+| `refresh_and_stall_stress` | 1958 (0.1307) | 2295 (0.1115) | **1377 (0.1859)** | -40.0%* | *Unequal budget: `v1.0` `tREFI=180 AB` vs `v2.0` `tREFI=1440 PB` (`8x` lower per-bank freq; PB cmd still every `180 CK`) |
 | `raw_producer_consumer` (`G4`, `B`-drained) | 2641 (0.1551) | 2641 (0.1551) | **3201 (0.1280)** | +21.2% | `G2a`-parity driver drains `B` before `AR` (`FWD=0`; `T=64/WD` overhead only) |
 | `raw_producer_consumer` (`G3d` overlap A/B) | — | 1449 (avg `103.8 CK`) | **1105 (avg `75.5 CK`)** | **-23.7% cyc (`-27.3%` lat)** | Overlapping `AR` (`11` W2R fwd, `DFI RD 32→21 (-34.4%)`, [`g3d_ab_comparison.md`](reports/dv/g3d_ab_comparison.md)) |
 
@@ -84,9 +84,9 @@
 | Metric | `v1.0` Hard Macro (`d81d00a`, `r9_ant0`) | `v2.0` Hard Macro (`g5_v2_p4c4_20mhz_drv1`) |
 | :--- | :---: | :---: |
 | Verified Sign-Off Clock (Est. Fmax) | `20.0 MHz` (`24.81 MHz` est.) | **`20.0 MHz`** (`22.96 MHz` est.) |
-| Stdcell Count (OpenLane, incl. tap/diode) | `66,574` | **`90,407`** |
-| Post-Route NL (Total / Logic+CTS / Diode / Fill) | `187,745 / 44,507 / 3,703 / 139,535` | **`221,173 / 58,677 / 6,495 / 156,001`** |
-| Die Area / Core Util / Power | `1,568,430 µm²` / `32.45%` / `11.57 mW` | **`1,811,590 µm²` / `35.47%` / `14.29 mW`** |
+| Stdcell Count (OpenLane, incl. tap/diode) | `58,937` | **`90,407`** |
+| Post-Route NL (Total / Logic+CTS / Diode / Decap+Fill+Tap) | `146,158 / 38,392 / 3,703 / 104,063` | **`221,173 / 58,677 / 6,495 / 156,001`** |
+| Die Area / Core Util / Power (Est.) | `1,215,030 µm²` / `36.01%` / `11.97 mW` | **`1,811,590 µm²` / `35.47%` / `14.29 mW`** |
 | Route / Magic / KLayout DRC / XOR / LVS / Ant | `0 / 0 / 0 / 0 / 0 / 0` | **`0 / 0 / 0 / 0 / 0 / 0`** |
 | 9-Corner Setup WNS / Hold WNS (`TNS=0`) | `+9.686 ns` / `+0.169 ns` | **`+6.445 ns` / `+0.215 ns`** |
 | **Liberty Slew / Cap Violations (9 Corners)** | `0` (`max_ss`; `1,123/307/662` SDC-only) | **`0 / 0` across ALL 9 corners** (`3,231/567/1,092` SDC-only `max_ss`) |
@@ -100,7 +100,7 @@
 1. **`G3b` Write-Drain Oscillation Starvation (`988 → 36 CK` & `1,263 → 23 CK`):**
    When `wr_drain_q` exited via `drain_wr_cnt_q >= cfg_wr_drain_cap` or `<= cfg_wr_lo_wm` while `has_elig_rd == 1`, `rd_turn_q` was only set on one exit branch. Newly arriving writes every `10 CK` re-entered `wr_drain_q` and endlessly reloaded `tWTR = 30 CK`. Setting `rd_turn_q <= 1` on **all 4 exit branches** whenever `has_elig_rd == 1` — paired with the `hi=1` write-drain watermark and holdoff mechanism (spec §261–274) vs `hi=0, holdoff=0` baseline — cut worst-case read starvation `27.4×` (`988 → 36 CK`) and write starvation `54.9×` (`1,263 → 23 CK`).
 2. **`G3c` `REFpb` Shared-`t_rr_act` Livelock (`min_pb_period_17`):**
-   Because `lpddr4_timing_guard` shares `t_rr_act` (`tRRD`) between `ACT` and `REFPB`, setting `tREFI` too small under long `tRRD` or `tRFCpb` prevented `ACT` from ever issuing after `REFPB`. Adding the closed-form pre-lock check `min_pb_period_17 = pb_qmargin_16 + max(max(tRFCpb, 2) + 2, tRRD)` against `tREFIpb = floor(tREFI / 8)` rejects unsafe configs at `CTRL.lock=1` while preserving valid profiles (`736/744` & `2160/2168`).
+   Because `lpddr4_timing_guard` shares `t_rr_act` (`tRRD`) between `ACT` and `REFPB`, setting `tREFI` too small under long `tRRD` or `tRFCpb` prevented `ACT` from ever issuing after `REFPB`. Adding the closed-form pre-lock check `min_pb_period_17 = pb_qmargin_16 + max(max(tRFCpb, 2) + 2, tRRD)` against `tREFIpb = floor(tREFI / 8)` rejects unsafe configs at `CTRL.lock=1` (`736` and `2160` rejected; `744` and `2168` accepted as valid profiles).
 3. **`G5` Post-DRT Liberty DRV & Diode-Paired Spatial Clustering (`150/19 → 44/3 → 0/0`):**
    After `ant0` (`0/0` antenna), `max_ss_100C_1v60` still had `150` Liberty slew and `19` Liberty cap violations across `25` nets (including `clkbuf_0_clk/A` at `1.60 ns > 1.50 ns`). Inserting `clkbuf_8` at the `clk` BTerm (`~12 µm`) in **`drv0`** resolved the `clk` input slew, but naive sink splitting left `4` nets (`44/3`) because arbitrary slice order separated sinks from local `diode_2` cells and placed buffers far from the driver. In **`drv1`** (without adding another `clkbuf_8`), keeping only sinks within `<= 60 µm` on the original net, placing `buf_12` near the driver (`1/4` toward each spatial sink cluster), and pairing each `diode_2` with its nearest logic sink achieved **`0 / 0` Liberty violations across all 9 PVT corners** with **`0` Antenna** and **`0` DRC/LVS/XOR**.
 
@@ -109,6 +109,7 @@
 ## 5. Clean-Checkout Reproduce Commands
 
 ### 5.1 Local / VM Clean-Checkout DV & Public Workloads (No `.tar.gz` or VM-only Paths Required)
+*(Note: On Windows with `core.autocrlf=true`, export shell scripts to Linux with `git -c core.autocrlf=false archive` so LF line endings are preserved.)*
 ```bash
 # From a clean git checkout (requires Verilator, Icarus Verilog, Yosys, SymbiYosys, Cocotb):
 make -C dv/unit -f Makefile.g3d POOL_LINES=4 CQ_DEPTH=4          # G3d W2R Forwarding + A/B (7/7 PASS)
@@ -125,7 +126,7 @@ bash scripts/run_g5_ant0_eco.sh
 # 3) Liberty DRV ECO pass 1 (g5_v2_p4c4_20mhz_drv0, DRV_ITER=1)
 bash scripts/run_g5_drv_eco.sh
 # 4) Reproducing the drv1 state cleanly from drv0:
-#    4a) Run DRV pass 2 + incremental ant0 cleanup (iter21 = ANT_ITER_BASE=20 + AIT=1):
+#    4a) Run DRV pass 2 + initial ant0 cleanup (iter21 = ANT_ITER_BASE=20 + AIT=1):
 BASE_TAG=g5_v2_p4c4_20mhz_drv0 RUN_TAG=g5_v2_p4c4_20mhz_drv1 \
   ECO_DIR=$HOME/lpddr4_runs/g5_v2_gds/eco_g5_drv1 ECO_SUB=eco_g5_drv1 \
   DRV_ITER=2 ANT_ITER_BASE=20 \
@@ -133,9 +134,20 @@ BASE_TAG=g5_v2_p4c4_20mhz_drv0 RUN_TAG=g5_v2_p4c4_20mhz_drv1 \
   BASE_ODB_REL=/cfg/eco_g5_drv0/drv0_ant3.odb \
   BASE_STATE=$HOME/lpddr4_runs/g5_v2_gds/eco_g5_drv0/initial_state.json \
   bash scripts/run_g5_drv_eco.sh
-#    4b) If residual Liberty DRV remains on a single net (e.g., _07802___drv_eco_2_0 / _47722_ / B)
-#        after iter21 (drv0_ant1.odb), apply the targeted buffer + diode ECO and run OpenLane sign-off:
-#        bash scripts/run_g5_drv1_final.sh   (uses FORCE_CLEAN=1 when overwriting RUN_TAG)
+#    4b) Opt-in replay of the signed-off iter21 state (which resulted from an OpenLane retry
+#        after a missing-SDC failure, NOT residual Liberty after pass 1):
+#        Keeping drv0.odb, drv0_ant.rpt, and ant_cleanup_state.json (with repaired_diode
+#        recording _07802___drv_eco_2_0/_47722_/B), re-run with SKIP_DRV=1 REUSE_ANT_STATE=1:
+#        SKIP_DRV=1 REUSE_ANT_STATE=1 EXPECTED_REPLAY_KEY=_07802___drv_eco_2_0/_47722_/B \
+#          BASE_TAG=g5_v2_p4c4_20mhz_drv0 RUN_TAG=g5_v2_p4c4_20mhz_drv1 \
+#          ECO_DIR=$HOME/lpddr4_runs/g5_v2_gds/eco_g5_drv1 ECO_SUB=eco_g5_drv1 \
+#          DRV_ITER=2 ANT_ITER_BASE=20 FORCE_CLEAN=1 \
+#          BASE_ODB=$HOME/lpddr4_runs/g5_v2_gds/eco_g5_drv0/drv0_ant3.odb \
+#          BASE_ODB_REL=/cfg/eco_g5_drv0/drv0_ant3.odb \
+#          BASE_STATE=$HOME/lpddr4_runs/g5_v2_gds/eco_g5_drv0/initial_state.json \
+#          bash scripts/run_g5_drv_eco.sh
+#    4c) Standalone OpenLane sign-off from existing eco_g5_drv1/initial_state.json (no ECO):
+#        FORCE_CLEAN=1 bash scripts/run_g5_drv1_final.sh
 # 5) Formal LEC (2 netlists + mutation) & 3-Mode GLS on g5_v2_p4c4_20mhz_drv1
 RUN_TAG=g5_v2_p4c4_20mhz_drv1 SYNTH_RUN_TAG=g5_v2_p4c4_20mhz \
   RUN_DIR=$HOME/lpddr4_runs/g5_v2_gds/runs/g5_v2_p4c4_20mhz_drv1 bash flow/syn_lec/run_g5_lec.sh
