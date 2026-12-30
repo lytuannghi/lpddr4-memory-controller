@@ -278,3 +278,38 @@
     - `random_mix` (64 reqs): `G3a_T64` `1,361 cyc / 94.5 CK / 25 turns` → `G3b_Thresh` / `G3b_ThreshIdle`: **`14 turns` (`-44.0%` R2W/W2R turnarounds)**, `1,655 / 1,517 cyc` (`118.0 / 109.1 CK`, write-batching trade-off).
     - `stride_l2_conflict` (32 reqs): `G3a_T64` `2,293 cyc / 330.5 CK` → `G3b_IdleOnly`: **`2,059 cyc / 303.5 CK`** (`-10.2%` cycles, `4 hit / 23 miss`).
     - `sparse_bank_conflict` (`gap=96`): `G3b_IdleOnly` / `G3b_ThreshIdle` preserve full `G3a_T64` gain (**`2,626 cyc / 62.0 CK`**), whereas `G3b_Thresh` alone adds `+138 cyc` (`2,764 cyc / 70.2 CK`) from `wr_idle_hold=32` on lone writes.
+
+---
+
+## 11. Gate G3c (`v2.0` Stage 3) — Per-Bank Refresh (`REFpb`)
+
+- **IP Version:** `32'h0002_0003` (`lpddr4_mc_top`).
+- **New CSR Registers (`lpddr4_apb_csr.v`, locked with `CTRL.lock`, preserved across `warm_rst_n` when locked, cleared on `por_rst_n`):**
+  - `0x024` `CSR_REF_CFG_1` (RW/Lock, reset `32'h0060_0000`):
+    - `[0] cfg_ref_mode_pb`: `0` = `REFab` (default, 100% G2a/G3a/G3b parity), `1` = `REFpb` round-robin (`0→1→...→7→0`).
+    - `[27:16] cfg_trfcpb`: per-bank refresh recovery `tRFCpb` (`12` bits, default `96` CK).
+  - `0x068` `CSR_PERF_REFPB_CNT` (RO, warm-resettable, snapshot-freezable/clearable): counts `REFpb` commands fired (`perf_ev_refpb`, aligned 1:1 with registered `cmd_fire` where `cmd_type == REFPB && cmd_bank == ref_pb_bank_q`).
+- **Exact Per-Bank vs Inter-`REFpb` Interval Distinction:**
+  - `cfg_trefi` stays the **per-bank** refresh window `tREFI` (`4,164` CK nominal).
+  - In `REFpb` mode, the controller fires one `REFpb` per bank in strict round-robin order `0→1→...→7→0` every **`tREFIpb = floor(cfg_trefi / 8)`** (`{3'd0, cfg_trefi[15:3]}`), ensuring every bank refreshes strictly within `tREFI`.
+- **Pre-Lock Minimum Period Check (`min_pb_period_17`, Codex precheck fix):**
+  - `pb_qmargin_16 = max(tRAS, WL+8+tWR, RL+8+tRTP) + tRP + tRRD + 6`
+  - `pb_act_wait_16 = max(max(tRFCpb, 2) + 2, tRRD)`
+  - `min_pb_period_17 = pb_qmargin_16 + pb_act_wait_16`
+  - Lock (`CTRL[0]=1`) is rejected with `ERR_STATUS[0]=1` if `floor(cfg_trefi / 8) < min_pb_period_17`, preventing shared-`t_rr_act` livelock where back-to-back `REFpb` starves `ACT`. Default profile keeps `min_pb_period_17 = 82 + max(98, 11) = 180` (`tREFI >= 1,440`). Verified `N-1/N` forward-progress boundaries after `>=1 REFpb`: `tRFCpb=8` (`736` rejected / `744` allowed + `ACT/RD`), `tRRD=100` (`2,160` rejected / `2,168` allowed + `ACT/RD`).
+- **Timing Guard & Concurrent 7-Bank Overlap (`lpddr4_timing_guard.v`, `lpddr4_scheduler.v`):**
+  - Tracks per-bank `t_refpb_bank[0:7]` and global `t_refpb_glob` (`sub2_12(cfg_trfcpb)`), plus bidirectional `tRRD` via shared `t_rr_act`:
+    - `PRE(b) → REFpb(b) >= tRP`
+    - `REFpb(b) → ACT(b) / REFpb(b) >= tRFCpb`
+    - `REFpb(b) → REFpb(other) >= tRFCpb` (`tPBR2PBR`)
+    - `ACT(other) → REFpb(b) >= tRRD` **and** `REFpb(b) → ACT(other) >= tRRD`
+  - `bank_ref_blk = ref_quiesce_mask | bank_refpb_busy` blocks **only** the refreshing/quiesced bank while leaving the other **7 banks** fully schedulable (`ACT`/`PRE`/`RD`/`WR`).
+  - Strict priority mux: `Init PREA > REFab > Ref PREA > ref_req_refpb > ref_req_pre_pb > !ref_quiesce:(CAS > ACT > Demand Miss-PRE > Idle-Timeout PRE)`.
+- **Verification & Honest Evidence Summary (`reports/dv/g3c_*`):**
+  - Verilator `-Wall` (6/6 configs): `0` warnings; Icarus `-Wall -g2005 -tnull`: `0` errors, **`126` benign `@*` array-word sensitivity warnings** (`reports/dv/g3c_icarus_lint.log`); Yosys: `0 $dlatch` (`reports/pnr/g3c_yosys_check.log`).
+  - SymbiYosys formal (`reports/dv/g3c_formal.log`): **bounded `BMC + cover` (`4/4 PASS`: `apb_csr`, `v1_credit`, `v1_refresh`, AND new `v2_refpb` `BMC=40 / 262s, cover=64 / 20s` proving exact `cycles_since_refpb <= 28` zero `+1` loophole, strict `0..7` rotation, `!bank_open[cmd_bank]`, `can_refpb[cmd_bank]` on reduced abstract profile)** — **NOT** a formal proof of `lpddr4_scheduler` or arbitrary JEDEC timings.
+  - Cocotb `test_g3c_refpb` (`reports/dv/g3c_cocotb_refpb.log`): **`8/8 PASS, 0 FAIL, 0 SKIP`** — incl. idle `2.6*tREFI` (`0..7` wrap `>=2×`, **exact `==` APB snapshot check at 3 freeze edges `35,36,37` with zero `±1` tolerance**), exact observed guard mins (`tRP→REFpb=20`, `tRFCpb=96`, `ACT→REFpb=11`, `REFpb→ACT=11`), concurrent overlap (`152` ops in dedicated test, `245` under prolonged `128`-op `W`-delay + `B/R` stall + `T=16` + `WD` stress, `338` in A/B), `N-1/N` pre-lock bounds (`736/744`, `2160/2168`), negative watchdog self-test (`+1 CK` & bank-order error), and `REFab` vs `REFpb` A/B.
+  - Regression parity (`reports/dv/g3c_regression_parity.log`): `G1 E2E` **`6/6`**, `G2a p4_c4` **`13/13`**, `G3a p4_c4` **`8/8`**, `G3b p4_c4` **`9/9`**.
+  - **A/B Highlight (`reports/dv/g3c_ab_comparison.md`, same `G3c` RTL toggling ONLY `CSR_REF_CFG_1[0]`):**
+    - `multi_bank_stream_long @ tREFI=1600` (the **only** trace long enough for active `REFab=2` vs `REFpb=29`): `4,342 cyc / 108.4 avg / 429 max` → **`4,139 cyc (-4.7%) / 101.8 avg (-6.1%) / 263 max (-38.7%)`**, with **`338` real concurrent ops** during `tRFCpb`.
+    - Shorter traces (`multi_bank_stream_long @ 4164`, `random_mix`, `cpu_mix`, `ai_burst`, `refresh_and_stall_stress @ 1600`) complete with `REFab=0` inside the finite window, so only `multi_bank_stream_long @ 1600` directly compares steady-state refresh overhead.

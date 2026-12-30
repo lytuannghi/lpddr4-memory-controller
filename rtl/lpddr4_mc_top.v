@@ -73,14 +73,14 @@ module lpddr4_mc_top #(
     wire dp_rst_n = por_rst_n & warm_rst_n;
 
     // CSR wires
-    wire        cfg_locked, cfg_sched_frfcfs, cfg_idle_drain_en;
+    wire        cfg_locked, cfg_sched_frfcfs, cfg_idle_drain_en, cfg_ref_mode_pb;
     wire [3:0]  cfg_hit_cap, cfg_wr_hi_wm, cfg_wr_lo_wm, cfg_wr_drain_cap;
     wire [7:0]  cfg_wr_starve_cap;
     wire [1:0]  cfg_row_policy, cfg_addr_map_sel;
     wire [7:0]  cfg_trp, cfg_trcd, cfg_tras, cfg_trc, cfg_rl, cfg_wl, cfg_twr, cfg_trtp;
     wire [7:0]  cfg_r2w, cfg_w2r, cfg_trrd, cfg_tfaw, cfg_tccd;
     wire [15:0] cfg_trefi;
-    wire [11:0] cfg_trfcab, cfg_idle_timeout;
+    wire [11:0] cfg_trfcab, cfg_trfcpb, cfg_idle_timeout;
     wire [3:0]  err_status;
 
     // Post-reset automatic PREA + tRP init FSM (forward-declare cmd_fire/cmd_type cleanly)
@@ -205,11 +205,12 @@ module lpddr4_mc_top #(
     wire              dfi_wr_fifo_room, dfi_rd_fifo_room;
 
     // Timing guard / refresh / scheduler wires
-    wire [7:0]   bank_open, can_act, can_pre, can_rd, can_wr;
+    wire [7:0]   bank_open, can_act, can_pre, can_rd, can_wr, can_refpb, bank_refpb_busy, ref_quiesce_mask;
     wire [8*15-1:0] bank_row_flat;
     wire         can_prea, can_refab;
-    wire         ref_quiesce, ref_req_prea, ref_req_refab, ref_busy;
-    wire         err_ref_deadline_pulse, perf_ev_refab;
+    wire         ref_quiesce, ref_req_prea, ref_req_refab, ref_req_pre_pb, ref_req_refpb, ref_busy;
+    wire [2:0]   ref_pb_bank;
+    wire         err_ref_deadline_pulse, perf_ev_refab, perf_ev_refpb;
     wire [14:0]  cmd_row;
     wire [5:0]   cmd_col;
     wire [SLOT_W-1:0] cmd_slot, classify_slot;
@@ -219,7 +220,7 @@ module lpddr4_mc_top #(
                             pool_used_cnt, pool_free_cnt, wr_fetch_active, 1'b0};
 
     lpddr4_apb_csr #(
-        .IP_VERSION(32'h0002_0002),
+        .IP_VERSION(32'h0002_0003),
         .CHECK_REF_MIN(1)
     ) u_apb_csr (
         .clk               (clk),
@@ -245,6 +246,7 @@ module lpddr4_mc_top #(
         .perf_ev_row_miss  (perf_ev_row_miss),
         .perf_ev_row_empty (perf_ev_row_empty),
         .perf_ev_refab     (perf_ev_refab),
+        .perf_ev_refpb     (perf_ev_refpb),
         .perf_ev_axi_stall (axi_stall_event),
         .perf_ev_idle_pre  (perf_ev_idle_pre),
         .perf_ev_wr_drain  (perf_ev_wr_drain),
@@ -274,6 +276,8 @@ module lpddr4_mc_top #(
         .cfg_tccd          (cfg_tccd),
         .cfg_trefi         (cfg_trefi),
         .cfg_trfcab        (cfg_trfcab),
+        .cfg_ref_mode_pb   (cfg_ref_mode_pb),
+        .cfg_trfcpb        (cfg_trfcpb),
         .err_status        (err_status)
     );
 
@@ -470,6 +474,7 @@ module lpddr4_mc_top #(
         .cfg_tfaw     (cfg_tfaw),
         .cfg_tccd     (cfg_tccd),
         .cfg_trfcab   (cfg_trfcab),
+        .cfg_trfcpb   (cfg_trfcpb),
         .bank_open    (bank_open),
         .bank_row_flat(bank_row_flat),
         .can_act      (can_act),
@@ -477,7 +482,9 @@ module lpddr4_mc_top #(
         .can_rd       (can_rd),
         .can_wr       (can_wr),
         .can_prea     (can_prea),
-        .can_refab    (can_refab)
+        .can_refab    (can_refab),
+        .can_refpb    (can_refpb),
+        .bank_refpb_busy(bank_refpb_busy)
     );
 
     lpddr4_refresh_ctrl u_refresh_ctrl (
@@ -485,6 +492,7 @@ module lpddr4_mc_top #(
         .rst_n                (dp_rst_n),
         .cfg_locked           (cfg_locked),
         .init_done            (init_done),
+        .cfg_ref_mode_pb      (cfg_ref_mode_pb),
         .cfg_trefi            (cfg_trefi),
         .cfg_trp              (cfg_trp),
         .cfg_tras             (cfg_tras),
@@ -492,19 +500,28 @@ module lpddr4_mc_top #(
         .cfg_twr              (cfg_twr),
         .cfg_rl               (cfg_rl),
         .cfg_trtp             (cfg_trtp),
+        .cfg_trrd             (cfg_trrd),
         .bank_open            (bank_open),
+        .can_pre              (can_pre),
         .can_prea             (can_prea),
         .can_refab            (can_refab),
+        .can_refpb            (can_refpb),
         .dfi_wr_busy          (dfi_wr_busy),
         .dfi_rd_busy          (dfi_rd_busy),
         .cmd_fire             (cmd_fire),
         .cmd_type             (cmd_type),
+        .cmd_bank             (cmd_bank),
         .ref_quiesce          (ref_quiesce),
+        .ref_quiesce_mask     (ref_quiesce_mask),
         .ref_req_prea         (ref_req_prea),
         .ref_req_refab        (ref_req_refab),
+        .ref_req_pre_pb       (ref_req_pre_pb),
+        .ref_req_refpb        (ref_req_refpb),
+        .ref_pb_bank          (ref_pb_bank),
         .ref_busy             (ref_busy),
         .err_ref_deadline_pulse(err_ref_deadline_pulse),
-        .perf_ev_refab        (perf_ev_refab)
+        .perf_ev_refab        (perf_ev_refab),
+        .perf_ev_refpb        (perf_ev_refpb)
     );
 
     lpddr4_scheduler #(
@@ -525,9 +542,14 @@ module lpddr4_mc_top #(
         .cfg_wr_drain_cap (cfg_wr_drain_cap),
         .cfg_wr_starve_cap(cfg_wr_starve_cap),
         .ref_quiesce      (ref_quiesce),
+        .ref_quiesce_mask (ref_quiesce_mask),
         .ref_req_prea     (ref_req_prea),
         .ref_req_refab    (ref_req_refab),
+        .ref_req_pre_pb   (ref_req_pre_pb),
+        .ref_req_refpb    (ref_req_refpb),
+        .ref_pb_bank      (ref_pb_bank),
         .bank_open        (bank_open),
+        .bank_refpb_busy  (bank_refpb_busy),
         .bank_row_flat    (bank_row_flat),
         .can_act          (can_act),
         .can_pre          (can_pre),

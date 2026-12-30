@@ -36,6 +36,7 @@ module lpddr4_apb_csr #(
     input  wire        perf_ev_row_miss,
     input  wire        perf_ev_row_empty,
     input  wire        perf_ev_refab,
+    input  wire        perf_ev_refpb,
     input  wire        perf_ev_axi_stall,
     input  wire        perf_ev_idle_pre,
     input  wire        perf_ev_wr_drain,
@@ -67,6 +68,8 @@ module lpddr4_apb_csr #(
     output reg  [7:0]  cfg_tccd,
     output reg  [15:0] cfg_trefi,
     output reg  [11:0] cfg_trfcab,
+    output reg         cfg_ref_mode_pb,
+    output reg  [11:0] cfg_trfcpb,
     output reg  [3:0]  err_status
 );
     assign pready  = 1'b1;
@@ -83,6 +86,7 @@ module lpddr4_apb_csr #(
         (paddr == `CSR_TIMING_CFG_3) ||
         (paddr == `CSR_POLICY_CFG_0) ||
         (paddr == `CSR_POLICY_CFG_1) ||
+        (paddr == `CSR_REF_CFG_1)    ||
         (paddr == `CSR_REF_CFG);
 
     wire sw_locked_wr_err = apb_wr && cfg_locked && is_locked_cfg_addr;
@@ -122,14 +126,23 @@ module lpddr4_apb_csr #(
 
     // +1 accounts for worst-case 1-cycle !cmd_fire pipeline collision before CAS issue
     wire [16:0] min_trefi_17 = {1'b0, rf_quiesce_margin} + {1'b0, rf_cas_wait} + 17'd1;
-    wire        ref_cfg_valid = (CHECK_REF_MIN == 0) || ({1'b0, cfg_trefi} >= min_trefi_17);
+    // REFpb minimum inter-REFpb period = floor(tREFI/8) must cover per-bank quiesce margin (incl. tRRD)
+    // plus max(max(tRFCpb,2)+2, tRRD) so shared t_rr_act cannot starve ACT behind back-to-back REFpb (Codex precheck).
+    wire [15:0] pb_period_16 = {3'd0, cfg_trefi[15:3]};
+    wire [15:0] pb_qmargin_16 = {5'd0, rf_m_max2} + {8'd0, cfg_trp} + {8'd0, cfg_trrd} + 16'd6;
+    wire [15:0] pb_rfc_min2 = ({4'd0, cfg_trfcpb} > 16'd2) ? {4'd0, cfg_trfcpb} : 16'd2;
+    wire [15:0] pb_act_wait_16 = ((pb_rfc_min2 + 16'd2) > {8'd0, cfg_trrd}) ? (pb_rfc_min2 + 16'd2) : {8'd0, cfg_trrd};
+    wire [16:0] min_pb_period_17 = {1'b0, pb_qmargin_16} + {1'b0, pb_act_wait_16};
+    wire        ref_cfg_valid = (CHECK_REF_MIN == 0) ||
+                                (cfg_ref_mode_pb ? ({1'b0, pb_period_16} >= min_pb_period_17)
+                                                 : ({1'b0, cfg_trefi} >= min_trefi_17));
     wire        sw_lock_attempt = apb_wr && !cfg_locked && (paddr == `CSR_CTRL) && pwdata[0];
     wire        sw_cfg_invalid_lock_err = sw_lock_attempt && !ref_cfg_valid;
 
     // Performance counters & snapshot registers
     reg        perf_snap_freeze;
-    reg [31:0] cnt_cycles, cnt_rd, cnt_wr, cnt_hit, cnt_miss, cnt_empty, cnt_refab, cnt_stall, cnt_idle_pre, cnt_wr_drain;
-    reg [31:0] snap_cycles, snap_rd, snap_wr, snap_hit, snap_miss, snap_empty, snap_refab, snap_stall, snap_idle_pre, snap_wr_drain;
+    reg [31:0] cnt_cycles, cnt_rd, cnt_wr, cnt_hit, cnt_miss, cnt_empty, cnt_refab, cnt_refpb, cnt_stall, cnt_idle_pre, cnt_wr_drain;
+    reg [31:0] snap_cycles, snap_rd, snap_wr, snap_hit, snap_miss, snap_empty, snap_refab, snap_refpb, snap_stall, snap_idle_pre, snap_wr_drain;
 
     // Cold-reset-only configuration registers (preserved across warm_rst_n if cfg_locked==1)
     always @(posedge clk) begin
@@ -158,9 +171,11 @@ module lpddr4_apb_csr #(
             cfg_trrd         <= `DEF_TRRD;
             cfg_tfaw         <= `DEF_TFAW;
             cfg_tccd         <= `DEF_TCCD;
-            cfg_trefi        <= `DEF_TREFI;
-            cfg_trfcab       <= `DEF_TRFCAB;
-            err_status       <= 4'b0000;
+            cfg_trefi         <= `DEF_TREFI;
+            cfg_trfcab        <= `DEF_TRFCAB;
+            cfg_ref_mode_pb   <= 1'b0;
+            cfg_trfcpb        <= `DEF_TRFCPB;
+            err_status        <= 4'b0000;
         end else if (!warm_rst_n && !cfg_locked) begin
             // If unlocked during warm reset, restore default config; keep err_status sticky
             cfg_sched_frfcfs  <= 1'b0;
@@ -173,21 +188,23 @@ module lpddr4_apb_csr #(
             cfg_wr_drain_cap  <= 4'd0;
             cfg_wr_starve_cap <= 8'd0;
             cfg_addr_map_sel  <= `MAP_ROBACO;
-            cfg_trp          <= `DEF_TRP;
-            cfg_trcd         <= `DEF_TRCD;
-            cfg_tras         <= `DEF_TRAS;
-            cfg_trc          <= `DEF_TRC;
-            cfg_rl           <= `DEF_RL;
-            cfg_wl           <= `DEF_WL;
-            cfg_twr          <= `DEF_TWR;
-            cfg_trtp         <= `DEF_TRTP;
-            cfg_r2w          <= `DEF_R2W;
-            cfg_w2r          <= `DEF_W2R;
-            cfg_trrd         <= `DEF_TRRD;
-            cfg_tfaw         <= `DEF_TFAW;
-            cfg_tccd         <= `DEF_TCCD;
-            cfg_trefi        <= `DEF_TREFI;
-            cfg_trfcab       <= `DEF_TRFCAB;
+            cfg_trp           <= `DEF_TRP;
+            cfg_trcd          <= `DEF_TRCD;
+            cfg_tras          <= `DEF_TRAS;
+            cfg_trc           <= `DEF_TRC;
+            cfg_rl            <= `DEF_RL;
+            cfg_wl            <= `DEF_WL;
+            cfg_twr           <= `DEF_TWR;
+            cfg_trtp          <= `DEF_TRTP;
+            cfg_r2w           <= `DEF_R2W;
+            cfg_w2r           <= `DEF_W2R;
+            cfg_trrd          <= `DEF_TRRD;
+            cfg_tfaw          <= `DEF_TFAW;
+            cfg_tccd          <= `DEF_TCCD;
+            cfg_trefi         <= `DEF_TREFI;
+            cfg_trfcab        <= `DEF_TRFCAB;
+            cfg_ref_mode_pb   <= 1'b0;
+            cfg_trfcpb        <= `DEF_TRFCPB;
         end else begin
             // Config writes allowed strictly when unlocked (atomic lock on CTRL[0]=1)
             if (apb_wr && !cfg_locked) begin
@@ -237,6 +254,10 @@ module lpddr4_apb_csr #(
                         cfg_wr_drain_cap  <= pwdata[15:12];
                         cfg_wr_starve_cap <= pwdata[23:16];
                     end
+                    `CSR_REF_CFG_1: begin
+                        cfg_ref_mode_pb <= pwdata[0];
+                        cfg_trfcpb      <= pwdata[27:16];
+                    end
                     `CSR_REF_CFG: begin
                         cfg_trefi  <= pwdata[15:0];
                         cfg_trfcab <= pwdata[27:16];
@@ -264,6 +285,7 @@ module lpddr4_apb_csr #(
             cnt_miss         <= 32'd0;
             cnt_empty        <= 32'd0;
             cnt_refab        <= 32'd0;
+            cnt_refpb        <= 32'd0;
             cnt_stall        <= 32'd0;
             cnt_idle_pre     <= 32'd0;
             cnt_wr_drain     <= 32'd0;
@@ -274,6 +296,7 @@ module lpddr4_apb_csr #(
             snap_miss        <= 32'd0;
             snap_empty       <= 32'd0;
             snap_refab       <= 32'd0;
+            snap_refpb       <= 32'd0;
             snap_stall       <= 32'd0;
             snap_idle_pre    <= 32'd0;
             snap_wr_drain    <= 32'd0;
@@ -285,6 +308,7 @@ module lpddr4_apb_csr #(
             cnt_miss         <= 32'd0;
             cnt_empty        <= 32'd0;
             cnt_refab        <= 32'd0;
+            cnt_refpb        <= 32'd0;
             cnt_stall        <= 32'd0;
             cnt_idle_pre     <= 32'd0;
             cnt_wr_drain     <= 32'd0;
@@ -295,6 +319,7 @@ module lpddr4_apb_csr #(
             snap_miss        <= 32'd0;
             snap_empty       <= 32'd0;
             snap_refab       <= 32'd0;
+            snap_refpb       <= 32'd0;
             snap_stall       <= 32'd0;
             snap_idle_pre    <= 32'd0;
             snap_wr_drain    <= 32'd0;
@@ -307,6 +332,7 @@ module lpddr4_apb_csr #(
             if (perf_ev_row_miss)  cnt_miss     <= cnt_miss + 32'd1;
             if (perf_ev_row_empty) cnt_empty    <= cnt_empty + 32'd1;
             if (perf_ev_refab)     cnt_refab    <= cnt_refab + 32'd1;
+            if (perf_ev_refpb)     cnt_refpb    <= cnt_refpb + 32'd1;
             if (perf_ev_axi_stall) cnt_stall    <= cnt_stall + 32'd1;
             if (perf_ev_idle_pre)  cnt_idle_pre <= cnt_idle_pre + 32'd1;
             if (perf_ev_wr_drain)  cnt_wr_drain <= cnt_wr_drain + 32'd1;
@@ -321,6 +347,7 @@ module lpddr4_apb_csr #(
                     snap_miss     <= cnt_miss;
                     snap_empty    <= cnt_empty;
                     snap_refab    <= cnt_refab;
+                    snap_refpb    <= cnt_refpb;
                     snap_stall    <= cnt_stall;
                     snap_idle_pre <= cnt_idle_pre;
                     snap_wr_drain <= cnt_wr_drain;
@@ -342,6 +369,7 @@ module lpddr4_apb_csr #(
             `CSR_TIMING_CFG_3:      prdata = {24'd0, cfg_tccd};
             `CSR_POLICY_CFG_0:      prdata = {20'd0, cfg_idle_timeout};
             `CSR_POLICY_CFG_1:      prdata = {8'd0, cfg_wr_starve_cap, cfg_wr_drain_cap, 3'd0, cfg_idle_drain_en, cfg_wr_lo_wm, cfg_wr_hi_wm};
+            `CSR_REF_CFG_1:         prdata = {4'd0, cfg_trfcpb, 15'd0, cfg_ref_mode_pb};
             `CSR_REF_CFG:           prdata = {4'd0, cfg_trfcab, cfg_trefi};
             `CSR_STATUS:            prdata = {28'd0, hw_refresh_busy, hw_busy, hw_idle, cfg_locked};
             `CSR_ERR_STATUS:        prdata = {28'd0, err_status};
@@ -356,6 +384,7 @@ module lpddr4_apb_csr #(
             `CSR_PERF_AXI_STALL:    prdata = perf_snap_freeze ? snap_stall    : cnt_stall;
             `CSR_PERF_IDLE_PRE_CNT: prdata = perf_snap_freeze ? snap_idle_pre : cnt_idle_pre;
             `CSR_PERF_WR_DRAIN_CNT: prdata = perf_snap_freeze ? snap_wr_drain : cnt_wr_drain;
+            `CSR_PERF_REFPB_CNT:    prdata = perf_snap_freeze ? snap_refpb    : cnt_refpb;
             default:                prdata = 32'd0;
         endcase
     end

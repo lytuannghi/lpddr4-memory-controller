@@ -42,8 +42,10 @@ module v1_refresh_formal (
     wire can_refab = (rfc_wait == 3'd0) && (bank_open == 8'd0) && (rp_wait == 3'd0);
     wire dfi_busy  = (dfi_wait != 4'd0);
 
-    wire ref_quiesce, ref_req_prea, ref_req_refab, ref_busy;
-    wire err_ref_deadline_pulse, perf_ev_refab;
+    wire ref_quiesce, ref_req_prea, ref_req_refab, ref_req_pre_pb, ref_req_refpb, ref_busy;
+    wire [7:0] ref_quiesce_mask;
+    wire [2:0] ref_pb_bank;
+    wire err_ref_deadline_pulse, perf_ev_refab, perf_ev_refpb;
 
     // Registered 1-stage cmd_fire output pipeline matching lpddr4_scheduler.v
     reg       nxt_cmd_fire;
@@ -130,6 +132,7 @@ module v1_refresh_formal (
         .rst_n                (rst_n),
         .cfg_locked           (1'b1),
         .init_done            (1'b1),
+        .cfg_ref_mode_pb      (1'b0),
         .cfg_trefi            (P_TREFI),
         .cfg_trp              (P_TRP),
         .cfg_tras             (P_TRAS),
@@ -137,19 +140,28 @@ module v1_refresh_formal (
         .cfg_twr              (P_TWR),
         .cfg_rl               (P_RL),
         .cfg_trtp             (P_TRTP),
+        .cfg_trrd             (8'd2),
         .bank_open            (bank_open),
+        .can_pre              (8'hFF),
         .can_prea             (can_prea),
         .can_refab            (can_refab),
+        .can_refpb            (8'hFF),
         .dfi_wr_busy          (dfi_busy),
         .dfi_rd_busy          (1'b0),
         .cmd_fire             (cmd_fire),
         .cmd_type             (cmd_type),
+        .cmd_bank             (cmd_bank),
         .ref_quiesce          (ref_quiesce),
+        .ref_quiesce_mask     (ref_quiesce_mask),
         .ref_req_prea         (ref_req_prea),
         .ref_req_refab        (ref_req_refab),
+        .ref_req_pre_pb       (ref_req_pre_pb),
+        .ref_req_refpb        (ref_req_refpb),
+        .ref_pb_bank          (ref_pb_bank),
         .ref_busy             (ref_busy),
         .err_ref_deadline_pulse(err_ref_deadline_pulse),
-        .perf_ev_refab        (perf_ev_refab)
+        .perf_ev_refab        (perf_ev_refab),
+        .perf_ev_refpb        (perf_ev_refpb)
     );
 
     reg past_valid = 1'b0;

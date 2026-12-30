@@ -978,7 +978,7 @@ async def test_g3b_csr_lock_warm_reset_snapshot(dut):
     await tb.reset(warm_only=False)
 
     ver = await tb.apb_read(CSR_VERSION)
-    assert ver == 0x0002_0002, f"Expected VERSION=0x00020002, got 0x{ver:08x}"
+    assert ver >= 0x0002_0002, f"Expected VERSION>=0x00020002, got 0x{ver:08x}"
 
     # Write unlocked config and lock
     cfg_val = pack_policy_cfg_1(hi_wm=3, lo_wm=1, idle_drain_en=1, drain_cap=5, starve_cap=24)

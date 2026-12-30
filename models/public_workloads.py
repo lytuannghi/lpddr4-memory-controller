@@ -220,3 +220,28 @@ def gen_rw_turnaround_mix(count: int = 64, seed: int = 909) -> list[MemReq]:
 G3B_WORKLOAD_REGISTRY = {
     "rw_turnaround_mix": gen_rw_turnaround_mix,
 }
+
+
+def gen_multi_bank_stream_long(count: int = 192, seed: int = 1010) -> list[MemReq]:
+    """Long 8-bank streaming + periodic row-switch mix spanning >5,000 CK (triggers nominal tREFI=4164)."""
+    rng = random.Random(seed)
+    reqs: list[MemReq] = []
+    # Prime 8 banks x 2 cols first
+    for b in range(8):
+        addr = (b << ROBACO_BANK_SHIFT)
+        reqs.append(MemReq(True, addr, b, _make_line(rng, addr, b)))
+    for i in range(8, count):
+        bank = i % 8
+        row = (i // 32) % 2
+        col = (i // 8) % 4
+        addr = (row << ROBACO_ROW_SHIFT) | (bank << ROBACO_BANK_SHIFT) | (col * LINE_BYTES)
+        is_wr = (i % 4) == 0
+        rid = (i & 0x7) if is_wr else (8 + (i & 0x7))
+        data = _make_line(rng, addr, 500 + i) if is_wr else b""
+        reqs.append(MemReq(is_wr, addr, rid, data))
+    return reqs
+
+
+G3C_WORKLOAD_REGISTRY = {
+    "multi_bank_stream_long": gen_multi_bank_stream_long,
+}

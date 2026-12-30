@@ -28,11 +28,16 @@ module lpddr4_scheduler #(
 
     // Refresh interface
     input  wire                        ref_quiesce,
+    input  wire [7:0]                  ref_quiesce_mask,
     input  wire                        ref_req_prea,
     input  wire                        ref_req_refab,
+    input  wire                        ref_req_pre_pb,
+    input  wire                        ref_req_refpb,
+    input  wire [2:0]                  ref_pb_bank,
 
     // Timing guard legality & bank state
     input  wire [7:0]                  bank_open,
+    input  wire [7:0]                  bank_refpb_busy,
     input  wire [8*15-1:0]             bank_row_flat,
     input  wire [7:0]                  can_act,
     input  wire [7:0]                  can_pre,
@@ -147,6 +152,7 @@ module lpddr4_scheduler #(
     wire       rd_cas_fired      = cmd_fire && (cmd_type == `DFI_CMD_RD);
     wire [3:0] post_ready_wr_cnt = (wr_cas_fired && (ready_wr_cnt > 4'd0)) ? (ready_wr_cnt - 4'd1) : ready_wr_cnt;
     wire       pool_all_valid    = &slot_valid;
+    wire [7:0] bank_ref_blk      = ref_quiesce_mask | bank_refpb_busy;
 
     // Per-bank candidate selection from bank_queue
     reg        bk_has_cand      [0:7];
@@ -270,13 +276,13 @@ module lpddr4_scheduler #(
                          (hit_streak_q[b] >= cfg_hit_cap) &&
                          found_old && bank_open[b] && (s_row[old_slot] != b_row[b]);
 
-            bk_has_cand[b]  = found_old;
+            bk_has_cand[b]  = found_old && !bank_ref_blk[b];
             bk_cand_hit[b]  = 1'b0;
             bk_cand_miss[b] = 1'b0;
             bk_cand_emp[b]  = 1'b0;
             bk_cand_slot[b] = old_slot;
 
-            if (found_old) begin
+            if (found_old && !bank_ref_blk[b]) begin
                 if (cfg_sched_frfcfs && found_hit && !force_miss) begin
                     bk_cand_slot[b] = hit_slot;
                     bk_cand_hit[b]  = 1'b1;
@@ -293,12 +299,12 @@ module lpddr4_scheduler #(
             force_miss_rd = (cfg_hit_cap != 4'd0) &&
                             (hit_streak_q[b] >= cfg_hit_cap) &&
                             found_rd_old && bank_open[b] && (s_row[rd_old_slot] != b_row[b]);
-            bk_rd_has[b]  = found_rd_old;
+            bk_rd_has[b]  = found_rd_old && !bank_ref_blk[b];
             bk_rd_hit[b]  = 1'b0;
             bk_rd_miss[b] = 1'b0;
             bk_rd_emp[b]  = 1'b0;
             bk_rd_slot[b] = rd_old_slot;
-            if (found_rd_old) begin
+            if (found_rd_old && !bank_ref_blk[b]) begin
                 has_elig_rd = 1'b1;
                 if (found_rd_hit && !force_miss_rd) begin
                     bk_rd_slot[b] = rd_hit_slot;
@@ -316,12 +322,12 @@ module lpddr4_scheduler #(
             force_miss_wr = (cfg_hit_cap != 4'd0) &&
                             (hit_streak_q[b] >= cfg_hit_cap) &&
                             found_wr_old && bank_open[b] && (s_row[wr_old_slot] != b_row[b]);
-            bk_wr_has[b]  = found_wr_old;
+            bk_wr_has[b]  = found_wr_old && !bank_ref_blk[b];
             bk_wr_hit[b]  = 1'b0;
             bk_wr_miss[b] = 1'b0;
             bk_wr_emp[b]  = 1'b0;
             bk_wr_slot[b] = wr_old_slot;
-            if (found_wr_old) begin
+            if (found_wr_old && !bank_ref_blk[b]) begin
                 has_elig_wr = 1'b1;
                 if (found_wr_hit && !force_miss_wr) begin
                     bk_wr_slot[b] = wr_hit_slot;
@@ -546,7 +552,7 @@ module lpddr4_scheduler #(
         for (off = 0; off < 8; off = off + 1) begin
             bi = rr_ptr_q + off[2:0];
             if (!idle_pre_ok && idle_en && bank_open[bi] && can_pre[bi] &&
-                !bk_has_ready_hit[bi] && (idle_cnt_q[bi] >= eff_idle_thresh)) begin
+                !bank_ref_blk[bi] && !bk_has_ready_hit[bi] && (idle_cnt_q[bi] >= eff_idle_thresh)) begin
                 idle_pre_ok   = 1'b1;
                 idle_pre_bank = bi[2:0];
             end
@@ -564,6 +570,14 @@ module lpddr4_scheduler #(
             end else if (ref_req_prea) begin
                 nxt_cmd_fire = 1'b1;
                 nxt_cmd_type = `DFI_CMD_PREA;
+            end else if (ref_req_refpb) begin
+                nxt_cmd_fire = 1'b1;
+                nxt_cmd_type = `DFI_CMD_REFPB;
+                nxt_cmd_bank = ref_pb_bank;
+            end else if (ref_req_pre_pb) begin
+                nxt_cmd_fire = 1'b1;
+                nxt_cmd_type = `DFI_CMD_PRE;
+                nxt_cmd_bank = ref_pb_bank;
             end else if (!ref_quiesce) begin
                 if (cas_ok) begin
                     nxt_cmd_fire     = 1'b1;

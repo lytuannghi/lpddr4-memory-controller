@@ -30,6 +30,7 @@ module lpddr4_timing_guard (
     input  wire [7:0]   cfg_tfaw,
     input  wire [7:0]   cfg_tccd,
     input  wire [11:0]  cfg_trfcab,
+    input  wire [11:0]  cfg_trfcpb,
 
     // Exported bank state
     output reg  [7:0]   bank_open,
@@ -41,7 +42,9 @@ module lpddr4_timing_guard (
     output wire [7:0]   can_rd,
     output wire [7:0]   can_wr,
     output wire         can_prea,
-    output wire         can_refab
+    output wire         can_refab,
+    output wire [7:0]   can_refpb,
+    output wire [7:0]   bank_refpb_busy
 );
     reg [14:0] bank_row [0:7];
 
@@ -62,6 +65,8 @@ module lpddr4_timing_guard (
     reg [9:0]  t_w2r;
     reg [9:0]  t_prea_rp;
     reg [11:0] t_ref_busy;
+    reg [11:0] t_refpb_bank [0:7];
+    reg [11:0] t_refpb_glob;
 
     // Explicit safe data-bus guard bounds even under programmable CSR timing:
     //   eff_tccd >= 8
@@ -92,14 +97,24 @@ module lpddr4_timing_guard (
     generate
         for (gb = 0; gb < 8; gb = gb + 1) begin : g_bank_out
             assign bank_row_flat[gb*15 +: 15] = bank_row[gb];
+            assign bank_refpb_busy[gb] = (t_refpb_bank[gb] != 12'd0);
 
             assign can_act[gb] = ref_clear &&
                                  !bank_open[gb] &&
+                                 (t_refpb_bank[gb] == 12'd0) &&
                                  (t_pre_to_act[gb] == 10'd0) &&
                                  (t_prea_rp == 10'd0) &&
                                  (t_act_to_act[gb] == 10'd0) &&
                                  (t_rr_act == 10'd0) &&
                                  faw_ok;
+
+            assign can_refpb[gb] = ref_clear &&
+                                   !bank_open[gb] &&
+                                   (t_pre_to_act[gb] == 10'd0) &&
+                                   (t_prea_rp == 10'd0) &&
+                                   (t_refpb_bank[gb] == 12'd0) &&
+                                   (t_refpb_glob == 12'd0) &&
+                                   (t_rr_act == 10'd0);
 
             assign can_pre[gb] = ref_clear &&
                                  bank_open[gb] &&
@@ -139,7 +154,7 @@ module lpddr4_timing_guard (
                         (t_pre_to_act[4] == 10'd0) && (t_pre_to_act[5] == 10'd0) &&
                         (t_pre_to_act[6] == 10'd0) && (t_pre_to_act[7] == 10'd0);
 
-    assign can_refab = ref_clear && (bank_open == 8'd0) && (t_prea_rp == 10'd0) && all_pre_done;
+    assign can_refab = ref_clear && (bank_open == 8'd0) && (bank_refpb_busy == 8'd0) && (t_prea_rp == 10'd0) && all_pre_done;
 
     integer b;
     always @(posedge clk) begin
@@ -150,8 +165,9 @@ module lpddr4_timing_guard (
             t_ccd_wr   <= 10'd0;
             t_r2w      <= 10'd0;
             t_w2r      <= 10'd0;
-            t_prea_rp  <= 10'd0;
-            t_ref_busy <= 12'd0;
+            t_prea_rp    <= 10'd0;
+            t_ref_busy   <= 12'd0;
+            t_refpb_glob <= 12'd0;
             for (b = 0; b < 4; b = b + 1) faw_q[b] <= 10'd0;
             for (b = 0; b < 8; b = b + 1) begin
                 bank_row[b]     <= 15'd0;
@@ -161,16 +177,18 @@ module lpddr4_timing_guard (
                 t_pre_to_act[b] <= 10'd0;
                 t_rd_to_pre[b]  <= 10'd0;
                 t_wr_to_pre[b]  <= 10'd0;
+                t_refpb_bank[b] <= 12'd0;
             end
         end else begin
             // Default countdown decrement
-            if (t_rr_act   > 10'd0) t_rr_act   <= t_rr_act   - 10'd1;
-            if (t_ccd_rd   > 10'd0) t_ccd_rd   <= t_ccd_rd   - 10'd1;
-            if (t_ccd_wr   > 10'd0) t_ccd_wr   <= t_ccd_wr   - 10'd1;
-            if (t_r2w      > 10'd0) t_r2w      <= t_r2w      - 10'd1;
-            if (t_w2r      > 10'd0) t_w2r      <= t_w2r      - 10'd1;
-            if (t_prea_rp  > 10'd0) t_prea_rp  <= t_prea_rp  - 10'd1;
-            if (t_ref_busy > 12'd0) t_ref_busy <= t_ref_busy - 12'd1;
+            if (t_rr_act     > 10'd0) t_rr_act     <= t_rr_act     - 10'd1;
+            if (t_ccd_rd     > 10'd0) t_ccd_rd     <= t_ccd_rd     - 10'd1;
+            if (t_ccd_wr     > 10'd0) t_ccd_wr     <= t_ccd_wr     - 10'd1;
+            if (t_r2w        > 10'd0) t_r2w        <= t_r2w        - 10'd1;
+            if (t_w2r        > 10'd0) t_w2r        <= t_w2r        - 10'd1;
+            if (t_prea_rp    > 10'd0) t_prea_rp    <= t_prea_rp    - 10'd1;
+            if (t_ref_busy   > 12'd0) t_ref_busy   <= t_ref_busy   - 12'd1;
+            if (t_refpb_glob > 12'd0) t_refpb_glob <= t_refpb_glob - 12'd1;
             for (b = 0; b < 4; b = b + 1)
                 if (faw_q[b] > 10'd0) faw_q[b] <= faw_q[b] - 10'd1;
             for (b = 0; b < 8; b = b + 1) begin
@@ -180,6 +198,7 @@ module lpddr4_timing_guard (
                 if (t_pre_to_act[b] > 10'd0) t_pre_to_act[b] <= t_pre_to_act[b] - 10'd1;
                 if (t_rd_to_pre[b]  > 10'd0) t_rd_to_pre[b]  <= t_rd_to_pre[b]  - 10'd1;
                 if (t_wr_to_pre[b]  > 10'd0) t_wr_to_pre[b]  <= t_wr_to_pre[b]  - 10'd1;
+                if (t_refpb_bank[b] > 12'd0) t_refpb_bank[b] <= t_refpb_bank[b] - 12'd1;
             end
 
             // Reload timers on single cmd_fire truth
@@ -222,6 +241,11 @@ module lpddr4_timing_guard (
                     end
                     `DFI_CMD_REFAB: begin
                         t_ref_busy <= sub2_12(cfg_trfcab);
+                    end
+                    `DFI_CMD_REFPB: begin
+                        t_refpb_bank[cmd_bank] <= sub2_12(cfg_trfcpb);
+                        t_refpb_glob           <= sub2_12(cfg_trfcpb);
+                        t_rr_act               <= sub2_10({2'd0, cfg_trrd});
                     end
                     default: ;
                 endcase

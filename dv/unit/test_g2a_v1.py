@@ -52,7 +52,7 @@ DEF_TIMING = {
     "tRP": 20, "tRCD": 20, "tRAS": 45, "tRC": 65,
     "RL": 20, "WL": 10, "tWR": 20, "tRTP": 8,
     "R2W": 25, "W2R": 30, "tRRD": 11, "tFAW": 43, "tCCD": 8,
-    "tREFI": 4164, "tRFCab": 192,
+    "tREFI": 4164, "tRFCab": 192, "tRFCpb": 96,
 }
 
 
@@ -141,6 +141,15 @@ class DFIMonitor:
         self.last_wr_glob  = -10_000
         self.last_prea     = -10_000
         self.last_refab    = -10_000
+        self.last_refpb_bank = [-10_000] * 8
+        self.last_refpb_glob = -10_000
+        self.last_refpb_bank_id = -1
+        self.refpb_events: list[tuple[int, int]] = []  # (cycle, bank)
+        self.overlap_ops_during_refpb = 0
+        self.min_trp_to_refpb = 10**9
+        self.min_trfcpb_same_bank = 10**9
+        self.min_act_to_refpb = 10**9
+        self.min_refpb_to_act = 10**9
 
         # Command-fire FIFO queues for burst windows (NOT rising-edge detection!)
         self.wr_win_q: deque[tuple[int, int]] = deque()  # (expected_start_cycle, beat_idx)
@@ -189,6 +198,9 @@ class DFIMonitor:
                 self.last_wr_glob  = -10_000
                 self.last_prea     = -10_000
                 self.last_refab    = -10_000
+                self.last_refpb_bank = [-10_000] * 8
+                self.last_refpb_glob = -10_000
+                self.last_refpb_bank_id = -1
                 self.ref_wd.disarm()
                 continue
 
@@ -203,9 +215,17 @@ class DFIMonitor:
                 bank = int(self.dut.obs_dfi_bank.value)
                 row  = int(self.dut.obs_dfi_row.value)
                 self.cmd_counts[cmd] = self.cmd_counts.get(cmd, 0) + 1
+                trfcpb = self.cfg.get("tRFCpb", 96)
 
                 if cmd != DFI_NOP and (c - self.last_refab) < t["tRFCab"]:
                     self.timing_errors.append(f"tRFCab vio at c={c}: gap={c-self.last_refab} < {t['tRFCab']}")
+
+                # Count real non-refresh ops to OTHER banks strictly inside active tRFCpb window
+                if (cmd in (DFI_ACT, DFI_PRE, DFI_RD, DFI_WR)
+                    and self.last_refpb_glob >= 0
+                    and (c - self.last_refpb_glob) < trfcpb
+                    and bank != self.last_refpb_bank_id):
+                    self.overlap_ops_during_refpb += 1
 
                 if cmd == DFI_ACT:
                     if self.bank_open[bank]:
@@ -218,6 +238,16 @@ class DFIMonitor:
                         self.timing_errors.append(f"tRC vio b{bank} c={c}: {c-self.last_act_bank[bank]}<{t['tRC']}")
                     if (c - self.last_act_glob) < t["tRRD"]:
                         self.timing_errors.append(f"tRRD vio c={c}: {c-self.last_act_glob}<{t['tRRD']}")
+                    if self.last_refpb_bank[bank] >= 0:
+                        g_rfc = c - self.last_refpb_bank[bank]
+                        self.min_trfcpb_same_bank = min(self.min_trfcpb_same_bank, g_rfc)
+                        if g_rfc < trfcpb:
+                            self.timing_errors.append(f"tRFCpb(ACT) vio b{bank} c={c}: {g_rfc}<{trfcpb}")
+                    if self.last_refpb_glob >= 0 and bank != self.last_refpb_bank_id:
+                        g_r2a = c - self.last_refpb_glob
+                        self.min_refpb_to_act = min(self.min_refpb_to_act, g_r2a)
+                        if g_r2a < t["tRRD"]:
+                            self.timing_errors.append(f"tRRD(REFpb->ACT) vio b{bank} c={c}: {g_r2a}<{t['tRRD']}")
                     if len(self.act_hist) == 4 and (c - self.act_hist[0]) < t["tFAW"]:
                         self.timing_errors.append(f"tFAW vio c={c}: {c-self.act_hist[0]}<{t['tFAW']}")
                     self.bank_open[bank] = True
@@ -254,9 +284,35 @@ class DFIMonitor:
                         self.errors.append(f"REFAB with open bank at c={c}: {self.bank_open}")
                     if (c - self.last_prea) < t["tRP"]:
                         self.timing_errors.append(f"REFAB tRP(PREA) vio c={c}")
+                    if any(self.last_refpb_bank[bk] >= 0 and (c - self.last_refpb_bank[bk]) < trfcpb for bk in range(8)):
+                        self.timing_errors.append(f"REFAB during tRFCpb vio c={c}")
                     self.last_refab = c
                     self.refab_cycles.append(c)
                     self.ref_wd.on_refab(c)
+
+                elif cmd == DFI_REFPB:
+                    if self.bank_open[bank]:
+                        self.errors.append(f"REFPB on open bank {bank} at c={c}")
+                    if self.last_pre_bank[bank] >= 0:
+                        g_rp = c - self.last_pre_bank[bank]
+                        self.min_trp_to_refpb = min(self.min_trp_to_refpb, g_rp)
+                        if g_rp < t["tRP"]:
+                            self.timing_errors.append(f"tRP(REFpb) vio b{bank} c={c}: {g_rp}<{t['tRP']}")
+                    if (c - self.last_prea) < t["tRP"]:
+                        self.timing_errors.append(f"tRP(PREA->REFpb) vio b{bank} c={c}")
+                    if self.last_refpb_bank[bank] >= 0 and (c - self.last_refpb_bank[bank]) < trfcpb:
+                        self.timing_errors.append(f"tRFCpb(REFpb) vio b{bank} c={c}: {c-self.last_refpb_bank[bank]}<{trfcpb}")
+                    if self.last_refpb_glob >= 0 and (c - self.last_refpb_glob) < trfcpb:
+                        self.timing_errors.append(f"tPBR2PBR vio b{bank} c={c}: {c-self.last_refpb_glob}<{trfcpb}")
+                    if self.last_act_glob >= 0 and bank != -1:
+                        g_a2r = c - self.last_act_glob
+                        self.min_act_to_refpb = min(self.min_act_to_refpb, g_a2r)
+                        if g_a2r < t["tRRD"]:
+                            self.timing_errors.append(f"tRRD(ACT->REFpb) vio b{bank} c={c}: {g_a2r}<{t['tRRD']}")
+                    self.last_refpb_bank[bank] = c
+                    self.last_refpb_glob = c
+                    self.last_refpb_bank_id = bank
+                    self.refpb_events.append((c, bank))
 
                 elif cmd == DFI_RD:
                     if not self.bank_open[bank]:

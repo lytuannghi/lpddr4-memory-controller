@@ -170,6 +170,9 @@ module lpddr4_dram_model #(
                     `DFI_CMD_REFAB: begin
                         if (bank_open != 8'd0) err_inc = err_inc + 32'd1;
                     end
+                    `DFI_CMD_REFPB: begin
+                        if (bank_open[dfi_bank]) err_inc = err_inc + 32'd1;
+                    end
                     `DFI_CMD_WR: begin
                         if (!bank_open[dfi_bank]) err_inc = err_inc + 32'd1;
                         if (wr_fifo_push) begin
