@@ -289,9 +289,10 @@
     - `[0] cfg_ref_mode_pb`: `0` = `REFab` (default, 100% G2a/G3a/G3b parity), `1` = `REFpb` round-robin (`0→1→...→7→0`).
     - `[27:16] cfg_trfcpb`: per-bank refresh recovery `tRFCpb` (`12` bits, default `96` CK).
   - `0x068` `CSR_PERF_REFPB_CNT` (RO, warm-resettable, snapshot-freezable/clearable): counts `REFpb` commands fired (`perf_ev_refpb`, aligned 1:1 with registered `cmd_fire` where `cmd_type == REFPB && cmd_bank == ref_pb_bank_q`).
-- **Exact Per-Bank vs Inter-`REFpb` Interval Distinction:**
-  - `cfg_trefi` stays the **per-bank** refresh window `tREFI` (`4,164` CK nominal).
-  - In `REFpb` mode, the controller fires one `REFpb` per bank in strict round-robin order `0→1→...→7→0` every **`tREFIpb = floor(cfg_trefi / 8)`** (`{3'd0, cfg_trefi[15:3]}`), ensuring every bank refreshes strictly within `tREFI`.
+- **Exact Per-Bank vs Inter-`REFpb` Interval Distinction (`G3c-F1`):**
+  - `cfg_trefi` stays the **per-bank** refresh deadline window `tREFI` (`4,164` CK nominal).
+  - **`tREFIpb = floor(cfg_trefi / 8)`** (`{3'd0, cfg_trefi[15:3]}`) is the **upper bound** on the interval between two consecutive `REFpb` commands (NOT a fixed firing cadence). Each `REFpb` targets **one** bank in strict round-robin order `0→1→...→7→0`, so the same bank is revisited every **8** commands and its consecutive refresh gap is `<= 8 × tREFIpb <= cfg_trefi` within a continuous running epoch.
+  - Because `lpddr4_refresh_ctrl.v` reloads `ref_timer_q` upon actual `REFpb` fire, enters quiesce early (`pb_quiesce_margin`), and issues `REFpb` as soon as legal, the **actual** inter-`REFpb` spacing can be substantially **shorter** than `tREFIpb` (trade-off: higher refresh count/overhead). Measured examples at `tREFI=1,600` (`tREFIpb=200`): idle `~119 CK` (`35` `REFpb` in `~4,160 CK`); active `multi_bank_stream_long` had `29` `REFpb` in `4,139 CK`.
 - **Pre-Lock Minimum Period Check (`min_pb_period_17`, Codex precheck fix):**
   - `pb_qmargin_16 = max(tRAS, WL+8+tWR, RL+8+tRTP) + tRP + tRRD + 6`
   - `pb_act_wait_16 = max(max(tRFCpb, 2) + 2, tRRD)`
@@ -303,11 +304,11 @@
     - `REFpb(b) → ACT(b) / REFpb(b) >= tRFCpb`
     - `REFpb(b) → REFpb(other) >= tRFCpb` (`tPBR2PBR`)
     - `ACT(other) → REFpb(b) >= tRRD` **and** `REFpb(b) → ACT(other) >= tRRD`
-  - `bank_ref_blk = ref_quiesce_mask | bank_refpb_busy` blocks **only** the refreshing/quiesced bank while leaving the other **7 banks** fully schedulable (`ACT`/`PRE`/`RD`/`WR`).
+  - `bank_ref_blk = ref_quiesce_mask | bank_refpb_busy` blocks **only** the refreshing/quiesced bank while leaving the other **7 banks** eligible (`ACT`/`PRE`/`RD`/`WR`); **note that global `tRRD` (`t_rr_act`) still constrains `ACT` timing on other banks** relative to `REFpb`.
   - Strict priority mux: `Init PREA > REFab > Ref PREA > ref_req_refpb > ref_req_pre_pb > !ref_quiesce:(CAS > ACT > Demand Miss-PRE > Idle-Timeout PRE)`.
 - **Verification & Honest Evidence Summary (`reports/dv/g3c_*`):**
   - Verilator `-Wall` (6/6 configs): `0` warnings; Icarus `-Wall -g2005 -tnull`: `0` errors, **`126` benign `@*` array-word sensitivity warnings** (`reports/dv/g3c_icarus_lint.log`); Yosys: `0 $dlatch` (`reports/pnr/g3c_yosys_check.log`).
-  - SymbiYosys formal (`reports/dv/g3c_formal.log`): **bounded `BMC + cover` (`4/4 PASS`: `apb_csr`, `v1_credit`, `v1_refresh`, AND new `v2_refpb` `BMC=40 / 262s, cover=64 / 20s` proving exact `cycles_since_refpb <= 28` zero `+1` loophole, strict `0..7` rotation, `!bank_open[cmd_bank]`, `can_refpb[cmd_bank]` on reduced abstract profile)** — **NOT** a formal proof of `lpddr4_scheduler` or arbitrary JEDEC timings.
+  - SymbiYosys formal (`reports/dv/g3c_formal.log`, `G3c-N1`): **bounded `BMC + cover` (`4/4 PASS`: `apb_csr`, `v1_credit`, `v1_refresh`, AND new `v2_refpb` [`BMC=40 / 262s`, `cover=64 / 20s`, reduced abstract profile `tREFIpb=28, qmargin=20`])**. Within that horizon, `BMC` proves `cycles_since_refpb <= 28` (zero `+1` loophole), `!bank_open[cmd_bank]`, `can_refpb[cmd_bank]`, and matching round-robin `exp_bank` index on fired commands; `cover` witnesses `>= 2` consecutive `REFpb`s (**NOT** a full `8→9`-command `7→0` wrap — full `7→0` wrap evidence comes from Cocotb `test_g3c_idle_window_full_rotation_and_wrap`, and this is **NOT** a formal proof of `lpddr4_scheduler` or arbitrary JEDEC timings).
   - Cocotb `test_g3c_refpb` (`reports/dv/g3c_cocotb_refpb.log`): **`8/8 PASS, 0 FAIL, 0 SKIP`** — incl. idle `2.6*tREFI` (`0..7` wrap `>=2×`, **exact `==` APB snapshot check at 3 freeze edges `35,36,37` with zero `±1` tolerance**), exact observed guard mins (`tRP→REFpb=20`, `tRFCpb=96`, `ACT→REFpb=11`, `REFpb→ACT=11`), concurrent overlap (`152` ops in dedicated test, `245` under prolonged `128`-op `W`-delay + `B/R` stall + `T=16` + `WD` stress, `338` in A/B), `N-1/N` pre-lock bounds (`736/744`, `2160/2168`), negative watchdog self-test (`+1 CK` & bank-order error), and `REFab` vs `REFpb` A/B.
   - Regression parity (`reports/dv/g3c_regression_parity.log`): `G1 E2E` **`6/6`**, `G2a p4_c4` **`13/13`**, `G3a p4_c4` **`8/8`**, `G3b p4_c4` **`9/9`**.
   - **A/B Highlight (`reports/dv/g3c_ab_comparison.md`, same `G3c` RTL toggling ONLY `CSR_REF_CFG_1[0]`):**
