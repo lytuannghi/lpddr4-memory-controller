@@ -59,6 +59,7 @@
   - **Coverage (`g4_critical_bins.md`):** `20/20` functional reachable scenario bins HIT (`51/51` Cocotb tests, `5/5` mutations KILLED, QuestaSim `2025.2` UVM 1.2 + SVA `79/79` txns) + `2/2` negative fault-injection checks (`cov_merge=EXCLUDE_NEGATIVE`). Coverage is scenario/bin-based rather than full RTL line/toggle closure.
   - **Bounded Formal (`g4_formal.log`):** SymbiYosys `4` harnesses × `(BMC + cover)` = `8/8` (`20` cover hits; bounded model checking depth, with `v1_credit` proved under `cfg_w2r_fwd_en=0`), plus Yosys/ABC `cec` equivalence (`5,062/5,062` FFs) and negative mutation check.
   - **Physical & GLS Limitations (`G0.4`):** Experimental **single-clock** digital-only hard macro on `sky130A` (`sky130_fd_sc_hd`) — **no** hardened PHY/PLL/IO pads/Caravel wrapper/OpenRAM. Icarus Verilog 14.0 runs **cell-delay TT SDF GLS (`IOPATH + SETUP`, full CTS clock tree)** with `INTERCONNECT` and negative `HOLD` covered by 9-corner OpenSTA SPEF sign-off.
+- **License Scope (`LICENSE`):** Apache License 2.0 applies solely to the repository owner's (`lytuannghi`) authored RTL, DV, scripts, and specification files in this repository, preserving all third-party notices. It does **not** relicense Sky130A PDK collateral, third-party EDA tools/libraries, verification logs, or external mentor work.
 
 ---
 

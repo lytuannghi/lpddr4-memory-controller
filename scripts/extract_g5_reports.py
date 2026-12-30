@@ -226,6 +226,9 @@ def main():
     out_dir = sys.argv[2] if len(sys.argv) > 2 else "reports/pnr"
     ol_rc = int(sys.argv[3]) if len(sys.argv) > 3 else 0
     run_tag = sys.argv[4] if len(sys.argv) > 4 else "g5_v2_p4c4_20mhz_r8"
+    if ol_rc != 0:
+        sys.stderr.write(f"ERROR: Refusing to extract reports for non-zero ol_rc={ol_rc}!\n")
+        sys.exit(ol_rc)
 
     os.makedirs(out_dir, exist_ok=True)
     metrics_src = os.path.join(run_dir, "final", "metrics.json")

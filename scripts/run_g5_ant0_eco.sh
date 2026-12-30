@@ -11,7 +11,8 @@ RUN_DIR="$RUNS_HOST/runs/$RUN_TAG"
 OUT_DIR="reports/pnr"
 MAX_ITERS="${MAX_ITERS:-8}"
 RESET_ECO="${RESET_ECO:-0}"
-[[ -n "$RUN_TAG" && "$RUN_TAG" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "ERROR: Invalid RUN_TAG=$RUN_TAG" >&2; exit 1; }
+[[ "$RUN_TAG" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || { echo "ERROR: Invalid RUN_TAG=$RUN_TAG" >&2; exit 1; }
+[ "$RUN_TAG" != "$BASE_TAG" ] || { echo "ERROR: RUN_TAG must not equal BASE_TAG=$BASE_TAG" >&2; exit 1; }
 if [ -e "$RUN_DIR" ]; then
   if [ "${FORCE_CLEAN:-0}" = "1" ]; then
     rm -rf "$RUN_DIR"
