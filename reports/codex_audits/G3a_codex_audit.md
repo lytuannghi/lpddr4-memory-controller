@@ -21,3 +21,27 @@ G3a-N1 LOW — spec:227 Icarus 0 error nhưng log có 73 warning @*. git diff --
 
 Đã xác minh 7/7, G1 6/6, G2a 13/13 trong log, 3 cặp BMC/cover PASS, 32 dòng A/B. Trên snapshot chính xác 538fe46 bench Icarus riêng 36/36 ca đọc không lỗi: 2 scheduler × T=64,65,4095 × 6 offset drive, đo handshake thực; khi không tranh chấp AR T−2 thắng, T−1 đã chọn PRE, T/T+1 nhận sau. Đối chiếu VM trước đây khớp 46 file. SSH hiện timeout. Vui lòng báo trạng thái môi trường, gửi attempt 2 có SHA, spec/test sửa đúng, evidence rerun test bị tác động; không cần re-harden G2b.
 ```
+
+---
+
+# Codex Gatekeeper Audit — Gate G3a Attempt 2 (`PASS_GATE`)
+
+- **Date:** 2026-12-30
+- **Gate:** `G3a` (`v2.0` Stage 1 — Adaptive Idle-Row Precharge Timeout `T`, `p4_c4`, seed `202603`)
+- **Audited Commit:** `20f2232d55d5531b33935942cfe8817a589f618f`
+- **Baseline:** `v1.0-gds` (`d81d00a967629edd19415f871b523843566b5453`)
+- **Verdict:** **`PASS_GATE`** (`G3a-F1`, `G3a-F2`, `G3a-N1` CLOSED; cleared for `G3b`)
+
+## Verbatim Verdict
+
+```text
+PASS_GATE | G3a attempt 2 | 20f2232d55d5531b33935942cfe8817a589f618f | p4_c4 | seed 202603 | baseline v1.0-gds d81d00a | chỉ commit local, không push. Được chuyển G3b.
+
+Đã đối chiếu 44/44 file (RTL, models, dv/unit, dv/formal, script và báo cáo G3a) giữa Git và VM bằng SHA-256, 11 file thay đổi so với 538fe46, RTL giữ nguyên. Log G3a 8/8, G1 6/6, G2a 13/13, 3 cặp BMC/cover PASS, 32 dòng A/B không đổi số liệu. Kiểm tra whitespace nguồn sạch, không thấy artifact cấm trong diff.
+
+F1 CLOSED — spec §9:222–228 có điều kiện phân xử, tách AW khỏi W đủ. Test mới dv/unit/test_g3a_timeout.py:621+ xác nhận cả FCFS/FR-FCFS, AW+48, WLAST+56 giữ hit và +78 gây PRE+64/ACT+84/WR+104, counters và readback đúng. Bench Icarus độc lập trên 538fe46 (RTL giống hệt): 36 ca AR và 14 ca W biên đạt, T=64 AW+48, WLAST+60..62 giữ hàng, +63..66 PRE+64 ở cả hai policy.
+F2 CLOSED — spec:219–221 dùng mốc lệnh tuyệt đối và nêu điều kiện trì hoãn. T=1 đo ACT→RD→PRE 20+25=45, ACT→WR→PRE 20+38=58 phù hợp.
+N1 CLOSED — đã sửa nhãn cảnh báo, BMC, latency và phạm vi trace. Không suy rộng thành proof scheduler hoặc kết quả hard macro v2.
+
+G3b: kiểm biên ngưỡng N−1/N/N+1, tách writes đã đủ W/chưa issue khỏi AW thiếu W, WR đã issue chờ B; không chặn tiến triển khi W bị giữ, có RAW/WAR hoặc B/R backpressure; giữ deadline refresh, test luồng write liên tục vẫn phục vụ read đủ điều kiện và ngược lại. A/B tách threshold và idle_drain cùng trace, giữ policy T không đổi, kèm baseline tổng.
+```
