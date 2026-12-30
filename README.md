@@ -53,7 +53,7 @@
 
 ## 2. Attribution, Provenance & Scope Limitations
 
-- **Project Governance & AI-Assisted Workflow:** Project owner **Lý Tuấn Nghĩa** defined the project scope, gate criteria, and final sign-off reviews; **Antigravity** assisted RTL, DV, and physical implementation; **Codex** served as independent review gatekeeper (`PASS_GATE` audits in `reports/codex_audits/`); and mentor **Phan Xuân Trường** supported **Phase 0** (`DRAMSim3`/`gem5` exploration).
+- **Project Governance & AI-Assisted Workflow:** Project owner **`lytuannghi`** defined the project scope, gate criteria, and final sign-off reviews; **Antigravity** assisted RTL, DV, and physical implementation; **Codex** served as independent review gatekeeper (`PASS_GATE` audits in `reports/codex_audits/`); and mentor **Phan Xuân Trường** supported **Phase 0** (`DRAMSim3`/`gem5` exploration).
 - **Phase 0 Separation & Cleanliness:** Earlier `DRAMSim3`/`gem5` exploration (`Phase 0`) is a separate system-level simulation context and is **not** RTL-equivalent; no Phase 0 numbers are mixed into RTL workload tables. Zero files or traces from any external private repository exist in this repo.
 - **Verification Scope & Limitations:**
   - **Coverage (`g4_critical_bins.md`):** `20/20` functional reachable scenario bins HIT (`51/51` Cocotb tests, `5/5` mutations KILLED, QuestaSim `2025.2` UVM 1.2 + SVA `79/79` txns) + `2/2` negative fault-injection checks (`cov_merge=EXCLUDE_NEGATIVE`). Coverage is scenario/bin-based rather than full RTL line/toggle closure.
