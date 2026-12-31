@@ -1,8 +1,9 @@
 === G6.2 PUBLIC SAFETY AUDIT (FULL STAGED INDEX) ===
-SCOPE=git ls-files + git diff --cached (includes rtl/, dv/, flow/, scripts/, spec/, reports/codex_audits/, reports/dv/, reports/pnr/, reports/gls/)
-TRACKED_INDEX_FILES_COUNT=270
-STAGED_FILES_COUNT=4
+SCOPE=git ls-files + git diff --cached (includes .github/, LICENSE, .gitattributes, rtl/, dv/, flow/, scripts/, spec/, reports/)
+TRACKED_INDEX_FILES_COUNT=310
+STAGED_FILES_COUNT=18
 FORBIDDEN_TRACKED_FILES=0
 SENSITIVE_PATTERN_HITS=0
+README_MISSING_LINKS=0
 GITIGNORE_ALLOWLIST_CHECK=OK (.gitignore ignores local_study/ and private-scratch)
 PUBLIC_SAFETY_AUDIT=PASS

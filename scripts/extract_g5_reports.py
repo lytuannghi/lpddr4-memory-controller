@@ -326,6 +326,8 @@ def main():
         else "- **Estimated Fmax (from worst-corner setup slack):** N/A"
     )
 
+    rtl_rev = os.environ.get("G5_RTL_REV", "4b56a4c / c5ad748" if run_tag.startswith("g6_") else "7419ea6 / 061da1d")
+    rtl_sha_file = os.environ.get("G5_RTL_SHA_FILE", "g5_rtl_sha256.txt")
     md = [
         f"# Gate G5 (`v2.0`) — Hard Macro Sign-Off Summary (`p4_c4`, Sky130A `{clk_mhz:.1f} MHz / {clk_period_ns:.1f} ns`)",
         "",
@@ -333,7 +335,7 @@ def main():
         "- **PDK / Tool:** `sky130A` (`sky130_fd_sc_hd`), `ghcr.io/efabless/openlane2:2.3.10`",
         f"- **Verified Sign-Off Clock:** **`{clk_mhz:.1f} MHz` (`{clk_period_ns:.1f} ns`)** — *Logic CK (`LPDDR4-2133`) & synthetic `100 MHz` workload ref kept strictly separate.*",
         fmax_line,
-        "- **RTL Config:** `POOL_LINES=4, CQ_DEPTH=4` (`v2.0` `IP_VERSION=0x0002_0004`, `7419ea6` / `061da1d`; `g5_rtl_sha256.txt`)",
+        f"- **RTL Config:** `POOL_LINES=4, CQ_DEPTH=4` (`v2.0` `IP_VERSION=0x0002_0004`, `{rtl_rev}`; `{rtl_sha_file}`)",
         "",
         "## 1. Physical & Verification Sign-Off Gates",
         "",

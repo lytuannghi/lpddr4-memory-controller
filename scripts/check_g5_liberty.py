@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 import json
+import os
 import pathlib
 import sys
 
 from scripts.extract_g5_reports import analyze_postroute_nl, parse_checks_rpt, parse_liberty_limits
 
 tag = sys.argv[1] if len(sys.argv) > 1 else "g5_v2_p4c4_20mhz_drv1"
-rd = pathlib.Path.home() / "lpddr4_runs" / "g5_v2_gds" / "runs" / tag
+runs_host = pathlib.Path(os.environ.get("RUNS_HOST", str(pathlib.Path.home() / "lpddr4_runs" / "g5_v2_gds")))
+rd = runs_host / "runs" / tag
 nl = rd / "final" / "nl" / "lpddr4_mc_top.nl.v"
 sta = sorted(rd.glob("*-openroad-stapostpnr"))[-1]
 m = json.loads((rd / "final" / "metrics.json").read_text())

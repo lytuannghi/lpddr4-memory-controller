@@ -76,23 +76,25 @@
 | `random_mix` | 2814 (0.1456) | 2116 (0.1936) | **2061 (0.1987)** | **-2.6%** | `p95` `112 → 108 CK` |
 | `refresh_and_stall_stress` | 1958 (0.1307) | 2295 (0.1115) | **1377 (0.1859)** | -40.0%* | *Unequal budget: `v1.0` `tREFI=180 AB` vs `v2.0` `tREFI=1440 PB` (`8x` lower per-bank freq; PB cmd still every `180 CK`) |
 | `raw_producer_consumer` (`G4`, `B`-drained) | 2641 (0.1551) | 2641 (0.1551) | **3201 (0.1280)** | +21.2% | `G2a`-parity driver drains `B` before `AR` (`FWD=0`; `T=64/WD` overhead only) |
-| `raw_producer_consumer` (`G3d` overlap A/B) | — | 1449 (avg `103.8 CK`) | **1105 (avg `75.5 CK`)** | **-23.7% cyc (`-27.3%` lat)** | Overlapping `AR` (`11` W2R fwd, `DFI RD 32→21 (-34.4%)`, [`g3d_ab_comparison.md`](reports/dv/g3d_ab_comparison.md)) |
+| `raw_producer_consumer` (`G3d` overlap A/B) | — | 1448 (avg `103.9 CK`) | **1105 (avg `75.5 CK`)** | **-23.7% cyc (`-27.3%` lat)** | Overlapping `AR` (`11` W2R fwd, `DFI RD 32→21 (-34.4%)`, [`g6_g3d_ab_comparison.md`](reports/dv/g6_g3d_ab_comparison.md)) |
 
-*(Note: All 7 `G4` workloads are in [`g4_phase0_v1_v2_comparison.md`](reports/dv/g4_phase0_v1_v2_comparison.md); overlapping `W2R_FWD` speedup is isolated in [`g3d_ab_comparison.md`](reports/dv/g3d_ab_comparison.md).)*
+*(Note: All 7 `G4` workloads are in [`g4_phase0_v1_v2_comparison.md`](reports/dv/g4_phase0_v1_v2_comparison.md); overlapping `W2R_FWD` speedup is isolated in [`g6_g3d_ab_comparison.md`](reports/dv/g6_g3d_ab_comparison.md).)*
 
-### 3.2 Hard Macro Sign-Off (`v1.0` vs `v2.0` on Sky130A `20.0 MHz / 50.0 ns`)
+### 3.2 Hard Macro Sign-Off (`v1.0` vs Latest `v2.0` on Sky130A `20.0 MHz / 50.0 ns`)
 
-| Metric | `v1.0` Hard Macro (`d81d00a`, `r9_ant0`) | `v2.0` Hard Macro (`g5_v2_p4c4_20mhz_drv1`) |
+| Metric | `v1.0` Hard Macro (`d81d00a`, `r9_ant0`) | Latest `v2.0` Hard Macro (`4b56a4c`, `g6_v2_p4c4_20mhz_drv0`) |
 | :--- | :---: | :---: |
-| Verified Sign-Off Clock (Est. Fmax) | `20.0 MHz` (`24.81 MHz` est.) | **`20.0 MHz`** (`22.96 MHz` est.) |
-| Stdcell Count (OpenLane, incl. tap/diode) | `58,937` | **`90,407`** |
-| Post-Route NL (Total / Logic+CTS / Diode / Decap+Fill+Tap) | `146,158 / 38,392 / 3,703 / 104,063` | **`221,173 / 58,677 / 6,495 / 156,001`** |
-| Die Area / Core Util / Power (Est.) | `1,215,030 µm²` / `36.01%` / `11.97 mW` | **`1,811,590 µm²` / `35.47%` / `14.29 mW`** |
+| Verified Sign-Off Clock (Est. Fmax) | `20.0 MHz` (`24.81 MHz` est.) | **`20.0 MHz`** (`22.64 MHz` est.) |
+| Stdcell Count (OpenLane, incl. tap/diode) | `58,937` | **`87,425`** |
+| Post-Route NL (Total / Logic+CTS / Diode / Decap+Fill+Tap) | `146,158 / 38,392 / 3,703 / 104,063` | **`214,795 / 57,043 / 5,940 / 151,812`** |
+| Die Area / Core Util / Power (Est.) | `1,215,030 µm²` / `36.01%` / `11.97 mW` | **`1,768,300 µm²` / `35.34%` / `14.41 mW`** |
 | Route / Magic / KLayout DRC / XOR / LVS / Ant | `0 / 0 / 0 / 0 / 0 / 0` | **`0 / 0 / 0 / 0 / 0 / 0`** |
-| 9-Corner Setup WNS / Hold WNS (`TNS=0`) | `+9.686 ns` / `+0.169 ns` | **`+6.445 ns` / `+0.215 ns`** |
-| **Liberty Slew / Cap Violations (9 Corners)** | `0` (`max_ss`; `1,123/307/662` SDC-only) | **`0 / 0` across ALL 9 corners** (`3,231/567/1,092` SDC-only `max_ss`) |
+| 9-Corner Setup WNS / Hold WNS (`TNS=0`) | `+9.686 ns` / `+0.169 ns` | **`+5.827 ns` / `+0.182 ns`** |
+| **Liberty Slew / Cap Violations (9 Corners)** | `0` (`max_ss`; `1,123/307/662` SDC-only) | **`0 / 0` on measured cell pins across ALL 9 corners** (`clk` top pin `1.311 ns < 1.50 ns`; SDC `max_ss`: `2,928/547/907`) |
 | Formal LEC (`rtl_vs_synth` & `rtl_vs_postroute`) | `4,524 / 4,524` FF-cut ABC `cec` | **`5,062 / 5,062`** FF-cut ABC `cec` |
-| 3-Mode GLS (Zero-Delay + Cell-Delay SDF + Neg) | `33 / 33 PASS` | **`47 / 47 PASS`** (`v2_fwd=1, v2_refpb=2`, `339 ps` CK→Q) |
+| 3-Mode GLS (Zero-Delay + Cell-Delay SDF + Neg) | `33 / 33 PASS` | **`47 / 47 PASS`** (`v2_fwd=1, v2_refpb=2`, `347/321 ps` CK→Q) |
+
+*(Historical `G5` hard macro `g5_v2_p4c4_20mhz_drv1` prior to the AXI arbiter fix is preserved in [`G5_codex_audit.md`](reports/codex_audits/G5_codex_audit.md).)*
 
 ---
 
@@ -115,6 +117,7 @@
 # From a clean git checkout (requires Verilator, Icarus Verilog, Yosys, SymbiYosys, Cocotb):
 make -C dv/unit -f Makefile.g3d POOL_LINES=4 CQ_DEPTH=4          # G3d W2R Forwarding + A/B (7/7 PASS)
 make -C dv/unit -f Makefile.g4  POOL_LINES=4 CQ_DEPTH=4          # G4 7 Public Workloads on v2.0 (PASS)
+make -C dv/unit -f Makefile.axi_fairness POOL_LINES=4 CQ_DEPTH=4 # AXI AW/AR admission fairness (4/4 PASS)
 bash scripts/run_g4_verify.sh                                   # Full G4: Lint, Yosys, 4/4 Formal, 51/51 Cocotb, 5/5 Mutation, Workloads
 ```
 
@@ -172,4 +175,7 @@ RUN_TAG=g5_v2_p4c4_20mhz_drv1 \
 | **G3d** | Byte-Accurate W2R Forwarding + Mutation #5 | `7419ea6916718a904b694bd28453bfbb9a8e3dd7` | [`G3d_codex_audit.md`](reports/codex_audits/G3d_codex_audit.md) | [`g3d_ab_comparison.md`](reports/dv/g3d_ab_comparison.md) |
 | **G4** | Integrated `v2.0` Regression (`51/51`), `5/5` Mut, Questa UVM | `061da1dd9cb602e5e64f020924233d5cda0c25a0` | [`G4_codex_audit.md`](reports/codex_audits/G4_codex_audit.md) | [`g4_critical_bins.md`](reports/dv/g4_critical_bins.md), [`g4_mutation_summary.md`](reports/dv/g4_mutation_summary.md) |
 | **G5** | `v2.0` Sky130A GDSII (`0/0` Liberty 9-corner, LEC, GLS) | `cad0c625c5bbe6ebc78e85039f1b172be24d2d9e` | [`G5_codex_audit.md`](reports/codex_audits/G5_codex_audit.md) | [`g5_v2_sta_9corner_summary.md`](reports/pnr/g5_v2_sta_9corner_summary.md), [`g5_lec_rtl_vs_postroute_summary.txt`](reports/pnr/g5_lec_rtl_vs_postroute_summary.txt) |
-| **G6** | Clean Checkout, Public Safety Audit & Portfolio | `267a49cdc656b391012e0ae0a78db0252bbbaa56` | [`G6_codex_audit.md`](reports/codex_audits/G6_codex_audit.md) | [`g6_clean_checkout_repro.log`](reports/dv/g6_clean_checkout_repro.log), [`g6_public_safety_audit.log`](reports/dv/g6_public_safety_audit.log), [`spec/RTM.md`](spec/RTM.md) |
+| **G6** | Clean Checkout, Public Safety Audit & Portfolio (Initial) | `267a49cdc656b391012e0ae0a78db0252bbbaa56` | [`G6_codex_audit.md`](reports/codex_audits/G6_codex_audit.md) | [`g6_clean_checkout_repro.log`](reports/dv/g6_clean_checkout_repro.log), [`g6_public_safety_audit.log`](reports/dv/g6_public_safety_audit.log), [`spec/RTM.md`](spec/RTM.md) |
+| **G6-Fix** | Pre-Public AXI Arbiter Fix, Script Guards, CI & Apache-2.0 | `381c4e69d267917124f53dcd123d562376e1d228` | [`G6_items1_3_codex_review.md`](reports/codex_audits/G6_items1_3_codex_review.md) | [`g6_axi_fairness_before.log`](reports/dv/g6_axi_fairness_before.log), [`g6_axi_fairness_after.log`](reports/dv/g6_axi_fairness_after.log), [`g6_script_neg_test.log`](reports/dv/g6_script_neg_test.log) |
+| **G4-Rerun** | Full `v2.0` Regression (`51/51`), `5/5` Mut, Private Questa | `c5ad7485e38b29bbf23744b0da602e7861810049` | [`G6_g4_rerun_codex_audit.md`](reports/codex_audits/G6_g4_rerun_codex_audit.md) | [`g6_g4_rerun_summary.md`](reports/dv/g6_g4_rerun_summary.md), [`g4_critical_bins.md`](reports/dv/g4_critical_bins.md), [`g6_questa_pass1.log`](reports/dv/g6_questa_pass1.log) |
+| **G5-Rerun** | Latest `v2.0` GDSII (`g6_v2_p4c4_20mhz_drv0`, `4b56a4c`) | HEAD | Pending G5-Rerun / Final G6 | [`g6_v2_sta_9corner_summary.md`](reports/pnr/g6_v2_sta_9corner_summary.md), [`g6_lec_rtl_vs_postroute_summary.txt`](reports/pnr/g6_lec_rtl_vs_postroute_summary.txt), [`g6_gls_sdf_derived_summary.txt`](reports/gls/g6_gls_sdf_derived_summary.txt) |

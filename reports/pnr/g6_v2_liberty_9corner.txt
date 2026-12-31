@@ -1,0 +1,11 @@
+TAG=g6_v2_p4c4_20mhz_drv0 ANT_PINS=0 SETUP=5.826610470136165 HOLD=0.18204360756323915
+  nom_tt_025C_1v80: lib_slew=0 lib_cap=0 worst_s=None worst_c=None
+  nom_ss_100C_1v60: lib_slew=0 lib_cap=0 worst_s=None worst_c=None
+  nom_ff_n40C_1v95: lib_slew=0 lib_cap=0 worst_s=None worst_c=None
+  min_tt_025C_1v80: lib_slew=0 lib_cap=0 worst_s=None worst_c=None
+  min_ss_100C_1v60: lib_slew=0 lib_cap=0 worst_s=None worst_c=None
+  min_ff_n40C_1v95: lib_slew=0 lib_cap=0 worst_s=None worst_c=None
+  max_tt_025C_1v80: lib_slew=0 lib_cap=0 worst_s=None worst_c=None
+  max_ss_100C_1v60: lib_slew=0 lib_cap=0 worst_s=None worst_c=None
+  max_ff_n40C_1v95: lib_slew=0 lib_cap=0 worst_s=None worst_c=None
+TOTAL_LIB_VIO: slew=0 cap=0
