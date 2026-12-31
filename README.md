@@ -104,8 +104,8 @@
    When `wr_drain_q` exited via `drain_wr_cnt_q >= cfg_wr_drain_cap` or `<= cfg_wr_lo_wm` while `has_elig_rd == 1`, `rd_turn_q` was only set on one exit branch. Newly arriving writes every `10 CK` re-entered `wr_drain_q` and endlessly reloaded `tWTR = 30 CK`. Setting `rd_turn_q <= 1` on **all 4 exit branches** whenever `has_elig_rd == 1` — paired with the `hi=1` write-drain watermark and holdoff mechanism (spec §261–274) vs `hi=0, holdoff=0` baseline — cut worst-case read starvation `27.4×` (`988 → 36 CK`) and write starvation `54.9×` (`1,263 → 23 CK`).
 2. **`G3c` `REFpb` Shared-`t_rr_act` Livelock (`min_pb_period_17`):**
    Because `lpddr4_timing_guard` shares `t_rr_act` (`tRRD`) between `ACT` and `REFPB`, setting `tREFI` too small under long `tRRD` or `tRFCpb` prevented `ACT` from ever issuing after `REFPB`. Adding the closed-form pre-lock check `min_pb_period_17 = pb_qmargin_16 + max(max(tRFCpb, 2) + 2, tRRD)` against `tREFIpb = floor(tREFI / 8)` rejects unsafe configs at `CTRL.lock=1` (`736` and `2160` rejected; `744` and `2168` accepted as valid profiles).
-3. **`G5` Post-DRT Liberty DRV & Diode-Paired Spatial Clustering (`150/19 → 44/3 → 0/0`):**
-   After `ant0` (`0/0` antenna), `max_ss_100C_1v60` still had `150` Liberty slew and `19` Liberty cap violations across `25` nets (including `clkbuf_0_clk/A` at `1.60 ns > 1.50 ns`). Inserting `clkbuf_8` at the `clk` BTerm (`~12 µm`) in **`drv0`** resolved the `clk` input slew, but naive sink splitting left `4` nets (`44/3`) because arbitrary slice order separated sinks from local `diode_2` cells and placed buffers far from the driver. In **`drv1`** (without adding another `clkbuf_8`), keeping only sinks within `<= 60 µm` on the original net, placing `buf_12` near the driver (`1/4` toward each spatial sink cluster), and pairing each `diode_2` with its nearest logic sink achieved **`0 / 0` Liberty violations across all 9 PVT corners** with **`0` Antenna** and **`0` DRC/LVS/XOR**.
+3. **`G5` Post-DRT Liberty DRV & Diode-Paired Spatial Clustering (Historical `G5` `cad0c62`: `150/19 → 44/3 → 0/0`):**
+   On the historical `G5` run (`cad0c62`, prior to `4b56a4c`), after `ant0` (`0/0` antenna), `max_ss_100C_1v60` still had `150` Liberty slew and `19` Liberty cap violations across `25` nets (including `clkbuf_0_clk/A` at `1.60 ns > 1.50 ns`). Inserting `clkbuf_8` at the `clk` BTerm (`~12 µm`) in **`drv0`** resolved the `clk` input slew, but naive sink splitting left `4` nets (`44/3`) because arbitrary slice order separated sinks from local `diode_2` cells and placed buffers far from the driver. In **`drv1`** (without adding another `clkbuf_8`), keeping only sinks within `<= 60 µm` on the original net, placing `buf_12` near the driver (`1/4` toward each spatial sink cluster), and pairing each `diode_2` with its nearest logic sink achieved **`0 / 0` Liberty violations across all 9 PVT corners** with **`0` Antenna** and **`0` DRC/LVS/XOR**. (On the latest `G5-Rerun` `4b56a4c` / `g6_v2_p4c4_20mhz_drv0`, `drv0` pass 1 alone converged to `0 / 0` Liberty violations on measured cell pins across all 9 corners.)
 
 ---
 
@@ -119,45 +119,28 @@ make -C dv/unit -f Makefile.g3d POOL_LINES=4 CQ_DEPTH=4          # G3d W2R Forwa
 make -C dv/unit -f Makefile.g4  POOL_LINES=4 CQ_DEPTH=4          # G4 7 Public Workloads on v2.0 (PASS)
 make -C dv/unit -f Makefile.axi_fairness POOL_LINES=4 CQ_DEPTH=4 # AXI AW/AR admission fairness (4/4 PASS)
 bash scripts/run_g4_verify.sh                                   # Full G4: Lint, Yosys, 4/4 Formal, 51/51 Cocotb, 5/5 Mutation, Workloads
+python3 scripts/gen_g4_critical_bins.py                         # Regenerate G4 21/21 + 2/2 critical bins matrix
+python3 scripts/pack_g4_uvm_compact.py                          # Build compact 2-file Questa UVM bundle (<100 KB each)
 ```
 
 ### 5.2 Full `v2.0` OpenLane `2.3.10` RTL-to-GDSII + LEC + GLS Chain (EDA VM w/ Docker + Sky130A)
 ```bash
-# 1) Baseline OpenLane 2.3.10 P&R (g5_v2_p4c4_20mhz)
-bash scripts/run_g5_openlane.sh
-# 2) Hybrid Antenna-0 ECO (g5_v2_p4c4_20mhz_ant0)
-bash scripts/run_g5_ant0_eco.sh
-# 3) Liberty DRV ECO pass 1 (g5_v2_p4c4_20mhz_drv0, DRV_ITER=1)
-bash scripts/run_g5_drv_eco.sh
-# 4) Reproducing the drv1 state cleanly from drv0:
-#    4a) Run DRV pass 2 + initial ant0 cleanup (iter21 = ANT_ITER_BASE=20 + AIT=1):
-BASE_TAG=g5_v2_p4c4_20mhz_drv0 RUN_TAG=g5_v2_p4c4_20mhz_drv1 \
-  ECO_DIR=$HOME/lpddr4_runs/g5_v2_gds/eco_g5_drv1 ECO_SUB=eco_g5_drv1 \
-  DRV_ITER=2 ANT_ITER_BASE=20 \
-  BASE_ODB=$HOME/lpddr4_runs/g5_v2_gds/eco_g5_drv0/drv0_ant3.odb \
-  BASE_ODB_REL=/cfg/eco_g5_drv0/drv0_ant3.odb \
-  BASE_STATE=$HOME/lpddr4_runs/g5_v2_gds/eco_g5_drv0/initial_state.json \
-  bash scripts/run_g5_drv_eco.sh
-#    4b) Opt-in replay of the signed-off iter21 state (which resulted from an OpenLane retry
-#        after a missing-SDC failure, NOT residual Liberty after pass 1):
-#        Keeping drv0.odb, drv0_ant.rpt, and ant_cleanup_state.json (with repaired_diode
-#        recording _07802___drv_eco_2_0/_47722_/B), re-run with SKIP_DRV=1 REUSE_ANT_STATE=1:
-#        SKIP_DRV=1 REUSE_ANT_STATE=1 EXPECTED_REPLAY_KEY=_07802___drv_eco_2_0/_47722_/B \
-#          BASE_TAG=g5_v2_p4c4_20mhz_drv0 RUN_TAG=g5_v2_p4c4_20mhz_drv1 \
-#          ECO_DIR=$HOME/lpddr4_runs/g5_v2_gds/eco_g5_drv1 ECO_SUB=eco_g5_drv1 \
-#          DRV_ITER=2 ANT_ITER_BASE=20 FORCE_CLEAN=1 \
-#          BASE_ODB=$HOME/lpddr4_runs/g5_v2_gds/eco_g5_drv0/drv0_ant3.odb \
-#          BASE_ODB_REL=/cfg/eco_g5_drv0/drv0_ant3.odb \
-#          BASE_STATE=$HOME/lpddr4_runs/g5_v2_gds/eco_g5_drv0/initial_state.json \
-#          bash scripts/run_g5_drv_eco.sh
-#    4c) Standalone OpenLane sign-off from existing eco_g5_drv1/initial_state.json (no ECO):
-#        FORCE_CLEAN=1 bash scripts/run_g5_drv1_final.sh
-# 5) Formal LEC (2 netlists + mutation) & 3-Mode GLS on g5_v2_p4c4_20mhz_drv1
-RUN_TAG=g5_v2_p4c4_20mhz_drv1 SYNTH_RUN_TAG=g5_v2_p4c4_20mhz \
-  RUN_DIR=$HOME/lpddr4_runs/g5_v2_gds/runs/g5_v2_p4c4_20mhz_drv1 bash flow/syn_lec/run_g5_lec.sh
-RUN_TAG=g5_v2_p4c4_20mhz_drv1 \
-  RUN_DIR=$HOME/lpddr4_runs/g5_v2_gds/runs/g5_v2_p4c4_20mhz_drv1 bash flow/gls/run_g5_gls.sh
+# Latest G5-Rerun flow (RTL 4b56a4c, RUNS_HOST=$HOME/lpddr4_runs/g6_v2_gds):
+# 1) Baseline OpenLane 2.3.10 P&R (g6_v2_p4c4_20mhz)
+RUNS_HOST=$HOME/lpddr4_runs/g6_v2_gds RUN_TAG=g6_v2_p4c4_20mhz bash scripts/run_g5_openlane.sh
+# 2) Hybrid Antenna-0 ECO (g6_v2_p4c4_20mhz_ant0, converges at iter=4)
+RUNS_HOST=$HOME/lpddr4_runs/g6_v2_gds BASE_TAG=g6_v2_p4c4_20mhz RUN_TAG=g6_v2_p4c4_20mhz_ant0 \
+  RESET_ECO=1 bash scripts/run_g5_ant0_eco.sh
+# 3) Liberty DRV ECO pass 1 (g6_v2_p4c4_20mhz_drv0, reaches 0/0 Liberty on measured cell pins across 9 corners)
+RUNS_HOST=$HOME/lpddr4_runs/g6_v2_gds BASE_TAG=g6_v2_p4c4_20mhz_ant0 RUN_TAG=g6_v2_p4c4_20mhz_drv0 \
+  DRV_ITER=1 bash scripts/run_g5_drv_eco.sh
+# 4) Formal LEC (synth & postroute + mutation) & 3-Mode GLS on g6_v2_p4c4_20mhz_drv0
+RUNS_HOST=$HOME/lpddr4_runs/g6_v2_gds RUN_TAG=g6_v2_p4c4_20mhz_drv0 SYNTH_RUN_TAG=g6_v2_p4c4_20mhz \
+  bash flow/syn_lec/run_g5_lec.sh
+RUNS_HOST=$HOME/lpddr4_runs/g6_v2_gds RUN_TAG=g6_v2_p4c4_20mhz_drv0 \
+  bash flow/gls/run_g5_gls.sh
 ```
+*(Historical `G5` `cad0c62` `drv1` / `iter21` replay instructions are preserved at commit `cad0c62` / `267a49c` under `RUNS_HOST=$HOME/lpddr4_runs/g5_v2_gds`, `RUN_TAG=g5_v2_p4c4_20mhz_drv1`.)*
 
 ---
 
@@ -173,9 +156,10 @@ RUN_TAG=g5_v2_p4c4_20mhz_drv1 \
 | **G3b** | Write-Drain Threshold + `idle_drain` | `0f95bd70f71e09b4adec71991d7aeb7caa44663e` | [`G3b_codex_audit.md`](reports/codex_audits/G3b_codex_audit.md) | [`g3b_ab_comparison.md`](reports/dv/g3b_ab_comparison.md) |
 | **G3c** | Per-Bank Refresh `REFpb` | `442e3b45c814f9bed1d0e00005aa1824bec318f6` | [`G3c_codex_audit.md`](reports/codex_audits/G3c_codex_audit.md) | [`g3c_ab_comparison.md`](reports/dv/g3c_ab_comparison.md) |
 | **G3d** | Byte-Accurate W2R Forwarding + Mutation #5 | `7419ea6916718a904b694bd28453bfbb9a8e3dd7` | [`G3d_codex_audit.md`](reports/codex_audits/G3d_codex_audit.md) | [`g3d_ab_comparison.md`](reports/dv/g3d_ab_comparison.md) |
-| **G4** | Integrated `v2.0` Regression (`51/51`), `5/5` Mut, Questa UVM | `061da1dd9cb602e5e64f020924233d5cda0c25a0` | [`G4_codex_audit.md`](reports/codex_audits/G4_codex_audit.md) | [`g4_critical_bins.md`](reports/dv/g4_critical_bins.md), [`g4_mutation_summary.md`](reports/dv/g4_mutation_summary.md) |
-| **G5** | `v2.0` Sky130A GDSII (`0/0` Liberty 9-corner, LEC, GLS) | `cad0c625c5bbe6ebc78e85039f1b172be24d2d9e` | [`G5_codex_audit.md`](reports/codex_audits/G5_codex_audit.md) | [`g5_v2_sta_9corner_summary.md`](reports/pnr/g5_v2_sta_9corner_summary.md), [`g5_lec_rtl_vs_postroute_summary.txt`](reports/pnr/g5_lec_rtl_vs_postroute_summary.txt) |
-| **G6** | Clean Checkout, Public Safety Audit & Portfolio (Initial) | `267a49cdc656b391012e0ae0a78db0252bbbaa56` | [`G6_codex_audit.md`](reports/codex_audits/G6_codex_audit.md) | [`g6_clean_checkout_repro.log`](reports/dv/g6_clean_checkout_repro.log), [`g6_public_safety_audit.log`](reports/dv/g6_public_safety_audit.log), [`spec/RTM.md`](spec/RTM.md) |
+| **G4** | Integrated `v2.0` Regression (`51/51`), `5/5` Mut, Questa UVM (`20/20` historical) | `061da1dd9cb602e5e64f020924233d5cda0c25a0` | [`G4_codex_audit.md`](reports/codex_audits/G4_codex_audit.md) | [`g4_mutation_summary.md`](reports/dv/g4_mutation_summary.md), [`g4_phase0_v1_v2_comparison.md`](reports/dv/g4_phase0_v1_v2_comparison.md) |
+| **G5** | Historical `v2.0` GDSII (`g5_v2_p4c4_20mhz_drv1`) | `cad0c625c5bbe6ebc78e85039f1b172be24d2d9e` | [`G5_codex_audit.md`](reports/codex_audits/G5_codex_audit.md) | [`g5_v2_sta_9corner_summary.md`](reports/pnr/g5_v2_sta_9corner_summary.md), [`g5_lec_rtl_vs_postroute_summary.txt`](reports/pnr/g5_lec_rtl_vs_postroute_summary.txt) |
+| **G6** | Clean Checkout, Public Safety Audit & Portfolio (Initial) | `267a49cdc656b391012e0ae0a78db0252bbbaa56` | [`G6_codex_audit.md`](reports/codex_audits/G6_codex_audit.md) | [`spec/RTM.md`](spec/RTM.md), [`spec/LPDDR4_MC_ARCH_SPEC.md`](spec/LPDDR4_MC_ARCH_SPEC.md) |
 | **G6-Fix** | Pre-Public AXI Arbiter Fix, Script Guards, CI & Apache-2.0 | `381c4e69d267917124f53dcd123d562376e1d228` | [`G6_items1_3_codex_review.md`](reports/codex_audits/G6_items1_3_codex_review.md) | [`g6_axi_fairness_before.log`](reports/dv/g6_axi_fairness_before.log), [`g6_axi_fairness_after.log`](reports/dv/g6_axi_fairness_after.log), [`g6_script_neg_test.log`](reports/dv/g6_script_neg_test.log) |
-| **G4-Rerun** | Full `v2.0` Regression (`51/51`), `5/5` Mut, Private Questa | `c5ad7485e38b29bbf23744b0da602e7861810049` | [`G6_g4_rerun_codex_audit.md`](reports/codex_audits/G6_g4_rerun_codex_audit.md) | [`g6_g4_rerun_summary.md`](reports/dv/g6_g4_rerun_summary.md), [`g4_critical_bins.md`](reports/dv/g4_critical_bins.md), [`g6_questa_pass1.log`](reports/dv/g6_questa_pass1.log) |
-| **G5-Rerun** | Latest `v2.0` GDSII (`g6_v2_p4c4_20mhz_drv0`, `4b56a4c`) | HEAD | Pending G5-Rerun / Final G6 | [`g6_v2_sta_9corner_summary.md`](reports/pnr/g6_v2_sta_9corner_summary.md), [`g6_lec_rtl_vs_postroute_summary.txt`](reports/pnr/g6_lec_rtl_vs_postroute_summary.txt), [`g6_gls_sdf_derived_summary.txt`](reports/gls/g6_gls_sdf_derived_summary.txt) |
+| **G4-Rerun** | Full `v2.0` Regression (`51/51` + `4/4` AXI), `5/5` Mut, Private Questa | `c5ad7485e38b29bbf23744b0da602e7861810049` | [`G6_g4_rerun_codex_audit.md`](reports/codex_audits/G6_g4_rerun_codex_audit.md) | [`g6_g4_rerun_summary.md`](reports/dv/g6_g4_rerun_summary.md), [`g4_critical_bins.md`](reports/dv/g4_critical_bins.md), [`g6_questa_pass1.log`](reports/dv/g6_questa_pass1.log) |
+| **G5-Rerun** | Latest `v2.0` GDSII (`g6_v2_p4c4_20mhz_drv0`, `4b56a4c`) | `6439ffdfb7f054d7749bc36793e2ca981f019337` | [`G6_g5_rerun_codex_audit.md`](reports/codex_audits/G6_g5_rerun_codex_audit.md) | [`g6_v2_sta_9corner_summary.md`](reports/pnr/g6_v2_sta_9corner_summary.md), [`g6_lec_rtl_vs_postroute_summary.txt`](reports/pnr/g6_lec_rtl_vs_postroute_summary.txt), [`g6_gls_sdf_derived_summary.txt`](reports/gls/g6_gls_sdf_derived_summary.txt) |
+| **G6-Final** | Post-Fix Clean Checkout (`9417163`), Public Safety & Docs | HEAD | Pending Final G6 | [`g6_clean_checkout_repro.log`](reports/dv/g6_clean_checkout_repro.log), [`g6_public_safety_audit.log`](reports/dv/g6_public_safety_audit.log) |
