@@ -1,0 +1,5 @@
+# Codex Audit Archive — Gate G4 Rerun (Post-AXI-Arbiter Fix `4b56a4c`)
+
+```text
+PASS_GATE | G4 rerun | c5ad7485e38b29bbf23744b0da602e7861810049 | RTL 4b56a4c. Đối chiếu 8/8 SHA-256 log/bảng mới khớp ~/lpddr4_work. Bản sạch tái lập g4_critical_bins.md khớp từng byte 21/21 scenario, 2/2 negative riêng. Xóa log fairness, thay log trước sửa, sửa max_aw_gap thành 3 hoặc bỏ phase=1 đều xuống 20/21. Xóa g6_questa_pass1 còn 20/21, bỏ log negative SVA còn 1/2. Chú ý generator xuất báo cáo cả khi MISS, rc=0 nên nếu dùng trong gate CI thì kiểm HIT rõ ràng. Xác nhận 51/51 + 4/4 fairness, 4 cặp BMC/cover (20 cover hits, không suy rộng forwarding), 5/5 mutation và 7 workloads SHA 54db7e5f...58733. Ba log Questa sạch, 79/79, trace_hash=0xe72787dd, 232 dòng lỗi concurrent SVA và 7 UVM_ERROR (3/1/3) ở 2 ca âm. 21/21 chỉ tính các scenario quy định. Cho phép tiếp tục G5 mới, có thể dùng baseline thăm dò nếu đúng hash RTL + cấu hình và run sạch. Theo dõi đĩa, bảo toàn G5 cũ, không push. Báo mình ngay khi có blocker hoặc kết quả cụ thể.
+```
