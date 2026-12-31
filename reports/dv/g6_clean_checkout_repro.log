@@ -1,14 +1,14 @@
-﻿=== G6.1 CLEAN CHECKOUT REPRODUCE ===
-SOURCE_SHA=6149967ed6e705caa1b4bd414b5d3c93397e2476
-MANIFEST_SHA256=8d94899f055036ef1c2c973b15a13e3346ebccf00eeb058dbca42b2f1808c4fa
+﻿=== G6.1 CLEAN CHECKOUT REPRODUCE (POST-FIX FINAL) ===
+SOURCE_SHA=6439ffdfb7f054d7749bc36793e2ca981f019337
+MANIFEST_SHA256=6dbd1cd10805c7a87b8888fc2478ae30d3c3159d54d9639135559a1e7c734da6
 --- STEP 1: Makefile.g3d ---
 make: Entering directory '/tmp/g6_clean_repro/dv/unit'
 rm -f results.xml
 mkdir -p sim_build
 /home/student/oss-cad-suite/bin/verilator -cc --exe -Mdir sim_build --top-module g2a_sim_top --timescale 1ns/1ps --vpi --public-flat-rw --prefix Vtop -o Vtop -LDFLAGS "-Wl,-rpath,/home/student/eda_venv/lib/python3.10/site-packages/cocotb/libs -L/home/student/eda_venv/lib/python3.10/site-packages/cocotb/libs -lcocotbvpi_verilator" -I/tmp/g6_clean_repro/dv/unit/../../rtl --timing -Wno-WIDTHTRUNC -Wno-WIDTHEXPAND -GPOOL_LINES=4 -GCQ_DEPTH=4  /tmp/g6_clean_repro/dv/unit/../../rtl/lpddr4_addr_mapper.v /tmp/g6_clean_repro/dv/unit/../../rtl/lpddr4_apb_csr.v /tmp/g6_clean_repro/dv/unit/../../rtl/lpddr4_axi_v1_if.v /tmp/g6_clean_repro/dv/unit/../../rtl/lpddr4_data_pool.v /tmp/g6_clean_repro/dv/unit/../../rtl/lpddr4_bank_queue.v /tmp/g6_clean_repro/dv/unit/../../rtl/lpddr4_timing_guard.v /tmp/g6_clean_repro/dv/unit/../../rtl/lpddr4_refresh_ctrl.v /tmp/g6_clean_repro/dv/unit/../../rtl/lpddr4_scheduler.v /tmp/g6_clean_repro/dv/unit/../../rtl/lpddr4_dfi_v1_if.v /tmp/g6_clean_repro/dv/unit/../../rtl/lpddr4_mc_top.v /tmp/g6_clean_repro/dv/unit/../../models/lpddr4_dram_model.v /tmp/g6_clean_repro/dv/unit/g2a_sim_top.v /home/student/eda_venv/lib/python3.10/site-packages/cocotb/share/lib/verilator/verilator.cpp
 - V e r i l a t i o n   R e p o r t: Verilator 5.055 devel rev v5.054-695-gbc9a26663 (mod)
-- Verilator: Built from 1.315 MB sources in 14 modules, into 1.630 MB in 8 C++ files needing 0.000 MB
-- Verilator: Walltime 0.268 s (elab=0.056, cvt=0.150, bld=0.000); cpu 0.235 s on 1 threads; allocated 36.199 MB
+- Verilator: Built from 1.319 MB sources in 14 modules, into 1.632 MB in 8 C++ files needing 0.000 MB
+- Verilator: Walltime 0.251 s (elab=0.050, cvt=0.143, bld=0.000); cpu 0.220 s on 1 threads; allocated 36.176 MB
 make -C sim_build  -f Vtop.mk
 make[1]: Entering directory '/tmp/g6_clean_repro/dv/unit/sim_build'
 g++  -I.  -MMD -I/home/student/oss-cad-suite/share/verilator/include -I/home/student/oss-cad-suite/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_DPI=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable  -DVM_PREFIX_INCLUDE="<Vtop.h>" -DVM_PREFIX=Vtop -DVM_PREFIX_INCLUDE_DPI="<Vtop__Dpi.h>"     -Os  -c -o verilator.o /home/student/eda_venv/lib/python3.10/site-packages/cocotb/share/lib/verilator/verilator.cpp
@@ -42,56 +42,56 @@ COCOTB_TEST_MODULES=test_g3d_w2r_fwd COCOTB_TESTCASE=  COCOTB_TOPLEVEL=g2a_sim_t
      0.00ns INFO     cocotb.regression                  Running tests
      0.00ns INFO     cocotb.regression                  running test_g3d_w2r_fwd.test_g3d_disabled_parity (1/7)
                                                             w2r_fwd_en=0 yields w2r_fwd=0 and exact dfi_rd == total_rd accounting.
- 12800.00ns INFO     cocotb.g2a_sim_top                 DISABLED_PARITY_OK: cyc=1196 avg=116.2 dfi_rd=28 fwd=0
- 12800.00ns INFO     cocotb.regression                  test_g3d_w2r_fwd.test_g3d_disabled_parity passed
- 12800.00ns INFO     cocotb.regression                  running test_g3d_w2r_fwd.test_g3d_newest_older_write_overlapping_masks (2/7)
+ 12820.00ns INFO     cocotb.g2a_sim_top                 DISABLED_PARITY_OK: cyc=1198 avg=116.4 dfi_rd=28 fwd=0
+ 12820.00ns INFO     cocotb.regression                  test_g3d_w2r_fwd.test_g3d_disabled_parity passed
+ 12820.00ns INFO     cocotb.regression                  running test_g3d_w2r_fwd.test_g3d_newest_older_write_overlapping_masks (2/7)
                                                             2-way & 3-way overlapping partial writes + mask==0; raises OVERLAP_BYTE_MISMATCH for Mutation #5.
- 14900.00ns INFO     cocotb.g2a_sim_top                 OVERLAP_2WAY_OK: newest-older-write bytes [16..47] matched, fwd=1 dfi_rd=0
- 15940.00ns INFO     cocotb.g2a_sim_top                 OVERLAP_3WAY_OK: newest-older-write across 3 slots matched, fwd=1 dfi_rd=0
- 17900.00ns INFO     cocotb.g2a_sim_top                 MASK0_OK: mask0_alone fallback=1, full_then_mask0 fwd=1
- 17900.00ns INFO     cocotb.regression                  test_g3d_w2r_fwd.test_g3d_newest_older_write_overlapping_masks passed
- 17900.00ns INFO     cocotb.regression                  running test_g3d_w2r_fwd.test_g3d_partial_union_safe_fallback (3/7)
+ 14920.00ns INFO     cocotb.g2a_sim_top                 OVERLAP_2WAY_OK: newest-older-write bytes [16..47] matched, fwd=1 dfi_rd=0
+ 15960.00ns INFO     cocotb.g2a_sim_top                 OVERLAP_3WAY_OK: newest-older-write across 3 slots matched, fwd=1 dfi_rd=0
+ 17910.00ns INFO     cocotb.g2a_sim_top                 MASK0_OK: mask0_alone fallback=1, full_then_mask0 fwd=1
+ 17910.00ns INFO     cocotb.regression                  test_g3d_w2r_fwd.test_g3d_newest_older_write_overlapping_masks passed
+ 17910.00ns INFO     cocotb.regression                  running test_g3d_w2r_fwd.test_g3d_partial_union_safe_fallback (3/7)
                                                             Union missing >=1 byte (byte 32 absent) MUST fall back safely to DRAM read.
- 20800.00ns INFO     cocotb.g2a_sim_top                 PARTIAL_FALLBACK_OK: byte[32]=0x97==seed, fwd=0 dfi_rd=1
- 20800.00ns INFO     cocotb.regression                  test_g3d_w2r_fwd.test_g3d_partial_union_safe_fallback passed
- 20800.00ns INFO     cocotb.regression                  running test_g3d_w2r_fwd.test_g3d_war_and_incomplete_w2_protection (4/7)
+ 20810.00ns INFO     cocotb.g2a_sim_top                 PARTIAL_FALLBACK_OK: byte[32]=0x97==seed, fwd=0 dfi_rd=1
+ 20810.00ns INFO     cocotb.regression                  test_g3d_w2r_fwd.test_g3d_partial_union_safe_fallback passed
+ 20810.00ns INFO     cocotb.regression                  running test_g3d_w2r_fwd.test_g3d_war_and_incomplete_w2_protection (4/7)
                                                             W1->R1->W2->R2 WAR safety (partial & full) + W1(full)->W2(incomplete W)->R block.
- 26010.00ns INFO     cocotb.g2a_sim_top                 WAR_INCOMPLETE_OK: WAR full+partial safe, incomplete W2 strictly blocks fwd then merges
- 26010.00ns INFO     cocotb.regression                  test_g3d_w2r_fwd.test_g3d_war_and_incomplete_w2_protection passed
- 26010.00ns INFO     cocotb.regression                  running test_g3d_w2r_fwd.test_g3d_slot_reuse_same_id_and_refpb_stress (5/7)
+ 26020.00ns INFO     cocotb.g2a_sim_top                 WAR_INCOMPLETE_OK: WAR full+partial safe, incomplete W2 strictly blocks fwd then merges
+ 26020.00ns INFO     cocotb.regression                  test_g3d_w2r_fwd.test_g3d_war_and_incomplete_w2_protection passed
+ 26020.00ns INFO     cocotb.regression                  running test_g3d_w2r_fwd.test_g3d_slot_reuse_same_id_and_refpb_stress (5/7)
                                                             Slot reuse across ages, same-ID R order (older DRAM + younger fwd) under B/R stalls + REFpb.
- 42340.00ns INFO     cocotb.g2a_sim_top                 REUSE_SAMEID_REFPB_OK: cyc=1546 avg=106.5 dfi_rd=18 fwd=5 refpb=13
- 42340.00ns INFO     cocotb.regression                  test_g3d_w2r_fwd.test_g3d_slot_reuse_same_id_and_refpb_stress passed
- 42340.00ns INFO     cocotb.regression                  running test_g3d_w2r_fwd.test_g3d_csr_lock_warm_reset_snapshot (6/7)
+ 42360.00ns INFO     cocotb.g2a_sim_top                 REUSE_SAMEID_REFPB_OK: cyc=1547 avg=106.4 dfi_rd=18 fwd=5 refpb=13
+ 42360.00ns INFO     cocotb.regression                  test_g3d_w2r_fwd.test_g3d_slot_reuse_same_id_and_refpb_stress passed
+ 42360.00ns INFO     cocotb.regression                  running test_g3d_w2r_fwd.test_g3d_csr_lock_warm_reset_snapshot (6/7)
                                                             IP_VERSION=0x00020004, POLICY_CFG_1[9] lock/ERR[0]/warm-reset/POR, W2R_FWD_CNT snapshot.
- 45410.00ns INFO     cocotb.g2a_sim_top                 CSR_W2R_OK: IP_VERSION=0x00020004, lock/ERR[0]/warm-reset/snap/POR PASS
- 45410.00ns INFO     cocotb.regression                  test_g3d_w2r_fwd.test_g3d_csr_lock_warm_reset_snapshot passed
- 45410.00ns INFO     cocotb.regression                  running test_g3d_w2r_fwd.test_g3d_ab_w2r_fwd_off_vs_on (7/7)
+ 45430.00ns INFO     cocotb.g2a_sim_top                 CSR_W2R_OK: IP_VERSION=0x00020004, lock/ERR[0]/warm-reset/snap/POR PASS
+ 45430.00ns INFO     cocotb.regression                  test_g3d_w2r_fwd.test_g3d_csr_lock_warm_reset_snapshot passed
+ 45430.00ns INFO     cocotb.regression                  running test_g3d_w2r_fwd.test_g3d_ab_w2r_fwd_off_vs_on (7/7)
                                                             A/B pair toggling ONLY CSR_POLICY_CFG_1[9] (identical timing, trace, T=64, WD, REFpb).
- 60750.01ns INFO     cocotb.g2a_sim_top                 AB raw_producer_consumer  | FWD_OFF | cyc=1449 avg=103.8 dfi_rd=32 fwd= 0 H/M/E=42/0/22
- 72660.01ns INFO     cocotb.g2a_sim_top                 AB raw_producer_consumer  | FWD_ON  | cyc=1105 avg= 75.5 dfi_rd=21 fwd=11 H/M/E=32/0/21
- 85470.01ns INFO     cocotb.g2a_sim_top                 AB cpu_mix                | FWD_OFF | cyc=1195 avg=115.2 dfi_rd=28 fwd= 0 H/M/E=13/10/25
- 97490.01ns INFO     cocotb.g2a_sim_top                 AB cpu_mix                | FWD_ON  | cyc=1116 avg=103.5 dfi_rd=26 fwd= 2 H/M/E=12/10/24
-114220.01ns INFO     cocotb.g2a_sim_top                 AB random_mix             | FWD_OFF | cyc=1587 avg=114.5 dfi_rd=29 fwd= 0 H/M/E=9/15/40
-131430.01ns INFO     cocotb.g2a_sim_top                 AB random_mix             | FWD_ON  | cyc=1635 avg=118.2 dfi_rd=28 fwd= 1 H/M/E=8/16/39
-136240.01ns INFO     cocotb.g2a_sim_top                 AB streaming              | FWD_OFF | cyc= 395 avg= 48.5 dfi_rd=16 fwd= 0 H/M/E=31/0/1
-141050.01ns INFO     cocotb.g2a_sim_top                 AB streaming              | FWD_ON  | cyc= 395 avg= 48.5 dfi_rd=16 fwd= 0 H/M/E=31/0/1
-149100.01ns INFO     cocotb.g2a_sim_top                 AB ai_burst               | FWD_OFF | cyc= 719 avg= 79.6 dfi_rd=24 fwd= 0 H/M/E=32/0/8
-157150.01ns INFO     cocotb.g2a_sim_top                 AB ai_burst               | FWD_ON  | cyc= 719 avg= 79.6 dfi_rd=24 fwd= 0 H/M/E=32/0/8
-157150.01ns INFO     cocotb.g2a_sim_top                 Wrote /tmp/g6_clean_repro/reports/dv/g3d_ab_comparison.md
-157150.01ns INFO     cocotb.regression                  test_g3d_w2r_fwd.test_g3d_ab_w2r_fwd_off_vs_on passed
-157150.01ns INFO     cocotb.regression                  ************************************************************************************************************************
+ 60760.01ns INFO     cocotb.g2a_sim_top                 AB raw_producer_consumer  | FWD_OFF | cyc=1448 avg=103.9 dfi_rd=32 fwd= 0 H/M/E=42/0/22
+ 72670.01ns INFO     cocotb.g2a_sim_top                 AB raw_producer_consumer  | FWD_ON  | cyc=1105 avg= 75.5 dfi_rd=21 fwd=11 H/M/E=32/0/21
+ 85500.01ns INFO     cocotb.g2a_sim_top                 AB cpu_mix                | FWD_OFF | cyc=1197 avg=115.4 dfi_rd=28 fwd= 0 H/M/E=13/10/25
+ 97530.01ns INFO     cocotb.g2a_sim_top                 AB cpu_mix                | FWD_ON  | cyc=1117 avg=103.5 dfi_rd=26 fwd= 2 H/M/E=12/10/24
+115400.01ns INFO     cocotb.g2a_sim_top                 AB random_mix             | FWD_OFF | cyc=1701 avg=121.9 dfi_rd=29 fwd= 0 H/M/E=9/17/38
+133270.01ns INFO     cocotb.g2a_sim_top                 AB random_mix             | FWD_ON  | cyc=1701 avg=121.9 dfi_rd=29 fwd= 0 H/M/E=9/17/38
+138080.01ns INFO     cocotb.g2a_sim_top                 AB streaming              | FWD_OFF | cyc= 395 avg= 48.3 dfi_rd=16 fwd= 0 H/M/E=31/0/1
+142890.01ns INFO     cocotb.g2a_sim_top                 AB streaming              | FWD_ON  | cyc= 395 avg= 48.3 dfi_rd=16 fwd= 0 H/M/E=31/0/1
+150940.01ns INFO     cocotb.g2a_sim_top                 AB ai_burst               | FWD_OFF | cyc= 719 avg= 79.3 dfi_rd=24 fwd= 0 H/M/E=33/0/7
+158990.01ns INFO     cocotb.g2a_sim_top                 AB ai_burst               | FWD_ON  | cyc= 719 avg= 79.3 dfi_rd=24 fwd= 0 H/M/E=33/0/7
+158990.01ns INFO     cocotb.g2a_sim_top                 Wrote /tmp/g6_clean_repro/reports/dv/g3d_ab_comparison.md
+158990.01ns INFO     cocotb.regression                  test_g3d_w2r_fwd.test_g3d_ab_w2r_fwd_off_vs_on passed
+158990.01ns INFO     cocotb.regression                  ************************************************************************************************************************
                                                         ** TEST                                                            STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
                                                         ************************************************************************************************************************
-                                                        ** test_g3d_w2r_fwd.test_g3d_disabled_parity                        PASS       12800.00           0.06     221276.32  **
-                                                        ** test_g3d_w2r_fwd.test_g3d_newest_older_write_overlapping_masks   PASS        5100.00           0.02     276080.99  **
-                                                        ** test_g3d_w2r_fwd.test_g3d_partial_union_safe_fallback            PASS        2900.00           0.01     277018.29  **
-                                                        ** test_g3d_w2r_fwd.test_g3d_war_and_incomplete_w2_protection       PASS        5210.00           0.02     268551.97  **
-                                                        ** test_g3d_w2r_fwd.test_g3d_slot_reuse_same_id_and_refpb_stress    PASS       16330.00           0.09     175243.55  **
-                                                        ** test_g3d_w2r_fwd.test_g3d_csr_lock_warm_reset_snapshot           PASS        3070.00           0.01     259950.82  **
-                                                        ** test_g3d_w2r_fwd.test_g3d_ab_w2r_fwd_off_vs_on                   PASS      111740.00           0.52     213550.76  **
+                                                        ** test_g3d_w2r_fwd.test_g3d_disabled_parity                        PASS       12820.00           0.06     214587.06  **
+                                                        ** test_g3d_w2r_fwd.test_g3d_newest_older_write_overlapping_masks   PASS        5090.00           0.02     284607.25  **
+                                                        ** test_g3d_w2r_fwd.test_g3d_partial_union_safe_fallback            PASS        2900.00           0.01     276483.05  **
+                                                        ** test_g3d_w2r_fwd.test_g3d_war_and_incomplete_w2_protection       PASS        5210.00           0.02     268726.58  **
+                                                        ** test_g3d_w2r_fwd.test_g3d_slot_reuse_same_id_and_refpb_stress    PASS       16340.00           0.09     177765.51  **
+                                                        ** test_g3d_w2r_fwd.test_g3d_csr_lock_warm_reset_snapshot           PASS        3070.00           0.01     230496.59  **
+                                                        ** test_g3d_w2r_fwd.test_g3d_ab_w2r_fwd_off_vs_on                   PASS      113560.00           0.53     213560.25  **
                                                         ************************************************************************************************************************
-                                                        ** TESTS=7 PASS=7 FAIL=0 SKIP=0                                               157150.01           0.74     212964.13  **
+                                                        ** TESTS=7 PASS=7 FAIL=0 SKIP=0                                               158990.01           0.75     212647.28  **
                                                         ************************************************************************************************************************
 - Verilog $finish
 make: Leaving directory '/tmp/g6_clean_repro/dv/unit'
@@ -125,10 +125,60 @@ COCOTB_TEST_MODULES=test_g4_workloads COCOTB_TESTCASE=  COCOTB_TOPLEVEL=g2a_sim_
 182870.00ns INFO     cocotb.regression                  **********************************************************************************************************
                                                         ** TEST                                              STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
                                                         **********************************************************************************************************
-                                                        ** test_g4_workloads.test_g4_phase0_v1_v2_workloads   PASS      182870.00           0.80     229741.92  **
+                                                        ** test_g4_workloads.test_g4_phase0_v1_v2_workloads   PASS      182870.00           0.76     241880.45  **
                                                         **********************************************************************************************************
-                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                                 182870.00           0.80     229580.38  **
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                                 182870.00           0.76     241733.27  **
                                                         **********************************************************************************************************
 - Verilog $finish
 make: Leaving directory '/tmp/g6_clean_repro/dv/unit'
+--- STEP 3: Makefile.axi_fairness ---
+make: Entering directory '/tmp/g6_clean_repro/dv/unit'
+rm -f results.xml
+rm -f results.xml
+COCOTB_TEST_MODULES=test_axi_adm_fairness COCOTB_TESTCASE=  COCOTB_TOPLEVEL=g2a_sim_top TOPLEVEL_LANG=verilog       \
+         sim_build/Vtop  -I/tmp/g6_clean_repro/dv/unit/../../rtl --timing -Wno-WIDTHTRUNC -Wno-WIDTHEXPAND -GPOOL_LINES=4 -GCQ_DEPTH=4    
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/lib/x86_64-linux-gnu/libpython3.10.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '/home/student/eda_venv/lib/python3.10/site-packages/cocotb/simulator.cpython-310-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.10.19 interpreter at /home/student/eda_venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 202604
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /home/student/eda_venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Verilator version 5.055 devel
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_axi_adm_fairness.test_axi_adm_r_fill_rready_alt_starvation (1/4)
+                                                            (a) AR fills 4-slot pool, then RREADY=1,0,1,0... for 20k CK with competing AWVALID=1.
+   400.00ns INFO     cocotb.g2a_sim_top                 INIT_DONE status=0x00000000
+200500.00ns INFO     cocotb.g2a_sim_top                 CASE_A_R_FILL_ALT phase=0 rlast=141 opp=276 aw_cnt=138 ar_cnt=138 max_aw_gap=1
+400500.00ns INFO     cocotb.g2a_sim_top                 CASE_A_R_FILL_ALT phase=1 rlast=135 opp=271 aw_cnt=136 ar_cnt=135 max_aw_gap=1
+400500.00ns INFO     cocotb.regression                  test_axi_adm_fairness.test_axi_adm_r_fill_rready_alt_starvation passed
+400500.00ns INFO     cocotb.regression                  running test_axi_adm_fairness.test_axi_adm_w_fill_bready_alt_starvation (2/4)
+                                                            (b) AW+W fills 4-slot pool, then BREADY=0,1,0,1... for 20k CK with competing ARVALID=1.
+400910.00ns INFO     cocotb.g2a_sim_top                 INIT_DONE status=0x00000000
+601000.00ns INFO     cocotb.g2a_sim_top                 CASE_B_W_FILL_ALT phase=0 b_hs=139 opp=276 aw_cnt=138 ar_cnt=138 max_ar_gap=1
+801000.00ns INFO     cocotb.g2a_sim_top                 CASE_B_W_FILL_ALT phase=1 b_hs=136 opp=271 aw_cnt=135 ar_cnt=136 max_ar_gap=1
+801000.00ns INFO     cocotb.regression                  test_axi_adm_fairness.test_axi_adm_w_fill_bready_alt_starvation passed
+801000.00ns INFO     cocotb.regression                  running test_axi_adm_fairness.test_axi_adm_single_requester_and_phases (3/4)
+                                                            (c) Single-requester AW-only & AR-only (no hang) + both RREADY/BREADY phases.
+801410.00ns INFO     cocotb.g2a_sim_top                 INIT_DONE status=0x00000000
+803650.00ns INFO     cocotb.g2a_sim_top                 SINGLE_REQ_PASS aw=8 w=64 ar=8
+803650.00ns INFO     cocotb.regression                  test_axi_adm_fairness.test_axi_adm_single_requester_and_phases passed
+803650.00ns INFO     cocotb.regression                  running test_axi_adm_fairness.test_axi_adm_backpressure_slverr_reset (4/4)
+                                                            (d) WVALID=0 gaps, SLVERR (LEN!=7) on both channels, and reset recovery.
+804060.00ns INFO     cocotb.g2a_sim_top                 INIT_DONE status=0x00000000
+804840.00ns INFO     cocotb.g2a_sim_top                 SLVERR_AND_RESET_PASS
+804840.00ns INFO     cocotb.regression                  test_axi_adm_fairness.test_axi_adm_backpressure_slverr_reset passed
+804840.00ns INFO     cocotb.regression                  *************************************************************************************************************************
+                                                        ** TEST                                                             STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        *************************************************************************************************************************
+                                                        ** test_axi_adm_fairness.test_axi_adm_r_fill_rready_alt_starvation   PASS      400500.00           2.59     154752.32  **
+                                                        ** test_axi_adm_fairness.test_axi_adm_w_fill_bready_alt_starvation   PASS      400500.00           2.49     160720.10  **
+                                                        ** test_axi_adm_fairness.test_axi_adm_single_requester_and_phases    PASS        2650.00           0.01     295108.57  **
+                                                        ** test_axi_adm_fairness.test_axi_adm_backpressure_slverr_reset      PASS        1190.00           0.00     326376.13  **
+                                                        *************************************************************************************************************************
+                                                        ** TESTS=4 PASS=4 FAIL=0 SKIP=0                                                804840.00           5.09     158000.53  **
+                                                        *************************************************************************************************************************
+- Verilog $finish
+make: Leaving directory '/tmp/g6_clean_repro/dv/unit'
+--- STEP 4: gen_g4_critical_bins.py ---
+WROTE /tmp/g6_clean_repro/reports/dv/g4_critical_bins.md (21/21 func HIT, 0 func PENDING; 2/2 neg HIT; self-tests OK)
 G6_CLEAN_CHECKOUT_REPRO=PASS
