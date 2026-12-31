@@ -115,9 +115,9 @@
 *(Note: On Windows with `core.autocrlf=true`, export shell scripts to Linux with `git -c core.autocrlf=false archive` so LF line endings are preserved.)*
 ```bash
 # From a clean git checkout (requires Verilator, Icarus Verilog, Yosys, SymbiYosys, Cocotb):
-make -C dv/unit -f Makefile.g3d POOL_LINES=4 CQ_DEPTH=4          # G3d W2R Forwarding + A/B (7/7 PASS)
-make -C dv/unit -f Makefile.g4  POOL_LINES=4 CQ_DEPTH=4          # G4 7 Public Workloads on v2.0 (PASS)
-make -C dv/unit -f Makefile.axi_fairness POOL_LINES=4 CQ_DEPTH=4 # AXI AW/AR admission fairness (4/4 PASS)
+make -j1 -C dv/unit -f Makefile.g3d POOL_LINES=4 CQ_DEPTH=4          # G3d W2R Forwarding + A/B (7/7 PASS)
+make -j1 -C dv/unit -f Makefile.g4  POOL_LINES=4 CQ_DEPTH=4          # G4 7 Public Workloads on v2.0 (PASS)
+make -j1 -C dv/unit -f Makefile.axi_fairness POOL_LINES=4 CQ_DEPTH=4 # AXI AW/AR admission fairness (4/4 PASS)
 bash scripts/run_g4_verify.sh                                   # Full G4: Lint, Yosys, 4/4 Formal, 51/51 Cocotb, 5/5 Mutation, Workloads
 python3 scripts/gen_g4_critical_bins.py                         # Regenerate G4 21/21 + 2/2 critical bins matrix
 python3 scripts/pack_g4_uvm_compact.py                          # Build compact 2-file Questa UVM bundle (<100 KB each)
