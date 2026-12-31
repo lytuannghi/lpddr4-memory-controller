@@ -2,6 +2,14 @@
 
 > **Experimental Open-Source Digital Hard Macro (`sky130A`, `20.0 MHz / 50.0 ns`)** — Synthesizable Verilog-2005 RTL (`IP_VERSION = 32'h0002_0004`, `POOL_LINES=4, CQ_DEPTH=4`), formal verification (SymbiYosys + Yosys/ABC CEC), Cocotb/Verilator + Siemens Questa 2025.2 UVM 1.2/SVA, 5/5 mutation testing, OpenLane `2.3.10` RTL-to-GDSII, 9-corner post-RCX STA, and 3-mode gate-level simulation.
 
+<p align="center">
+  <a href="docs/images/layout_01_full_macro_gds.png">
+    <img src="docs/images/layout_01_full_macro_gds.png" alt="Full Hard Macro GDSII Layout on Sky130A" width="720">
+  </a>
+  <br>
+  <em><b>1. Full Hard Macro GDSII</b> — Sky130A (<code>1324.425 × 1335.145 µm</code>, <code>1,768,300 µm²</code>, <code>0</code> DRC/LVS/XOR/Antenna). Click image for full resolution.</em>
+</p>
+
 ---
 
 ## 1. Architecture Overview (`p4_c4`, 10 Synthesizable Modules)
@@ -51,7 +59,52 @@
 
 ---
 
-## 2. Attribution, Provenance & Scope Limitations
+## 2. Physical Layout Gallery (Sky130A `g6_v2_p4c4_20mhz_drv0`)
+
+Views 1, 6 and 7 use the final GDSII (`09cbfcf17f5a...`). Views 2–5 use the OpenROAD database (`4a75e21a621c...`), cross-checked against DEF (`4f48e8b5ca98...`). Reproducible via the [rendering script](scripts/render_g6_layout_views.py). Digital-only hard macro (`no` PHY/PLL/IO pads/OpenRAM).
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <a href="docs/images/layout_02_floorplan_derived.png"><img src="docs/images/layout_02_floorplan_derived.png" alt="Floorplan and Signal Pin Locations" width="100%"></a><br>
+      <b>2. Floorplan &amp; Signal Pin Locations (Derived)</b><br>
+      <sub>Die <code>1324.4 × 1335.1 µm</code>, Core <code>1313.30 × 1311.04 µm</code> (<code>1.722 mm²</code>, <code>482</code> rows, <code>35.34%</code> util), <code>508</code> signal pins + <code>2</code> power BTerms.</sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="docs/images/layout_03_stdcell_placement.png"><img src="docs/images/layout_03_stdcell_placement.png" alt="Standard Cell Placement" width="100%"></a><br>
+      <b>3. Standard Cell Placement</b><br>
+      <sub><code>214,795</code> post-route instances grouped by master category (logic, FFs, clock-cell masters, diodes, decap/fill/tap).</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="docs/images/layout_04_clock_tree.png"><img src="docs/images/layout_04_clock_tree.png" alt="Clock Tree Connectivity" width="100%"></a><br>
+      <b>4. Clock Tree Connectivity (<code>CLOCK</code> Nets)</b><br>
+      <sub><code>1,220</code> <code>CLOCK</code> nets (<code>1,219</code> drivers, <code>20,711</code> routed segments) reaching <code>5,062</code> DFF clock sinks.</sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="docs/images/layout_05_pdn_specialnets.png"><img src="docs/images/layout_05_pdn_specialnets.png" alt="PDN VPWR VGND SPECIALNETS" width="100%"></a><br>
+      <b>5. Power Delivery Network (<code>VPWR</code> / <code>VGND</code>)</b><br>
+      <sub><code>9,213</code> <code>SPECIALNETS</code> segments across <code>met1</code> followpin rails and <code>met2–met5</code> straps/pins.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="docs/images/layout_06_detailed_routing.png"><img src="docs/images/layout_06_detailed_routing.png" alt="Metal Routing met2 to met4" width="100%"></a><br>
+      <b>6. Metal Routing (<code>met2–met4</code> &amp; Vias)</b><br>
+      <sub>KLayout GDSII view isolating BEOL <code>met2</code> (V), <code>met3</code> (H), <code>met4</code> (V), and <code>via2–via4</code> across the core.</sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="docs/images/layout_07_zoom_metal_via.png"><img src="docs/images/layout_07_zoom_metal_via.png" alt="Zoomed Metal and Via Detail" width="100%"></a><br>
+      <b>7. Zoomed Core Detail (<code>48 × 36 µm</code>)</b><br>
+      <sub>KLayout GDSII crop at <code>x=[625, 673] µm, y=[645, 681] µm</code> showing <code>poly</code>, <code>li1</code>, <code>met1</code> rails, and <code>met2–met4</code> + vias.</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 3. Attribution, Provenance & Scope Limitations
 
 - **Project Governance & AI-Assisted Workflow:** Project owner **`lytuannghi`** defined the project scope, gate criteria, and final sign-off reviews; **Antigravity** assisted RTL, DV, and physical implementation; **Codex** served as independent review gatekeeper (`PASS_GATE` audits in `reports/codex_audits/`); and mentor **Phan Xuân Trường** supported **Phase 0** (`DRAMSim3`/`gem5` exploration).
 - **Phase 0 Separation & Cleanliness:** Earlier `DRAMSim3`/`gem5` exploration (`Phase 0`) is a separate system-level simulation context and is **not** RTL-equivalent; no Phase 0 numbers are mixed into RTL workload tables. Zero files or traces from any external private repository exist in this repo.
@@ -63,9 +116,9 @@
 
 ---
 
-## 3. Performance & Physical Sign-Off Comparison
+## 4. Performance & Physical Sign-Off Comparison
 
-### 3.1 Public Synthetic Workloads (`100 MHz` Synthetic Sim Ref, `p4_c4`, `outstanding <= 3`)
+### 4.1 Public Synthetic Workloads (`100 MHz` Synthetic Sim Ref, `p4_c4`, `outstanding <= 3`)
 
 | Workload | `v1.0 FCFS` / `v2-off` Cyc (`GB/s`) | `v1.0 FR-FCFS` / `v2-off` Cyc (`GB/s`) | `v2.0` Cyc (`GB/s`) | `v2.0` vs `v1.0 FR` | Notes |
 | :--- | :---: | :---: | :---: | :---: | :--- |
@@ -80,7 +133,7 @@
 
 *(Note: All 7 `G4` workloads are in [`g4_phase0_v1_v2_comparison.md`](reports/dv/g4_phase0_v1_v2_comparison.md); overlapping `W2R_FWD` speedup is isolated in [`g6_g3d_ab_comparison.md`](reports/dv/g6_g3d_ab_comparison.md).)*
 
-### 3.2 Hard Macro Sign-Off (`v1.0` vs Latest `v2.0` on Sky130A `20.0 MHz / 50.0 ns`)
+### 4.2 Hard Macro Sign-Off (`v1.0` vs Latest `v2.0` on Sky130A `20.0 MHz / 50.0 ns`)
 
 | Metric | `v1.0` Hard Macro (`d81d00a`, `r9_ant0`) | Latest `v2.0` Hard Macro (`4b56a4c`, `g6_v2_p4c4_20mhz_drv0`) |
 | :--- | :---: | :---: |
@@ -98,7 +151,7 @@
 
 ---
 
-## 4. Three Real Engineering Bug Case Studies
+## 5. Three Real Engineering Bug Case Studies
 
 1. **`G3b` Write-Drain Oscillation Starvation (`988 → 36 CK` & `1,263 → 23 CK`):**
    When `wr_drain_q` exited via `drain_wr_cnt_q >= cfg_wr_drain_cap` or `<= cfg_wr_lo_wm` while `has_elig_rd == 1`, `rd_turn_q` was only set on one exit branch. Newly arriving writes every `10 CK` re-entered `wr_drain_q` and endlessly reloaded `tWTR = 30 CK`. Setting `rd_turn_q <= 1` on **all 4 exit branches** whenever `has_elig_rd == 1` — paired with the `hi=1` write-drain watermark and holdoff mechanism (spec §261–274) vs `hi=0, holdoff=0` baseline — cut worst-case read starvation `27.4×` (`988 → 36 CK`) and write starvation `54.9×` (`1,263 → 23 CK`).
@@ -109,9 +162,9 @@
 
 ---
 
-## 5. Clean-Checkout Reproduce Commands
+## 6. Clean-Checkout Reproduce Commands
 
-### 5.1 Local / VM Clean-Checkout DV & Public Workloads (No `.tar.gz` or VM-only Paths Required)
+### 6.1 Local / VM Clean-Checkout DV & Public Workloads (No `.tar.gz` or VM-only Paths Required)
 *(Note: On Windows with `core.autocrlf=true`, export shell scripts to Linux with `git -c core.autocrlf=false archive` so LF line endings are preserved.)*
 ```bash
 # From a clean git checkout (requires Verilator, Icarus Verilog, Yosys, SymbiYosys, Cocotb):
@@ -123,7 +176,7 @@ python3 scripts/gen_g4_critical_bins.py                         # Regenerate G4 
 python3 scripts/pack_g4_uvm_compact.py                          # Build compact 2-file Questa UVM bundle (<100 KB each)
 ```
 
-### 5.2 Full `v2.0` OpenLane `2.3.10` RTL-to-GDSII + LEC + GLS Chain (EDA VM w/ Docker + Sky130A)
+### 6.2 Full `v2.0` OpenLane `2.3.10` RTL-to-GDSII + LEC + GLS Chain (EDA VM w/ Docker + Sky130A)
 ```bash
 # Latest G5-Rerun flow (RTL 4b56a4c, RUNS_HOST=$HOME/lpddr4_runs/g6_v2_gds):
 # 1) Baseline OpenLane 2.3.10 P&R (g6_v2_p4c4_20mhz)
@@ -144,7 +197,7 @@ RUNS_HOST=$HOME/lpddr4_runs/g6_v2_gds RUN_TAG=g6_v2_p4c4_20mhz_drv0 \
 
 ---
 
-## 6. Evidence & Gate Audit Index
+## 7. Evidence & Gate Audit Index
 
 | Gate | Scope | Local Commit SHA | Codex Audit Report | Key Evidence |
 | :-: | :--- | :---: | :--- | :--- |
