@@ -1,0 +1,377 @@
+[2026-12-31 07:53:37 UTC] qrun -batch -access=rw+/. -uvmhome uvm-1.2 '+define+INJECT_SVA_FAIL' '-timescale' '1ns/1ps' -mfcu design.sv testbench.sv '+UVM_NO_RELNOTES' '+ntb_random_seed=202604'  -do  " run -all; exit"
+QuestaSim-64 qrun 2025.2 Utility 2025.05 May 31 2025
+Start time: 02:53:38 on Dec 31,2026
+qrun -batch -access=rw+/. -uvmhome uvm-1.2 "+define+INJECT_SVA_FAIL" -timescale 1ns/1ps -mfcu design.sv testbench.sv "+UVM_NO_RELNOTES" "+ntb_random_seed=202604" -do " run -all; exit"
+** Note: (qrun-220) 'modelsim.ini' is used as the ini file.
+Creating library 'qrun.out/work'.
+Mapping library 'mtiUvm' to 'qrun.out/work'.
+** Note: (vmap-220) 'modelsim.ini' is used as the ini file.
+QuestaSim-64 vlog 2025.2 Compiler 2025.05 May 31 2025
+Start time: 02:53:38 on Dec 31,2026
+vlog "+define+INJECT_SVA_FAIL" -timescale 1ns/1ps -mfcu -ccflags "-Wno-missing-declarations" -ccflags "-Wno-maybe-uninitialized" -ccflags "-Wno-return-type" -ccflags "-DQUESTA" /usr/share/questa/questasim/verilog_src/uvm-1.2/src/dpi/uvm_dpi.cc /usr/share/questa/questasim/verilog_src/uvm-1.2/src/uvm_pkg.sv /usr/share/questa/questasim/verilog_src/questa_uvm_pkg-1.2/src/questa_uvm_pkg.sv design.sv testbench.sv -work qrun.out/work "+incdir+/usr/share/questa/questasim/verilog_src/uvm-1.2/src" -statslog qrun.out/stats_log -csession=incr
+** Note: (vlog-220) 'modelsim.ini' is used as the ini file.
+-- Compiling package uvm_pkg (uvm-1.2 Built-in)
+-- Compiling package questa_uvm_pkg
+-- Importing package uvm_pkg (uvm-1.2 Built-in)
+-- Compiling module lpddr4_addr_mapper
+-- Compiling module lpddr4_apb_csr
+-- Compiling module lpddr4_axi_v1_if
+-- Compiling module lpddr4_data_pool
+-- Compiling module lpddr4_bank_queue
+-- Compiling module lpddr4_timing_guard
+-- Compiling module lpddr4_refresh_ctrl
+-- Compiling module lpddr4_scheduler
+-- Compiling module lpddr4_dfi_v1_if
+-- Compiling module lpddr4_mc_top
+-- Compiling module lpddr4_dram_model
+-- Compiling module lpddr4_dfi_sva
+-- Compiling package uvm_pkg_sv_unit
+-- Importing package uvm_pkg (uvm-1.2 Built-in)
+-- Compiling interface g2a_if
+-- Compiling module tb_g2a_uvm
+
+Top level modules:
+	tb_g2a_uvm
+** Note: (vlog-7082) For C/C++ auto compile, choosing compiler /usr/bin/g++ set from the PATH environment variable.
+-- Compiling DPI/PLI C++ file /usr/share/questa/questasim/verilog_src/uvm-1.2/src/dpi/uvm_dpi.cc
+End time: 02:53:41 on Dec 31,2026, Elapsed time: 0:00:03
+Errors: 0, Warnings: 0
+QuestaSim-64 vopt 2025.2 Compiler 2025.05 May 31 2025
+Start time: 02:53:41 on Dec 31,2026
+vopt -access=rw+/. -timescale 1ns/1ps -mfcu -findtoplevels qrun.out/work+2+ -work qrun.out/work -statslog qrun.out/stats_log -csession=incr -o qrun_opt -csessionid=3
+** Note: (vopt-220) 'modelsim.ini' is used as the ini file.
+
+Top level modules:
+	tb_g2a_uvm
+
+Analyzing design...
+-- Loading module tb_g2a_uvm
+-- Loading package questa_uvm_pkg
+-- Loading interface g2a_if
+-- Loading module lpddr4_mc_top
+-- Loading module lpddr4_apb_csr
+-- Loading module lpddr4_addr_mapper
+-- Loading module lpddr4_axi_v1_if
+-- Loading module lpddr4_data_pool
+-- Loading module lpddr4_bank_queue
+-- Loading module lpddr4_timing_guard
+-- Loading module lpddr4_refresh_ctrl
+-- Loading module lpddr4_scheduler
+-- Loading module lpddr4_dfi_v1_if
+-- Loading module lpddr4_dram_model
+-- Loading module lpddr4_dfi_sva
+Optimizing 18 design-units (inlining 13/14 module instances):
+-- Optimizing package uvm_pkg (uvm-1.2 Built-in)(fast)
+-- Optimizing package questa_uvm_pkg(fast)
+-- Optimizing package uvm_pkg_sv_unit(fast)
+-- Inlining interface g2a_if(fast__2)
+-- Inlining module lpddr4_apb_csr(fast)
+-- Inlining module lpddr4_addr_mapper(fast)
+-- Inlining module lpddr4_axi_v1_if(fast)
+-- Inlining module lpddr4_data_pool(fast)
+-- Inlining module lpddr4_bank_queue(fast)
+-- Inlining module lpddr4_timing_guard(fast)
+-- Inlining module lpddr4_refresh_ctrl(fast)
+-- Inlining module lpddr4_scheduler(fast)
+-- Inlining module lpddr4_dfi_v1_if(fast)
+-- Inlining module lpddr4_mc_top(fast)
+-- Inlining module lpddr4_dram_model(fast)
+-- Inlining module lpddr4_dfi_sva(fast)
+-- Optimizing module tb_g2a_uvm(fast)
+-- Optimizing interface g2a_if(fast)
+Optimized design name is qrun_opt
+End time: 02:53:51 on Dec 31,2026, Elapsed time: 0:00:10
+Errors: 0, Warnings: 0
+# ** Note: (vsim-220) 'modelsim.ini' is used as the ini file.
+# vsim -batch "+UVM_NO_RELNOTES" "+ntb_random_seed=202604" -lib qrun.out/work -do " run -all; exit" -statslog qrun.out/stats_log qrun_opt -appendlog -l qrun.log
+# Start time: 02:53:51 on Dec 31,2026
+# Loading /tmp/root@b3edaee72ffb_dpi_34/linux_x86_64_gcc-11/export_tramp.so
+# //  Questa Sim-64
+# //  Version 2025.2 linux_x86_64 May 31 2025
+# //
+# // Unpublished work. Copyright 2025 Siemens
+# //
+# // This material contains trade secrets or otherwise confidential information
+# // owned by Siemens Industry Software Inc. or its affiliates (collectively,
+# // "SISW"), or its licensors. Access to and use of this information is strictly
+# // limited as set forth in the Customer's applicable agreements with SISW.
+# //
+# // This material may not be copied, distributed, or otherwise disclosed outside
+# // of the Customer's facilities without the express written permission of SISW,
+# // and may not be used in any way not expressly authorized by SISW.
+# //
+# Loading sv_std.std
+# Loading work.g2a_if(fast)
+# Loading work.uvm_pkg(fast)
+# Loading work.uvm_pkg_sv_unit(fast)
+# Loading work.questa_uvm_pkg(fast)
+# Loading work.tb_g2a_uvm(fast)
+# ** Note: (vsim-7082) For C/C++ auto compile, choosing compiler /usr/bin/g++ set from the PATH environment variable.
+# Compiling /tmp/root@b3edaee72ffb_dpi_34/linux_x86_64_gcc-11/exportwrapper.c
+# Loading /tmp/root@b3edaee72ffb_dpi_34/linux_x86_64_gcc-11/vsim_auto_compile.so
+#
+# run -all
+# UVM_INFO /usr/share/questa/questasim/verilog_src/questa_uvm_pkg-1.2/src/questa_uvm_pkg.sv(277) @ 0: reporter [Questa UVM] QUESTA_UVM-1.2.3
+# UVM_INFO /usr/share/questa/questasim/verilog_src/questa_uvm_pkg-1.2/src/questa_uvm_pkg.sv(278) @ 0: reporter [Questa UVM]  questa_uvm::init(+struct)
+# UVM_INFO @ 0: reporter [RNTST] Running test g2a_test...
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=2
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=68
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=88
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=118
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=169
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=207
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=252
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=272
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=296
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=307
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=316
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=327
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=359
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=371
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=379
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=383
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=391
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=403
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=435
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=480
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=500
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=524
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=535
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=544
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=546
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=555
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=566
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=599
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=611
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=619
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=623
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=631
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=643
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=667
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=681
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=701
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=725
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=745
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=785
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=796
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=805
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=816
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=859
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=870
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=915
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=935
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=959
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=970
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=979
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=981
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=990
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1001
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1043
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1054
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1063
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1065
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1074
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1085
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1114
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1134
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1158
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1169
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1178
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1180
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1189
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1200
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1251
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1271
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1295
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1340
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1360
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1384
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1404
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1447
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1467
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1509
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1538
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1558
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1582
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1602
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1635
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1655
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1679
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1699
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1730
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1750
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1774
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1794
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1827
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1847
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1879
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1903
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1948
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1968
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1992
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=2012
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=2063
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=2083
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=2107
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=2127
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=2156
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=2176
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=2200
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=2220
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=2253
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=2273
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=2305
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=2325
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=2
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=69
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=89
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=109
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=143
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=154
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=163
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=173
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=193
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=243
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=254
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=257
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=263
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=295
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=315
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=327
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=339
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=379
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=384
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=404
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=420
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=440
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=491
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=504
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=536
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=556
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=572
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=592
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=625
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=655
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=666
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=686
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=689
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=711
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=731
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=750
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=756
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=773
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=784
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=793
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=835
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=855
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=857
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=883
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=903
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=914
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=934
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=972
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=992
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1037
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1057
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1073
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1093
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1125
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1149
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1160
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1169
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1189
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1219
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1233
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1239
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1259
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1270
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1290
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1303
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1333
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1353
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1355
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1358
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1403
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1417
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1423
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1447
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1458
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1467
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1487
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1517
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1555
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1557
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1575
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1595
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1627
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1647
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1656
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1671
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1682
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1691
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1711
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1741
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1755
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1761
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1781
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1793
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1813
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1825
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1845
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1865
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1877
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1880
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1903
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1923
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1943
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1967
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1979
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=1987
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=2007
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=2037
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=2051
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=2057
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=2081
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=2095
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=2101
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=2115
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=2151
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=2175
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=2195
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=2214
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=2216
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=2237
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=2257
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=2259
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=2313
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=2333
+# [SVA_FAIL][CONCURRENT] cmd_valid with NOP encoding at cyc=2432
+# [G4_SUMMARY] ver=0x00020004 sb_pass=79 exp_pass=79 sb_mismatch=0 mon_err=0 pending=0 aw_q=0 w_b=0 r_b=0 b_stall=6 r_stall=6 uvm_err=0 sva_fail=232 proc_fail=0 dram_err=0 cg_cov=100.00 trace_hash=0xe72787dd
+# [G4_BINS] wr=45 rd=34 b0_3=47 b4_7=32 row0=44 row1=35 refab=10 refpb=21 cov_act=0 cov_wr=0 cov_rd=0 cov_refab=0 cov_refpb=0 csr_refpb=21 csr_fwd=1 csr_wd=22 csr_idle_pre=22
+# G4_UVM_FAIL
+# UVM_INFO /usr/share/questa/questasim/verilog_src/uvm-1.2/src/base/uvm_objection.svh(1270) @ 48315000: reporter [TEST_DONE] 'run' phase is ready to proceed to the 'extract' phase
+# UVM_INFO /usr/share/questa/questasim/verilog_src/uvm-1.2/src/base/uvm_report_server.svh(847) @ 48315000: reporter [UVM/REPORT/SERVER]
+# --- UVM Report Summary ---
+#
+# ** Report counts by severity
+# UVM_INFO :    4
+# UVM_WARNING :    0
+# UVM_ERROR :    0
+# UVM_FATAL :    0
+# ** Report counts by id
+# [Questa UVM]     2
+# [RNTST]     1
+# [TEST_DONE]     1
+#
+# ** Note: $finish    : /usr/share/questa/questasim/verilog_src/uvm-1.2/src/base/uvm_root.svh(517)
+#    Time: 48315 ns  Iteration: 70  Instance: /tb_g2a_uvm
+# End time: 02:53:54 on Dec 31,2026, Elapsed time: 0:00:03
+# Errors: 0, Warnings: 0
+End time: 02:53:54 on Dec 31,2026, Elapsed time: 0:00:16
+*** Summary *********************************************
+    qrun: Errors:   0, Warnings:   0
+    vlog: Errors:   0, Warnings:   0
+    vopt: Errors:   0, Warnings:   0
+    vsim: Errors:   0, Warnings:   0
+  Totals: Errors:   0, Warnings:   0
+Done
