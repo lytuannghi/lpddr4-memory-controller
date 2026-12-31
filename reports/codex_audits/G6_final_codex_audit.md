@@ -1,0 +1,5 @@
+# Codex Audit Archive — Gate G6 FINAL (Post-Public-Audit Fixes)
+
+```text
+PASS_GATE | G6 FINAL | ad319856000205eae2e57dc83de17348f6de9a71 | G5-Rerun 6439ffd | G4-Rerun c5ad748 | RTL 4b56a4c. Mình kiểm độc lập trên archive sạch với MAKEFLAGS=-j2: 3 lệnh -j1 thực sự chạy đủ 7/7 G3d, G4 1/1 test (7 workload), 4/4 fairness. Tái sinh bins 21/21 + 2/2 và manifest 2 file compact khớp byte. CI local hygiene, syntax, Verilator và Icarus đạt, chưa chạy GitHub-hosted. LICENSE Apache-2.0 chuẩn. README đã tách replay drv0 mới/ lịch sử drv1, 43/43 link, 14/14 SHA tồn tại. Working tree khớp Git sau chuẩn hóa EOL, 7 log cũ sao lưu riêng ngoài tracked. Kiểm tra nội dung không phát hiện secret, private trace, log wrapper hay file cấm. Metadata email Gmail và tên cũ trong lịch sử vẫn cần chủ repo cân nhắc trước khi công khai. Phạm vi PASS cho portfolio hard macro thử nghiệm, giữ nguyên caveat SDC & cell-delay GLS ở G5. Mời bạn lưu verdict cuối + thay Pending Final G6 bằng link/SHA ad31985, sau đó báo HEAD cuối, giữ HOLD không push/tag/rewrite. Không cần chạy lại EDA cho thay đổi chỉ thêm biên bản.
+```
