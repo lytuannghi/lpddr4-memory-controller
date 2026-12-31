@@ -4,6 +4,7 @@ set -euo pipefail
 export PATH="$HOME/eda_venv/bin:$HOME/oss-cad-suite/bin:$PATH"
 RUNS_HOST="${RUNS_HOST:-$HOME/lpddr4_runs/g5_v2_gds}"
 RUN_TAG="${RUN_TAG:-g5_v2_p4c4_20mhz_drv1}"
+SYNTH_RUN_TAG="${SYNTH_RUN_TAG:-g5_v2_p4c4_20mhz}"
 RUN_DIR="$RUNS_HOST/runs/$RUN_TAG"
 OUT_DIR="reports/pnr"
 [[ "$RUN_TAG" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || { echo "ERROR: Invalid RUN_TAG=$RUN_TAG" >&2; exit 1; }
@@ -18,10 +19,10 @@ fi
 mkdir -p "$OUT_DIR"
 
 echo "=== [1/4] LOCATE OR EXTRACT BASELINE SYNTH NL FOR LEC & RECORD RTL SHA-256 ==="
-SYNTH_NL="$RUNS_HOST/runs/g5_v2_p4c4_20mhz/02-yosys-synthesis/lpddr4_mc_top.nl.v"
+SYNTH_NL="$RUNS_HOST/runs/$SYNTH_RUN_TAG/02-yosys-synthesis/lpddr4_mc_top.nl.v"
 if [ ! -f "$SYNTH_NL" ]; then
-  if [ -f "$RUNS_HOST/runs/g5_v2_p4c4_20mhz.tar.gz" ]; then
-    tar -xzf "$RUNS_HOST/runs/g5_v2_p4c4_20mhz.tar.gz" -C "$RUNS_HOST/runs" g5_v2_p4c4_20mhz/02-yosys-synthesis/lpddr4_mc_top.nl.v
+  if [ -f "$RUNS_HOST/runs/$SYNTH_RUN_TAG.tar.gz" ]; then
+    tar -xzf "$RUNS_HOST/runs/$SYNTH_RUN_TAG.tar.gz" -C "$RUNS_HOST/runs" "$SYNTH_RUN_TAG/02-yosys-synthesis/lpddr4_mc_top.nl.v"
   else
     echo "ERROR: Missing $SYNTH_NL (and no tarball). From clean source, run in order:" >&2
     echo "  1) bash scripts/run_g5_openlane.sh" >&2
@@ -81,6 +82,6 @@ print("G5_SIGNOFF_METRICS_VERIFIED_0_ERRORS")
 PY
 
 echo "=== [4/4] RUN FORMAL LEC (2 NETLISTS + MUTATION) & 3-MODE GLS ==="
-RUN_TAG="$RUN_TAG" SYNTH_RUN_TAG="g5_v2_p4c4_20mhz" RUN_DIR="$RUN_DIR" bash flow/syn_lec/run_g5_lec.sh
+RUN_TAG="$RUN_TAG" SYNTH_RUN_TAG="$SYNTH_RUN_TAG" RUN_DIR="$RUN_DIR" bash flow/syn_lec/run_g5_lec.sh
 RUN_TAG="$RUN_TAG" RUN_DIR="$RUN_DIR" bash flow/gls/run_g5_gls.sh
 echo "G5_ALL_COMPLETE (RUN_TAG=$RUN_TAG, OL_RC=$OL_RC)"
