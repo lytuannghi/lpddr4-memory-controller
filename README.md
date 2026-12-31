@@ -59,7 +59,84 @@
 
 ---
 
-## 2. Physical Layout Gallery (Sky130A `g6_v2_p4c4_20mhz_drv0`)
+## 2. Design Verification (DV) Gallery (11 Figures)
+
+Generated from real simulation VCD traces (Verilator `VERILATOR_TRACE=1`, pre-posedge sampled), Siemens QuestaSim `2025.2` UVM 1.2 + SVA logs, SymbiYosys formal cover VCD witnesses, and signed-off `v2.0` (`IP_VERSION=0x0002_0004`) matrices via the [DV rendering script](scripts/render_g6_dv_views.py). Separate metrics are reported for Questa functional covergroup `cg_cov` (`100.00%` across `cp_dir`/`cp_bank`/`cp_row`), functional critical reachable scenario bins (`21/21` HIT in [`g4_critical_bins.md`](reports/dv/g4_critical_bins.md)), and negative fault-injection checks (`2/2` caught, `cov_merge=EXCLUDE_NEGATIVE`); coverage is scenario/bin-based rather than full RTL line/toggle closure.
+
+<p align="center">
+  <a href="docs/images/dv_01_uvm_architecture.png">
+    <img src="docs/images/dv_01_uvm_architecture.png" alt="UVM 1.2 and SVA Verification Architecture" width="760">
+  </a>
+  <br>
+  <em><b>1. UVM 1.2 + SVA Architecture</b> — Class-accurate diagram of <a href="dv/uvm/g4_uvm_tb.sv"><code>dv/uvm/g4_uvm_tb.sv</code></a> (<code>g2a_test</code> direct <code>virtual g2a_if</code> stimulus, <code>g2a_monitor</code> <code>mon.ap</code> &rarr; <code>g2a_scoreboard</code> <code>sb.imp</code> with embedded <code>mem_bytes</code> + <code>cg_axi</code>, plus <code>lpddr4_dram_model</code> and <code>lpddr4_dfi_sva</code>).</em>
+</p>
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <a href="docs/images/dv_02_wave_axi_burst8.png"><img src="docs/images/dv_02_wave_axi_burst8.png" alt="AXI4 Burst-8 Write and Readback Waveform" width="100%"></a><br>
+      <b>2. AXI4 Burst-8 WR + RD (Real VCD Excerpt)</b><br>
+      <sub>4&times;8-beat <code>AW/W</code> + 1st <code>B</code> (<code>CK 48..104</code>) and 4&times;<code>AR</code> + 2 <code>RLAST</code> readback bursts (<code>CK 123..183</code>).</sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="docs/images/dv_03_wave_backpressure.png"><img src="docs/images/dv_03_wave_backpressure.png" alt="AXI4 R and B Backpressure Stall and Release Waveform" width="100%"></a><br>
+      <b>3. AXI4 <code>R</code> &amp; <code>B</code> Backpressure (Real VCD)</b><br>
+      <sub><code>rvalid=1</code>/<code>bvalid=1</code> hold payload stable while <code>rready=0</code> (<code>CK 510..532</code>) and <code>bready=0</code> (<code>CK 945..966</code>) until release.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="docs/images/dv_04_wave_multibank_sched.png"><img src="docs/images/dv_04_wave_multibank_sched.png" alt="Multi-Bank DFI Scheduling Waveform" width="100%"></a><br>
+      <b>4. Multi-Bank DFI Scheduling (Real VCD)</b><br>
+      <sub><code>CK 15616..15664</code>: interleaved <code>PRE B6</code>, <code>RD B1</code>, <code>PRE B3</code>, <code>ACT B6</code>, <code>ACT B3</code>, and <code>WR B6</code> across banks.</sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="docs/images/dv_05_wave_refpb_overlap.png"><img src="docs/images/dv_05_wave_refpb_overlap.png" alt="Per-Bank Refresh Overlap Waveform" width="100%"></a><br>
+      <b>5. <code>REFpb</code> Active-Bank Overlap (Real VCD)</b><br>
+      <sub><code>CK 166..226</code>: <code>REFPB B0</code> (<code>CK 171</code>) overlaps <code>WR B7</code> (<code>CK 176</code>) and <code>RD B1/2/3</code> (<code>CK 206/214/222</code>), <code>dram_proto_err=0</code>.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="docs/images/dv_06_wave_w2r_fwd.png"><img src="docs/images/dv_06_wave_w2r_fwd.png" alt="Byte-Accurate W2R Forwarding Waveform" width="100%"></a><br>
+      <b>6. W2R Forwarding Partial Masks (Real VCD)</b><br>
+      <sub><code>CK 48..92</code>: overlapping partial <code>WSTRB</code> writes merge into forwarded <code>RDATA</code> (fwd pulse at <code>CK 80</code>).</sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="docs/images/dv_07_wave_axi_starvation_ab.png"><img src="docs/images/dv_07_wave_axi_starvation_ab.png" alt="AXI Admission Starvation Before vs After Waveform" width="100%"></a><br>
+      <b>7. AXI Starvation A/B (Real VCD, Same Stimulus)</b><br>
+      <sub><code>a81223d</code> (<code>0 AW / 1189 AR</code>) vs <code>4b56a4c</code> (<code>138 AW / 138 AR</code>, <code>max_gap=1</code> eligible opp) under alt <code>RREADY</code> (<a href="reports/dv/g6_axi_fairness_after.log">log</a>).</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="docs/images/dv_08_uvm_sva_negative.png"><img src="docs/images/dv_08_uvm_sva_negative.png" alt="Questa UVM 1.2 and SVA Negative Fault-Injection" width="100%"></a><br>
+      <b>8. UVM Scoreboard &amp; Negative Qualification</b><br>
+      <sub>Questa <code>2025.2</code>: pass <code>79/79</code> (<code>cg_cov=100%</code>, <a href="reports/dv/g6_questa_pass1.log">pass</a>) vs isolated injections: <code>232</code> SVA (<a href="reports/dv/g6_questa_sva_fail.log">sva</a>) &amp; <code>7</code> UVM (<a href="reports/dv/g6_questa_early_bvalid_fail.log">early-B</a>).</sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="docs/images/dv_09_coverage_matrix.png"><img src="docs/images/dv_09_coverage_matrix.png" alt="21/21 Critical Reachable Scenario Bins Matrix" width="100%"></a><br>
+      <b>9. Critical Scenario Bins (<code>21/21</code> + <code>2/2</code> Neg)</b><br>
+      <sub>Full <a href="reports/dv/g4_critical_bins.md">matrix</a>: <code>21/21</code> functional reachable scenario bins HIT; <code>2/2</code> negative checks excluded.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="docs/images/dv_10_mutation_kill_chart.png"><img src="docs/images/dv_10_mutation_kill_chart.png" alt="5/5 Mutation Testing Kill Matrix" width="100%"></a><br>
+      <b>10. Mutation Testing (<code>5/5</code> Killed on <code>v2.0</code>)</b><br>
+      <sub>Baseline <code>13/13 PASS</code> vs 5 mutants (credit, tRCD, REFab, WSTRB, W2R) all killed (<code>rc=2</code>, <a href="reports/dv/g6_g4_mutation_summary.md">summary</a>).</sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="docs/images/dv_11_formal_cover_vcd.png"><img src="docs/images/dv_11_formal_cover_vcd.png" alt="SymbiYosys Formal Cover VCD Witnesses" width="100%"></a><br>
+      <b>11. Formal Cover Witnesses (Real SBY VCD)</b><br>
+      <sub>SymbiYosys (<a href="reports/dv/g6_g4_formal.log">formal log</a>): credit simultaneous alloc + dual-free (S3) and two <code>REFPB</code> events (S9, S18).</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 3. Physical Layout Gallery (Sky130A `g6_v2_p4c4_20mhz_drv0`)
 
 Views 1, 6 and 7 use the final GDSII (`09cbfcf17f5a...`). Views 2–5 use the OpenROAD database (`4a75e21a621c...`), cross-checked against DEF (`4f48e8b5ca98...`). Reproducible via the [rendering script](scripts/render_g6_layout_views.py). Digital-only hard macro (`no` PHY/PLL/IO pads/OpenRAM).
 
@@ -104,21 +181,21 @@ Views 1, 6 and 7 use the final GDSII (`09cbfcf17f5a...`). Views 2–5 use the Op
 
 ---
 
-## 3. Attribution, Provenance & Scope Limitations
+## 4. Attribution, Provenance & Scope Limitations
 
 - **Project Governance & AI-Assisted Workflow:** Project owner **`lytuannghi`** defined the project scope, gate criteria, and final sign-off reviews; **Antigravity** assisted RTL, DV, and physical implementation; **Codex** served as independent review gatekeeper (`PASS_GATE` audits in `reports/codex_audits/`); and mentor **Phan Xuân Trường** supported **Phase 0** (`DRAMSim3`/`gem5` exploration).
 - **Phase 0 Separation & Cleanliness:** Earlier `DRAMSim3`/`gem5` exploration (`Phase 0`) is a separate system-level simulation context and is **not** RTL-equivalent; no Phase 0 numbers are mixed into RTL workload tables. Zero files or traces from any external private repository exist in this repo.
 - **Verification Scope & Limitations:**
-  - **Coverage (`g4_critical_bins.md`):** `20/20` functional reachable scenario bins HIT (`51/51` Cocotb tests, `5/5` mutations KILLED, QuestaSim `2025.2` UVM 1.2 + SVA `79/79` txns) + `2/2` negative fault-injection checks (`cov_merge=EXCLUDE_NEGATIVE`). Coverage is scenario/bin-based rather than full RTL line/toggle closure.
+  - **Coverage (`g4_critical_bins.md`):** `21/21` functional reachable scenario bins HIT (`51/51` Cocotb + `4/4` AXI fairness tests, `5/5` mutations KILLED, QuestaSim `2025.2` UVM 1.2 + SVA `79/79` txns with `cg_cov=100.00%` on `cp_dir`/`cp_bank`/`cp_row`) + `2/2` negative fault-injection checks (`cov_merge=EXCLUDE_NEGATIVE`). Coverage is scenario/bin-based rather than full RTL line/toggle closure.
   - **Bounded Formal (`g4_formal.log`):** SymbiYosys `4` harnesses × `(BMC + cover)` = `8/8` (`20` cover hits; bounded model checking depth, with `v1_credit` proved under `cfg_w2r_fwd_en=0`), plus Yosys/ABC `cec` equivalence (`5,062/5,062` FFs) and negative mutation check.
   - **Physical & GLS Limitations (`G0.4`):** Experimental **single-clock** digital-only hard macro on `sky130A` (`sky130_fd_sc_hd`) — **no** hardened PHY/PLL/IO pads/Caravel wrapper/OpenRAM. Icarus Verilog 14.0 runs **cell-delay TT SDF GLS (`IOPATH + SETUP`, full CTS clock tree)** with `INTERCONNECT` and negative `HOLD` covered by 9-corner OpenSTA SPEF sign-off.
 - **License Scope (`LICENSE`):** Apache License 2.0 applies solely to the repository owner's (`lytuannghi`) authored RTL, DV, scripts, and specification files in this repository, preserving all third-party notices. It does **not** relicense Sky130A PDK collateral, third-party EDA tools/libraries, verification logs, or external mentor work.
 
 ---
 
-## 4. Performance & Physical Sign-Off Comparison
+## 5. Performance & Physical Sign-Off Comparison
 
-### 4.1 Public Synthetic Workloads (`100 MHz` Synthetic Sim Ref, `p4_c4`, `outstanding <= 3`)
+### 5.1 Public Synthetic Workloads (`100 MHz` Synthetic Sim Ref, `p4_c4`, `outstanding <= 3`)
 
 | Workload | `v1.0 FCFS` / `v2-off` Cyc (`GB/s`) | `v1.0 FR-FCFS` / `v2-off` Cyc (`GB/s`) | `v2.0` Cyc (`GB/s`) | `v2.0` vs `v1.0 FR` | Notes |
 | :--- | :---: | :---: | :---: | :---: | :--- |
@@ -133,7 +210,7 @@ Views 1, 6 and 7 use the final GDSII (`09cbfcf17f5a...`). Views 2–5 use the Op
 
 *(Note: All 7 `G4` workloads are in [`g4_phase0_v1_v2_comparison.md`](reports/dv/g4_phase0_v1_v2_comparison.md); overlapping `W2R_FWD` speedup is isolated in [`g6_g3d_ab_comparison.md`](reports/dv/g6_g3d_ab_comparison.md).)*
 
-### 4.2 Hard Macro Sign-Off (`v1.0` vs Latest `v2.0` on Sky130A `20.0 MHz / 50.0 ns`)
+### 5.2 Hard Macro Sign-Off (`v1.0` vs Latest `v2.0` on Sky130A `20.0 MHz / 50.0 ns`)
 
 | Metric | `v1.0` Hard Macro (`d81d00a`, `r9_ant0`) | Latest `v2.0` Hard Macro (`4b56a4c`, `g6_v2_p4c4_20mhz_drv0`) |
 | :--- | :---: | :---: |
@@ -151,7 +228,7 @@ Views 1, 6 and 7 use the final GDSII (`09cbfcf17f5a...`). Views 2–5 use the Op
 
 ---
 
-## 5. Three Real Engineering Bug Case Studies
+## 6. Three Real Engineering Bug Case Studies
 
 1. **`G3b` Write-Drain Oscillation Starvation (`988 → 36 CK` & `1,263 → 23 CK`):**
    When `wr_drain_q` exited via `drain_wr_cnt_q >= cfg_wr_drain_cap` or `<= cfg_wr_lo_wm` while `has_elig_rd == 1`, `rd_turn_q` was only set on one exit branch. Newly arriving writes every `10 CK` re-entered `wr_drain_q` and endlessly reloaded `tWTR = 30 CK`. Setting `rd_turn_q <= 1` on **all 4 exit branches** whenever `has_elig_rd == 1` — paired with the `hi=1` write-drain watermark and holdoff mechanism (spec §261–274) vs `hi=0, holdoff=0` baseline — cut worst-case read starvation `27.4×` (`988 → 36 CK`) and write starvation `54.9×` (`1,263 → 23 CK`).
@@ -162,21 +239,23 @@ Views 1, 6 and 7 use the final GDSII (`09cbfcf17f5a...`). Views 2–5 use the Op
 
 ---
 
-## 6. Clean-Checkout Reproduce Commands
+## 7. Clean-Checkout Reproduce Commands
 
-### 6.1 Local / VM Clean-Checkout DV & Public Workloads (No `.tar.gz` or VM-only Paths Required)
+### 7.1 Local / VM Clean-Checkout DV & Public Workloads (No `.tar.gz` or VM-only Paths Required)
 *(Note: On Windows with `core.autocrlf=true`, export shell scripts to Linux with `git -c core.autocrlf=false archive` so LF line endings are preserved.)*
 ```bash
-# From a clean git checkout (requires Verilator, Icarus Verilog, Yosys, SymbiYosys, Cocotb):
+# From a clean git checkout with full history (needs Verilator, Icarus Verilog, Yosys, SymbiYosys, Cocotb; DV render needs Python3 Pillow + DejaVu, e.g. /usr/bin/python3):
 make -j1 -C dv/unit -f Makefile.g3d POOL_LINES=4 CQ_DEPTH=4          # G3d W2R Forwarding + A/B (7/7 PASS)
 make -j1 -C dv/unit -f Makefile.g4  POOL_LINES=4 CQ_DEPTH=4          # G4 7 Public Workloads on v2.0 (PASS)
 make -j1 -C dv/unit -f Makefile.axi_fairness POOL_LINES=4 CQ_DEPTH=4 # AXI AW/AR admission fairness (4/4 PASS)
 bash scripts/run_g4_verify.sh                                   # Full G4: Lint, Yosys, 4/4 Formal, 51/51 Cocotb, 5/5 Mutation, Workloads
 python3 scripts/gen_g4_critical_bins.py                         # Regenerate G4 21/21 + 2/2 critical bins matrix
 python3 scripts/pack_g4_uvm_compact.py                          # Build compact 2-file Questa UVM bundle (<100 KB each)
+bash scripts/gen_dv_traces.sh                                   # Regenerate 7 simulation VCDs (incl. a81223d) + 2 SBY formal cover VCDs
+TRACES_DIR=/tmp/dv_gallery_scratch/traces FORMAL_DIR=/tmp/dv_gallery_scratch/formal /usr/bin/python3 scripts/render_g6_dv_views.py
 ```
 
-### 6.2 Full `v2.0` OpenLane `2.3.10` RTL-to-GDSII + LEC + GLS Chain (EDA VM w/ Docker + Sky130A)
+### 7.2 Full `v2.0` OpenLane `2.3.10` RTL-to-GDSII + LEC + GLS Chain (EDA VM w/ Docker + Sky130A)
 ```bash
 # Latest G5-Rerun flow (RTL 4b56a4c, RUNS_HOST=$HOME/lpddr4_runs/g6_v2_gds):
 # 1) Baseline OpenLane 2.3.10 P&R (g6_v2_p4c4_20mhz)
@@ -197,7 +276,7 @@ RUNS_HOST=$HOME/lpddr4_runs/g6_v2_gds RUN_TAG=g6_v2_p4c4_20mhz_drv0 \
 
 ---
 
-## 7. Evidence & Gate Audit Index
+## 8. Evidence & Gate Audit Index
 
 | Gate | Scope | Local Commit SHA | Codex Audit Report | Key Evidence |
 | :-: | :--- | :---: | :--- | :--- |
