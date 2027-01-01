@@ -11,6 +11,7 @@ Outputs (under docs/images/):
 """
 from __future__ import annotations
 
+import argparse
 import pathlib
 from typing import List, Tuple
 from PIL import Image, ImageDraw, ImageFont
@@ -133,6 +134,91 @@ def draw_arrow(
         d.text((mx, my), label, fill=col, font=fonts["lbl"])
 
 
+def draw_dff(
+    d: ImageDraw.ImageDraw,
+    x0: int,
+    y0: int,
+    x1: int,
+    y1: int,
+    name: str,
+    sub: str,
+    col: Tuple[int, int, int],
+    fonts: dict,
+):
+    """Draw a D-Flip-Flop / Register symbol with a clock triangle."""
+    d.rectangle([x0, y0, x1, y1], fill=CARD_BG, outline=col, width=2)
+    d.rectangle([x0, y0, x1, y0 + 28], fill=(col[0] // 4, col[1] // 4, col[2] // 4))
+    d.line([(x0, y0 + 28), (x1, y0 + 28)], fill=col, width=1)
+    d.text((x0 + 10, y0 + 5), f"REG: {name}", fill=TXT_HI, font=fonts["b"])
+    cy = y0 + 36
+    for ln in sub.splitlines():
+        d.text((x0 + 10, cy), ln, fill=TXT_MID, font=fonts["r"])
+        cy += 22
+    clk_y = y1 - 14
+    d.polygon([(x0, clk_y - 7), (x0 + 11, clk_y), (x0, clk_y + 7)], outline=col, fill=(col[0] // 3, col[1] // 3, col[2] // 3))
+
+
+def draw_mux(
+    d: ImageDraw.ImageDraw,
+    x0: int,
+    y0: int,
+    x1: int,
+    y1: int,
+    label: str,
+    col: Tuple[int, int, int],
+    fonts: dict,
+):
+    """Draw a trapezoid Mux symbol (wider on left inputs, narrower on right output)."""
+    inset = max(14, (y1 - y0) // 6)
+    pts = [(x0, y0), (x1, y0 + inset), (x1, y1 - inset), (x0, y1)]
+    d.polygon(pts, fill=(col[0] // 4, col[1] // 4, col[2] // 4), outline=col)
+    d.line(pts + [pts[0]], fill=col, width=2)
+    lines = label.splitlines()
+    ty = (y0 + y1) // 2 - len(lines) * 10
+    for ln in lines:
+        d.text((x0 + 14, ty), ln, fill=TXT_HI, font=fonts["b"])
+        ty += 22
+
+
+def draw_fifo(
+    d: ImageDraw.ImageDraw,
+    x0: int,
+    y0: int,
+    x1: int,
+    y1: int,
+    title: str,
+    slots: List[str],
+    col: Tuple[int, int, int],
+    fonts: dict,
+):
+    """Draw a segmented FIFO / Queue / Timer bank block."""
+    d.rectangle([x0, y0, x1, y1], fill=CARD_BG, outline=col, width=2)
+    d.rectangle([x0, y0, x1, y0 + 30], fill=(col[0] // 4, col[1] // 4, col[2] // 4))
+    d.line([(x0, y0 + 30), (x1, y0 + 30)], fill=col, width=1)
+    d.text((x0 + 10, y0 + 6), title, fill=TXT_HI, font=fonts["b"])
+    n = len(slots)
+    sh = (y1 - (y0 + 32)) / max(n, 1)
+    for i, s in enumerate(slots):
+        sy = int(y0 + 32 + i * sh)
+        if i > 0:
+            d.line([(x0 + 4, sy), (x1 - 4, sy)], fill=BORDER, width=1)
+        d.text((x0 + 10, sy + max(4, int(sh // 2) - 9)), s, fill=TXT_MID, font=fonts["m"])
+
+
+def draw_wire(d: ImageDraw.ImageDraw, pts: List[Tuple[int, int]], col: Tuple[int, int, int], arrow_end: bool = True):
+    for i in range(len(pts) - 1):
+        d.line([pts[i], pts[i + 1]], fill=col, width=3)
+    if arrow_end and len(pts) >= 2:
+        x0, y0 = pts[-2]
+        x1, y1 = pts[-1]
+        if abs(x1 - x0) >= abs(y1 - y0):
+            sgn = 1 if x1 > x0 else -1
+            d.polygon([(x1, y1), (x1 - 10 * sgn, y1 - 6), (x1 - 10 * sgn, y1 + 6)], fill=col)
+        else:
+            sgn = 1 if y1 > y0 else -1
+            d.polygon([(x1, y1), (x1 - 6, y1 - 10 * sgn), (x1 + 6, y1 - 10 * sgn)], fill=col)
+
+
 # ---------------------------------------------------------------------------
 # 1. Top-Level Architecture (rtl/lpddr4_mc_top.v)
 # ---------------------------------------------------------------------------
@@ -245,86 +331,84 @@ def render_rtl05(fonts: dict):
     im, d, top, bot = make_frame(
         W, H,
         "5. AXI4 Admission Arbitration & Anti-Starvation (lpddr4_axi_v1_if)",
-        "Combinational Ready from Registered Turn (arb_prefer_ar_q) + Credit + Dual Retire",
-        "Source: rtl/lpddr4_axi_v1_if.v (4b56a4c fix) | Eliminates pool-full starvation (max_gap = 1 eligible opp)",
+        "Combinational READY from Registered Turn (arb_prefer_ar_q) + Credit + Dual Retire",
+        "Source: rtl/lpddr4_axi_v1_if.v (4b56a4c fix) | Holds turn across pool_has_free == 0 stalls (max_gap = 1 opp)",
         fonts,
     )
 
-    draw_box(d, 28, top + 12, 440, 385, "AXI4 Write Request (AW)", [
-        "Contract (cfg_locked == 1):",
-        "  AWLEN == 7 (8 beats), AWSIZE == 3 (8B)",
-        "  AWBURST == INCR, AWADDR[5:0] == 0",
-        "  AWADDR[31:30] == 0",
-        "",
-        "Credit & FIFO Eligibility:",
-        "  aw_can_accept = (aw_w_cnt < 4) &",
-        "                  (berr_cnt < 4) & pool_has_free",
-    ], CYAN, fonts)
+    # Left: AW & AR Credit/FIFO Eligibility + Contract + Before/After
+    draw_box(d, 28, top + 12, 370, 275, "AW Credit & Contract", [
+        "aw_can = (aw_w_cnt < 4) &",
+        "         (berr_cnt < 4) & pool_has_free",
+        "Allocation checks on handshake",
+        "  AWLEN==7, AWSIZE==3, INCR",
+        "  Locked, aligned, address < 1 GiB",
+    ], CYAN, fonts, lh=25)
 
-    draw_box(d, 28, 435, 440, 795, "AXI4 Read Request (AR)", [
-        "Contract (cfg_locked == 1):",
-        "  ARLEN == 7 (8 beats), ARSIZE == 3 (8B)",
-        "  ARBURST == INCR, ARADDR[5:0] == 0",
-        "  ARADDR[31:30] == 0",
-        "",
-        "Credit & FIFO Eligibility:",
-        "  ar_can_accept = (rerr_cnt < 4) &",
-        "                  pool_has_free",
-    ], BLUE, fonts)
+    draw_box(d, 28, 310, 370, 540, "AR Credit & Contract", [
+        "ar_can = (rerr_cnt < 4) & pool_has_free",
+        "Allocation checks on handshake",
+        "  ARLEN==7, ARSIZE==3, INCR",
+        "  Locked, aligned, address < 1 GiB",
+    ], BLUE, fonts, lh=25)
 
-    draw_box(d, 540, top + 12, 1020, 415, "Turn Arbiter (arb_prefer_ar_q)", [
-        "Combinational Ready from Reg Turn + Credit:",
-        "  s_axi_awready = !arb_prefer_ar_q & aw_can_accept",
-        "  s_axi_arready =  arb_prefer_ar_q & ar_can_accept",
-        "  No combinational VALID to READY path",
-        "",
-        "Anti-Starvation Turn Update (4b56a4c):",
-        "  Update on aw_fire / ar_fire, OR flip only",
-        "  when (aw_can_accept || ar_can_accept) is true.",
-        "!Holds turn across pool_has_free == 0 stalls!",
-    ], EMERALD, fonts)
-
-    draw_box(d, 540, 455, 1020, 795, "Single Alloc & Dual Retire Ports", [
-        "alloc_fire = aw_alloc_fire || ar_alloc_fire",
-        "(Strictly <= 1 pool allocation per cycle)",
-        "",
-        "Dual Independent Retire Handshakes:",
-        "  free_wr_fire (B) & free_rd_fire (RLAST)",
-        "  can retire on the exact same clock edge!",
-        "",
-        "Bounded 1:1 Good vs SLVERR Turn:",
-        "  b_prefer_good_q, r_prefer_good_q",
-    ], PURPLE, fonts)
-
-    draw_box(d, 1080, top + 12, 1452, 385, "Before Fix (a81223d)", [
-        "arb_prefer_ar_q toggled every",
-        "cycle even when pool was full.",
-        "",
-        "Under periodic RREADY=1,0,1,0...",
-        "freed slots aligned with AR turn:",
-        "  0 AW / 1189 AR admitted.",
-        "",
-        "!Fixed (4b56a4c): 138 AW / 138 AR",
-        "!Maximum gap of one eligible opportunity",
+    draw_box(d, 28, 575, 370, 795, "Periodic RREADY test", [
+        "a81223d: turn toggled when full",
+        "!0 AW / 1189 AR admitted",
+        "4b56a4c: 138 AW / 138 AR (gap<=1)",
     ], ROSE, fonts)
 
-    draw_box(d, 1080, 435, 1452, 795, "Same-ID Error Bitmaps", [
-        "BERR / RERR FIFOs (depth 4):",
-        "Handle LEN != 7 SLVERR bursts",
-        "without allocating pool slots.",
-        "",
-        "Live-entry dependency bitmaps:",
-        "  berr_wait_pool / pool_wait_berr",
-        "  rerr_wait_pool / pool_wait_rerr",
-        "Preserve strict same-ID ordering.",
+    # Center-Left: Combo READY AND-gates + Registered Turn DFF + Next-Turn Mux
+    draw_box(d, 440, top + 12, 790, 214, "Combinational READY", [
+        "awready = !arb_prefer_ar_q & aw_can",
+        "arready =  arb_prefer_ar_q & ar_can",
+        "Burst checks only affect allocation",
+    ], TEAL, fonts, lh=25)
+
+    draw_dff(d, 440, 250, 790, 395, "arb_prefer_ar_q", "0 = AW turn, 1 = AR turn\nHold when !aw_can & !ar_can", EMERALD, fonts)
+
+    draw_mux(d, 440, 445, 790, 595, "Next turn (4b56a4c)\n  aw_fire->1 | ar_fire->0\n  else flip if aw_can || ar_can", AMBER, fonts)
+
+    draw_dff(d, 440, 645, 790, 795, "b/r_prefer_good_q", "Bounded 1:1 Good vs SLVERR\nresponse launch turn", PURPLE, fonts)
+
+    # Center-Right: Alloc Mux & Dual Retire
+    draw_mux(d, 870, 130, 1060, 340, "Allocate on\nvalid contract\n+ handshake", EMERALD, fonts)
+    draw_fifo(d, 860, 410, 1085, 595, "Dual Retire (Normal)", [
+        "B fire -> free_wr",
+        "R fire + LAST -> free_rd",
+        "Both may fire together",
+    ], PURPLE, fonts)
+
+    # Right: Pool + BERR/RERR FIFOs & Bitmaps
+    draw_box(d, 1150, 120, 1452, 365, "lpddr4_data_pool", [
+        "alloc_fire, alloc_is_wr",
+        "alloc_slot, pool_has_free",
+        "free_wr_slot + free_rd_slot",
+    ], EMERALD, fonts)
+
+    draw_fifo(d, 1150, 410, 1452, 795, "BERR / RERR (SLVERR)", [
+        "berr_id[0:3] + berr_wait_pool",
+        "rerr_id[0:3] + rerr_wait_pool",
+        "pool_wait_berr / pool_wait_rerr",
+        "Same-ID dependencies",
     ], AMBER, fonts)
 
-    draw_arrow(d, 440, 210, 540, 210, CYAN, fonts, "aw_can_accept", -46, -20)
-    d.line([(440,610), (490,610)], fill=BLUE, width=3)
-    d.line([(490, 610), (490, 330)], fill=BLUE, width=3)
-    draw_arrow(d, 490, 330, 540, 330, BLUE, fonts, "ar_can_accept", -72, -22)
-    draw_arrow(d, 780, 415, 780, 455, EMERALD, fonts, "alloc_fire", 10, -8)
-    draw_arrow(d, 1020, 615, 1080, 615, AMBER, fonts, "err", -10, -20)
+    # Wires
+    draw_wire(d, [(370, 145), (440, 145)], CYAN)
+    draw_wire(d, [(370, 415), (405, 415), (405, 175), (440, 175)], BLUE)
+    draw_wire(d, [(615, 250), (615, 214)], EMERALD)
+    d.text((624, 224), "turn", fill=EMERALD, font=fonts["lbl"])
+    draw_wire(d, [(615, 445), (615, 390)], AMBER)
+    draw_wire(d, [(790, 130), (830, 130), (830, 185), (870, 185)], CYAN)
+    d.text((796, 108), "aw_alloc", fill=CYAN, font=fonts["lbl"])
+    draw_wire(d, [(790, 165), (815, 165), (815, 285), (870, 285)], BLUE)
+    d.text((796, 292), "ar_alloc", fill=BLUE, font=fonts["lbl"])
+    draw_wire(d, [(1060, 235), (1150, 235)], EMERALD)
+    d.text((1068, 213), "alloc", fill=EMERALD, font=fonts["lbl"])
+    draw_wire(d, [(1085, 470), (1118, 470), (1118, 310), (1150, 310)], PURPLE)
+    d.text((1062, 288), "dual free", fill=PURPLE, font=fonts["lbl"])
+    draw_wire(d, [(1085, 530), (1150, 530)], AMBER)
+    draw_wire(d, [(790, 720), (1150, 720)], PURPLE)
 
     im.save(OUT_DIR / "rtl_05_axi_arbitration.png", optimize=True)
 
@@ -336,69 +420,68 @@ def render_rtl06(fonts: dict):
     W, H = 1480, 880
     im, d, top, bot = make_frame(
         W, H,
-        "6. Shared Data Pool (4 Slots), Global Hazards & 8 Bank Queues",
-        "lpddr4_data_pool (POOL_LINES=4 x 64B) + lpddr4_bank_queue (8 banks x CQ_DEPTH=4)",
-        "Source: rtl/lpddr4_data_pool.v & rtl/lpddr4_bank_queue.v | Reserve-on-ACCEPT with single-delta used_cnt",
+        "6. Shared Data Pool (4 Slots), Hazards & 8 Bank Queues",
+        "lpddr4_data_pool (4 x 64B) -> Age Matrix & Hazard Check -> Ready Enqueue -> lpddr4_bank_queue (8 x 4)",
+        "Source: rtl/lpddr4_data_pool.v & rtl/lpddr4_bank_queue.v | Reserve-on-ACCEPT, no payload copy",
         fonts,
     )
 
-    # Left: 4 Pool Slots + Credit/Age
-    d.rectangle([24, top + 6, 540, 531], fill=PANEL_BG, outline=EMERALD, width=2)
-    d.text((38, top + 14), "Shared Data Pool: 4 Slots x 64 B", fill=EMERALD, font=fonts["h2"])
-    sy = top + 46
-    for idx in range(4):
-        draw_box(d, 38, sy, 526, sy + 96, f"Slot {idx}: id[3:0], bank, row, col", [
-            "valid | is_wr | wdata_ready | enq | iss | done",
-            "512-bit data (8x64b) + 64-bit byte wstrb",
-        ], CYAN if idx < 2 else TEAL, fonts, lh=24)
-        sy += 98
+    # Left: Pool Slots + Credit Counter + Age Matrix
+    draw_fifo(d, 24, top + 6, 460, 395, "4 Pool Slots (64B each)", [
+        "Slot 0: flags + 512b data + 64b strb",
+        "Slot 1: flags + 512b data + 64b strb",
+        "Slot 2: flags + 512b data + 64b strb",
+        "Slot 3: flags + 512b data + 64b strb",
+    ], EMERALD, fonts)
 
-    draw_box(d, 24, 545, 540, bot - 6, "Credit Counter & 4x4 Age Matrix", [
-        "Single-delta used_cnt (0..4):",
-        "  +alloc_fire - free_wr_fire - free_rd_fire",
-        "age_q[hj][hi] == 1: slot hj older than hi",
-        "!One allocation and two releases can coincide.",
-    ], AMBER, fonts, lh=26)
+    draw_dff(d, 24, 425, 460, 565, "used_cnt [2:0]", "+alloc_fire - free_wr - free_rd\npool_has_free = (used_cnt < 4)", AMBER, fonts)
+    draw_dff(d, 24, 595, 460, bot - 6, "4x4 age_q[hj][hi]", "1 = slot hj strictly older than hi\nSet on alloc, cleared on retire", CYAN, fonts)
 
-    # Center: Hazard Checker, Enqueue Gate, Response Selectors
-    draw_box(d, 590, top + 6, 1040, 395, "Global Hazard Block (slot_hazard_blk)", [
-        "For older slot hj (age_q[hj][hi] & !done[hj]):",
-        "",
-        "1) Same 64B line & (is_wr[hi] || is_wr[hj]):",
-        "   Blocks RAW, WAR, and WAW hazards",
-        "",
-        "2) Same AXI ID & same direction:",
-        "   Preserves strict AXI same-ID ordering",
-        "",
+    # Center: Hazard Checker, Ready Enqueue Gate, Response Muxes
+    draw_box(d, 540, top + 6, 980, 355, "Global Hazard Block (slot_hazard_blk)", [
+        "Older hj (age_q[hj][hi] & !done[hj]):",
+        "  1) Same line + WR -> RAW / WAR / WAW",
+        "  2) Same AXI ID + dir -> AXI order",
         "!An AW awaiting W data still counts.",
-    ], ROSE, fonts, lh=25)
+    ], ROSE, fonts)
 
-    draw_box(d, 590, 425, 1040, 640, "Ready-Transaction Enqueue Gate", [
-        "Enqueues into bank_queue ONLY when:",
-        "  valid & !enqueued & !done &",
-        "  (WR with wdata_ready=1, OR non-fwd RD)",
-        "!An AW awaiting W data uses no queue entry.",
-    ], EMERALD, fonts, lh=25)
+    draw_box(d, 540, 395, 980, 610, "Enqueue Arb (enq_fire in mc_top)", [
+        "Valid, not queued, issued or done",
+        "No hazard, target bank has room",
+        "Read or complete write, no forwarding",
+        "Pick the oldest eligible slot using age_q",
+    ], EMERALD, fonts)
 
-    draw_box(d, 590, 670, 1040, bot - 6, "Oldest B / R Response Selectors", [
-        "Selects oldest done WR (b_rsp) and oldest",
-        "done RD (r_rsp) via age_q -> axi_v1_if.",
-    ], BLUE, fonts, lh=25)
+    draw_mux(d, 540, 650, 980, bot - 6, "Oldest B / R Selector (age_q)\n  done & is_wr -> b_rsp\n  done & !is_wr -> r_rsp", BLUE, fonts)
 
-    # Right: 8 Bank Metadata Queues
-    d.rectangle([1090, top + 6, W - 24, bot - 6], fill=PANEL_BG, outline=PURPLE, width=2)
-    d.text((1106, top + 14), "lpddr4_bank_queue (8 x 4)", fill=PURPLE, font=fonts["h2"])
-    d.text((1106, top + 40), "2-bit slot indices (no payload copy)", fill=TXT_MID, font=fonts["lbl"])
-    by = top + 64
-    for b in range(8):
-        draw_box(d, 1106, by, W - 40, by + 76, f"Bank {b}: bq_valid[{b}][3:0]", [
-            "4x 2b slots | FIFO shift on cas_deq",
-        ], PURPLE if b % 2 == 0 else BLUE, fonts, lh=22)
-        by += 84
+    # Right: 8 Bank Queues (visual 8x4 grid)
+    draw_fifo(d, 1060, top + 6, W - 24, 655, "lpddr4_bank_queue (8 Banks x 4)", [
+        "Bank 0: [ s ] [ s ] [ s ] [ s ]  (2b slot IDs)",
+        "Bank 1: [ s ] [ s ] [ s ] [ s ]",
+        "Bank 2: [ s ] [ s ] [ s ] [ s ]",
+        "Bank 3: [ s ] [ s ] [ s ] [ s ]",
+        "Bank 4: [ s ] [ s ] [ s ] [ s ]",
+        "Bank 5: [ s ] [ s ] [ s ] [ s ]",
+        "Bank 6: [ s ] [ s ] [ s ] [ s ]",
+        "Bank 7: [ s ] [ s ] [ s ] [ s ]",
+    ], PURPLE, fonts)
 
-    draw_arrow(d, 540, 260, 590, 260, ROSE, fonts, "meta", -18, -20)
-    draw_arrow(d, 540, 505, 590, 505, EMERALD, fonts, "elig", -16, -20)
-    draw_arrow(d, 1040, 530, 1090, 530, PURPLE, fonts, "enq", -14, -20)
+    draw_box(d, 1060, 680, W - 24, bot - 6, "Queue Feedback", [
+        "cas_deq_fire -> dequeue & compact",
+        "bq_valid / bq_slot -> scheduler",
+    ], BLUE, fonts, lh=24)
+
+    # Wires (removed wrong used_cnt->enq and enq->B/R; added age_q->Oldest B/R)
+    draw_wire(d, [(460, 210), (540, 210)], ROSE)
+    d.text((468, 186), "meta", fill=ROSE, font=fonts["lbl"])
+    draw_wire(d, [(460, 690), (500, 690), (500, 280), (540, 280)], CYAN)
+    draw_wire(d, [(500, 500), (540, 500)], CYAN)
+    draw_wire(d, [(460, 740), (540, 740)], CYAN)
+    d.text((464, 718), "age_q", fill=CYAN, font=fonts["lbl"])
+    draw_wire(d, [(760, 355), (760, 395)], ROSE)
+    d.text((770, 366), "hazard_blk", fill=ROSE, font=fonts["lbl"])
+    draw_wire(d, [(980, 500), (1060, 500)], PURPLE)
+    d.text((986, 476), "enq_fire", fill=PURPLE, font=fonts["lbl"])
 
     im.save(OUT_DIR / "rtl_06_data_pool.png", optimize=True)
 
@@ -410,73 +493,61 @@ def render_rtl07(fonts: dict):
     W, H = 1480, 860
     im, d, top, bot = make_frame(
         W, H,
-        "7. Multi-Bank Scheduler: Priority, FCFS / FR-FCFS, hit_cap & Write-Drain",
-        "lpddr4_scheduler: Strict Priority Tree + Intra-Bank hit_cap Fairness + 8-Bank Round-Robin",
-        "Source: rtl/lpddr4_scheduler.v | Registered cmd_fire drives the DFI interface and timing guard",
+        "7. Multi-Bank Scheduler Logic Flow (lpddr4_scheduler)",
+        "Bank Candidate Gen -> FR-FCFS/FCFS + hit_cap + Write-Drain -> Priority Mux -> cmd_fire REG",
+        "Source: rtl/lpddr4_scheduler.v | hit_cap limits row-hit bypass of same-bank miss | rr_ptr_q updates on RD/WR/ACT/PRE",
         fonts,
     )
 
-    d.rectangle([24, top + 8, W - 24, 252], fill=PANEL_BG, outline=BLUE, width=2)
-    d.text((40, top + 16), "Command priority when the issue register is free", fill=BLUE, font=fonts["h2"])
-    stages = [
-        ("1. Init PREA", ["init_req_prea"], ROSE),
-        ("2. Refresh", ["REFab / PREA", "REFpb / PRE_pb"], ROSE),
-        ("3. CAS (RD/WR)", ["Row-hit + Timing", "& DFI room OK"], EMERALD),
-        ("4. ACT", ["Row closed +", "not quiesced & can_act"], CYAN),
-        ("5. PRE", ["Miss conflict or", "Idle timeout T"], AMBER),
-    ]
-    sx = 40
-    for idx, (st, desc, col) in enumerate(stages):
-        draw_box(d, sx, top + 52, sx + 248, 234, st, desc, col, fonts, lh=24)
-        if idx < len(stages) - 1:
-            draw_arrow(d, sx + 248, 182, sx + 280, 182, TXT_HI, fonts)
-        sx += 280
+    # Left: Per-Bank Candidate Gen + RR Ptr + Idle Timeout
+    draw_box(d, 24, top + 8, 440, 325, "Per-Bank Candidate Gen [0:7]", [
+        "Oldest unblocked + row-hit scan.",
+        "hit_cap limits row-hit bypass of",
+        "same-bank miss when >= cfg_hit_cap",
+        "(cfg_hit_cap == 0 disables cap).",
+    ], CYAN, fonts)
 
-    draw_box(d, 24, 272, 488, bot - 6, "FCFS vs FR-FCFS + hit_cap + RR", [
-        "FCFS (cfg_sched_frfcfs == 0):",
-        "  Global oldest eligible txn via age_q.",
-        "",
-        "FR-FCFS (cfg_sched_frfcfs == 1):",
-        "  1) Prioritize open row-hit CAS",
-        "  2) A nonzero hit cap limits bypass of",
-        "     an older row miss in the same bank.",
-        "  3) 8-bank RR scan from rr_ptr_q",
-        "     Next bank after RD, WR, ACT or PRE",
-        "",
-        "!Pre-ACT classification once per txn:",
-        "!perf_ev_row_hit / miss / empty",
-    ], CYAN, fonts, lh=26)
+    draw_dff(d, 24, 355, 440, 505, "rr_ptr_q [2:0]", "8-bank RR pointer; updates to\nwin_bank + 1 on RD/WR/ACT/PRE", BLUE, fonts)
 
-    draw_box(d, 514, 272, 966, bot - 6, "G3a   Idle-row precharge timeout T", [
-        "Enabled when ROW_POLICY_TIMEOUT & T > 0",
-        "Effective threshold = max(T - 2, 0)",
-        "",
-        "Per-bank idle_cnt_q[0:7]:",
-        "  - Resets when closed, on ACT, or on CAS",
-        "  - Counts while bank open & idle",
-        "",
-        "Issues Idle PRE when:",
-        "  idle_cnt_q[b] >= thresh & can_pre[b]",
-        "  No refresh block or ready hit on bank b",
-        "",
-        "!Demand requests take priority.",
-        "Emits perf_ev_idle_pre pulse.",
-    ], AMBER, fonts, lh=26)
+    draw_box(d, 24, 535, 440, bot - 6, "G3a: Idle Timeout T [0:7]", [
+        "idle_cnt_q[b] counts open idle bank.",
+        "PRE if >= max(T-2,0) & can_pre[b]",
+        "(No ref block or ready hit)",
+    ], AMBER, fonts)
 
-    draw_box(d, 992, 272, W - 24, bot - 6, "G3b   Write draining and fairness", [
-        "Drain entry under FR-FCFS",
-        "  A ready write waits and the read turn ends.",
-        "  Enter at the high watermark or when",
-        "  the reads-since-write counter reaches its cap.",
-        "",
-        "While wr_drain_q == 1 & !rd_turn_q:",
-        "  Prefer eligible WR over RD.",
-        "",
-        "Exit on no ready write, rescue completion,",
-        "low watermark or a capped write batch.",
-        "An eligible read then gets its turn.",
-        "Idle drain lets a lone write skip the hold.",
-    ], PURPLE, fonts, lh=26)
+    # Center: Write-Drain FSM + Mode Mux + Classification
+    draw_box(d, 510, top + 8, 930, 355, "G3b: Write-Drain FSM (wr_drain_q)", [
+        "Entry with a ready write and rd_turn_done",
+        "  post_ready_wr_cnt >= cfg_wr_hi_wm",
+        "  (if enabled), OR",
+        "  nxt_rd_since_wr >= eff_starve_cap.",
+        "Separate: cfg_idle_drain_en (no RD).",
+    ], PURPLE, fonts, lh=24)
+
+    draw_mux(d, 510, 395, 930, 580, "Mode Mux: FR-FCFS vs FCFS\n  prefer_wr = wr_drain_q &&\n  has_elig_wr && dfi_wr_fifo_room", BLUE, fonts)
+
+    draw_box(d, 510, 615, 930, bot - 6, "Pre-ACT Classification (once/txn)", [
+        "perf_ev_row_hit / miss / empty",
+    ], TEAL, fonts)
+
+    # Right: Priority Mux Tree -> cmd_fire DFF
+    draw_mux(d, 1010, top + 40, 1210, 600, "Priority\nMux\n\n1. Init\n2. REF\n3. CAS\n4. ACT\n5. PRE", EMERALD, fonts)
+
+    draw_dff(d, 1260, 220, 1456, 430, "cmd_fire", "cmd_type[2:0]\ncmd_bank, row, col\ncas_deq_fire", EMERALD, fonts)
+
+    draw_box(d, 1010, 635, 1456, bot - 6, "Downstream Targets", [
+        "-> lpddr4_dfi_v1_if (DFI-style)",
+        "-> timing_guard & refresh_ctrl",
+    ], BLUE, fonts, lh=26)
+
+    # Wires
+    draw_wire(d, [(440, 190), (475, 190), (475, 440), (510, 440)], CYAN)
+    draw_wire(d, [(440, 430), (490, 430), (490, 495), (510, 495)], BLUE)
+    draw_wire(d, [(440, 600), (965, 600), (965, 520), (1010, 520)], AMBER)
+    draw_wire(d, [(720, 355), (720, 395)], PURPLE)
+    draw_wire(d, [(930, 485), (1010, 485)], BLUE)
+    draw_wire(d, [(1210, 320), (1260, 320)], EMERALD)
+    draw_wire(d, [(1358, 430), (1358, 635)], EMERALD)
 
     im.save(OUT_DIR / "rtl_07_scheduler.png", optimize=True)
 
@@ -488,61 +559,71 @@ def render_rtl08(fonts: dict):
     W, H = 1480, 860
     im, d, top, bot = make_frame(
         W, H,
-        "8. Refresh Controller (REFab / REFpb) & Multi-Bank Timing Guard",
-        "lpddr4_refresh_ctrl (Hard-Deadline Arb) + lpddr4_timing_guard (10-bit / 12-bit Timers)",
-        "Source: rtl/lpddr4_refresh_ctrl.v, lpddr4_timing_guard.v, lpddr4_apb_csr.v | Shared cmd_fire from scheduler",
+        "8. Refresh Controller & Multi-Bank Timing Guard",
+        "Shared cmd_fire from Scheduler -> Independent Timing Counters & Refresh Deadline Arbiter",
+        "Source: rtl/lpddr4_refresh_ctrl.v, lpddr4_timing_guard.v, lpddr4_apb_csr.v",
         fonts,
     )
 
-    draw_box(d, 24, top + 8, 670, 445, "lpddr4_refresh_ctrl: REFab vs REFpb", [
-        "Early Quiesce Margin (protects open bursts):",
-        "  max(tRAS, WL+8+tWR, RL+8+tRTP) + tRP + guard",
-        "",
-        "Mode 0: REFab (cfg_ref_mode_pb == 0):",
-        "  Quiesce all banks, PREA if open, then REFab",
-        "  Reloads ref_timer_q with cfg_trefi - 1",
-        "",
-        "Mode 1: REFpb (cfg_ref_mode_pb == 1, G3c):",
-        "  Round-robin target bank 0 -> 1 -> ... -> 7",
-        "  Period tREFIpb = floor(cfg_trefi / 8)",
-        "!Other banks can issue timing-legal commands.",
-    ], ROSE, fonts, lh=26)
+    # Top Center Source: Scheduler cmd_fire DFF
+    draw_dff(d, 540, top + 6, 940, top + 108, "Scheduler cmd_fire", "cmd_type and cmd_bank", BLUE, fonts)
 
-    draw_box(d, 24, 475, 670, bot - 6, "Pre-Lock Anti-Livelock Checks (apb_csr)", [
-        "1) REFab min_trefi_17 = rf_quiesce_margin +",
-        "                        rf_cas_wait + 1",
-        "   (Covers tRFCab/tRC/tFAW/tRRD + tRCD/R2W/W2R)",
-        "",
-        "2) REFpb min_pb_period_17 = pb_qmargin_16 +",
-        "                            max(max(tRFCpb,2)+2, tRRD)",
-        "!An invalid period prevents configuration lock.",
+    # Left: Refresh Controller
+    draw_dff(d, 28, 225, 420, 365, "ref_timer_q [15:0]", "Reload cfg_trefi-1 (REFab)\nor floor(tREFI/8)-1 (REFpb)", ROSE, fonts)
+    draw_dff(d, 28, 395, 420, 525, "ref_pb_bank_q [2:0]", "Round-robin 0 -> 1 -> ... -> 7\non each REFpb fire (G3c)", PURPLE, fonts)
+
+    draw_box(d, 460, 225, 720, 525, "Refresh Req Arb", [
+        "ref_timer_q <= margin.",
+        "Outputs to scheduler:",
+        "  ref_quiesce_mask",
+        "  ref_req_prea/refab",
+        "  ref_req_pre_pb/refpb",
+    ], ROSE, fonts, lh=25)
+
+    draw_box(d, 28, 560, 720, bot - 6, "Pre-Lock Bounds (lpddr4_apb_csr)", [
+        "REFab: cfg_trefi >= min_trefi_17 (quiesce + cas_wait + 1)",
+        "REFpb: floor(tREFI/8) >= min_pb_period_17",
+        "       = pb_qmargin_16 + max(max(tRFCpb,2)+2, tRRD)",
+        "!Unsafe periods prevent configuration lock.",
     ], AMBER, fonts, lh=26)
 
-    draw_box(d, 810, top + 8, W - 24, 485, "lpddr4_timing_guard: Countdown Timers", [
-        "Per-Bank 10-bit Timers [0:7]:",
-        "  tRCD (ACT->CAS), tRAS (ACT->PRE), tRC (ACT->ACT)",
-        "  tRP (PRE->ACT), RL+8+tRTP (RD->PRE), WL+8+tWR (WR->PRE)",
-        "",
-        "Global Timers:",
-        "  t_rr_act (tRRD: ACT/REFPB), faw_q[0:3] (tFAW)",
-        "  tCCD >= 8, eff_r2w >= RL+8-WL, eff_w2r >= WL+8-RL",
-        "  tRFCab (t_ref_busy), tRFCpb (per-bank & global)",
-        "",
-        "!Counters use max(D - 2, 0) for registered issue.",
-    ], BLUE, fonts, lh=26)
+    # Right: Timing Guard
+    draw_fifo(d, 780, 225, 1130, 505, "Per-Bank 10b Timers [0:7]", [
+        "t_act_to_cas (tRCD)",
+        "t_act_to_pre (tRAS)",
+        "t_act_to_act (tRC)",
+        "t_pre_to_act (tRP)",
+        "t_rd_to_pre  (RL+8+tRTP)",
+        "t_wr_to_pre  (WL+8+tWR)",
+    ], BLUE, fonts)
 
-    draw_box(d, 810, 515, W - 24, bot - 6, "Exported Legality & Bank State", [
-        "bank_open[7:0], bank_row_flat, bank_refpb_busy[7:0]",
-        "can_act[7:0], can_pre[7:0], can_rd[7:0], can_wr[7:0]",
-        "can_prea, can_refab, can_refpb[7:0]",
-    ], TEAL, fonts, lh=26)
+    draw_fifo(d, 1150, 225, W - 28, 505, "Global Timers", [
+        "t_rr_act (tRRD: ACT/REFpb)",
+        "faw_q[0:3] (tFAW window)",
+        "t_ccd_rd / wr (>= 8)",
+        "t_r2w / t_w2r",
+        "t_ref_busy (tRFCab)",
+        "t_refpb_bank / glob",
+    ], TEAL, fonts)
 
-    # Note: BOTH modules receive cmd_fire from lpddr4_scheduler; timing_guard -> refresh_ctrl
-    draw_arrow(d, 810, 379, 670, 379, TEAL, fonts, "can_pre /", -36, -24)
-    d.text((702, 384), "bank_open", fill=TEAL, font=fonts["lbl"])
-    d.text((692, 230), "Both receive", fill=BLUE, font=fonts["lbl"])
-    d.text((692, 250), "cmd_fire from", fill=BLUE, font=fonts["lbl"])
-    d.text((692, 270), "scheduler", fill=BLUE, font=fonts["lbl"])
+    draw_box(d, 780, 560, W - 28, bot - 6, "Legality & Bank State Outputs", [
+        "bank_open[7:0], bank_refpb_busy[7:0] -> scheduler & refresh_ctrl",
+        "can_act/pre/rd/wr[7:0], can_prea, can_refab, can_refpb[7:0]",
+        "!Counters load max(D - 2, 0) for registered issue.",
+    ], TEAL, fonts, lh=28)
+
+    # Wires from Scheduler cmd_fire to Refresh Ctrl AND BOTH Per-Bank + Global Timers
+    draw_wire(d, [(540, top + 56), (224, top + 56), (224, 225)], BLUE)
+    draw_wire(d, [(940, top + 56), (1300, top + 56), (1300, 225)], BLUE)
+    draw_wire(d, [(955, top + 56), (955, 225)], BLUE)
+    # Wires from BOTH Per-Bank & Global Timers -> Legality & Bank State Outputs
+    draw_wire(d, [(955, 505), (955, 560)], TEAL)
+    draw_wire(d, [(1300, 505), (1300, 560)], TEAL)
+    draw_wire(d, [(420, 295), (460, 295)], ROSE)
+    draw_wire(d, [(420, 460), (460, 460)], PURPLE)
+    # Legality feedback from Timing Guard -> Refresh Req Arb
+    draw_wire(d, [(780, 650), (748, 650), (748, 450), (720, 450)], TEAL)
+    d.text((754, 535), "can_*", fill=TEAL, font=fonts["lbl"])
 
     im.save(OUT_DIR / "rtl_08_refresh_timing.png", optimize=True)
 
@@ -627,15 +708,16 @@ def render_rtl09(fonts: dict):
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Render RTL architectural diagrams.")
+    parser.add_argument("--only", nargs="*", type=int, choices=[1, 5, 6, 7, 8, 9], help="Render subset of figures")
+    args = parser.parse_args()
+    targets = set(args.only) if args.only else {1, 5, 6, 7, 8, 9}
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     fonts = load_fonts()
-    render_rtl01(fonts)
-    render_rtl05(fonts)
-    render_rtl06(fonts)
-    render_rtl07(fonts)
-    render_rtl08(fonts)
-    render_rtl09(fonts)
-    print(f"ALL_6_RTL_ARCH_VIEWS_RENDERED_OK -> {OUT_DIR}")
+    dispatch = {1: render_rtl01, 5: render_rtl05, 6: render_rtl06, 7: render_rtl07, 8: render_rtl08, 9: render_rtl09}
+    for k in sorted(targets):
+        dispatch[k](fonts)
+    print(f"RTL_ARCH_VIEWS_RENDERED_OK ({sorted(targets)}) -> {OUT_DIR}")
 
 
 if __name__ == "__main__":
