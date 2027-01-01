@@ -12,42 +12,75 @@
 
 ---
 
-## 1. Architecture Overview (`p4_c4`, 10 Synthesizable Modules)
+## 1. RTL Design & Microarchitecture (10 Figures)
 
-```text
-  AXI4 (64b, 8-beat INCR, 64B line)           APB3 CSRs (0x000..0x06C, Lock + Warm-Reset)
-                 │                                              │
-                 ▼                                              ▼
-      ┌────────────────────┐                        ┌────────────────────────┐
-      │ lpddr4_axi_v1_if   │                        │    lpddr4_apb_csr      │
-      │ (AW/W/B, AR/R,     │                        │ (Pre-lock min_tREFI &  │
-      │  1-256 beat SLVERR)│                        │  min_pb_period checks) │
-      └─────────┬──────────┘                        └───────────┬────────────┘
-                │                                               │
-                ▼                                               │
-      ┌────────────────────┐   ┌────────────────────┐           │
-      │ lpddr4_addr_mapper │   │  lpddr4_data_pool  │◄──────────┤
-      │ (4 bijective modes)│   │ (4x64B + W2R Fwd + │           │
-      └─────────┬──────────┘   │  Global Age Order) │           │
-                │              └─────────┬──────────┘           │
-                ▼                        │                      │
-      ┌────────────────────┐             │                      │
-      │ lpddr4_bank_queue  │◄────────────┘                      │
-      │ (8x4 metadata Qs)  │                                    │
-      └─────────┬──────────┘                                    │
-                │                                               │
-                ▼                                               ▼
-      ┌────────────────────┐   ┌────────────────────┐   ┌────────────────────┐
-      │  lpddr4_scheduler  │◄──┤lpddr4_timing_guard │   │lpddr4_refresh_ctrl │
-      │ (FCFS / FR-FCFS +  │   │ (tRP/tRCD/tRAS/tRC │   │ (REFab & REFpb     │
-      │  Timeout T + WD)   │   │  tRRD/tFAW/tRFCpb) │   │  round-robin 0..7) │
-      └─────────┬──────────┘   └────────────────────┘   └────────────────────┘
-                │
-                ▼ (1-stage registered cmd_fire)
-      ┌────────────────────┐
-      │ lpddr4_dfi_v1_if   │──► DFI-style 1:1 LPDDR4 (ACT/PRE/PREA/RD/WR/REFAB/REFPB)
-      └────────────────────┘
+A legal AXI4 request transfers one 64-byte line in eight 64-bit beats. The controller reserves one of four shared data slots and queues its index at the target bank. The scheduler selects a timing-legal command, while the DFI-style interface streams data directly to or from the pool.
+
+[![1. Controller architecture with AXI4, APB3, four shared data slots, eight bank queues and a DFI-style interface](docs/images/rtl_01_architecture.png)](docs/images/rtl_01_architecture.png)
+
+**1. Top-level architecture** · [Ten synthesizable modules](rtl/lpddr4_mc_top.v) in the `p4_c4` configuration. Select any figure for the full-resolution image.
+
+<details>
+<summary><b>2–4 · Explore the Yosys hierarchy, read return path and address mapper</b></summary>
+
+**2. Module hierarchy** · Each child shows its instance name, port count and source line in [the top module](rtl/lpddr4_mc_top.v).
+
+[![2. Yosys module hierarchy with nine children under lpddr4_mc_top](docs/images/rtl_02_hierarchy.png)](docs/images/rtl_02_hierarchy.png)
+
+**3. Elaborated read return path** · These two cones from the [DFI-style interface](rtl/lpddr4_dfi_v1_if.v) show how each valid beat updates the pool. Only the eighth valid beat pops a pending read.
+
+[![3. Netlist logic for the pool write enable and read FIFO pop](docs/images/rtl_03_read_path.png)](docs/images/rtl_03_read_path.png)
+
+**4. Address mapper** · The [four mapping modes](rtl/lpddr4_addr_mapper.v) preserve the byte offset. The two XOR modes fold different row bits into the bank index.
+
+[![4. Decoded bank and column selection for RoBaCo, RoCoBa and two XOR modes](docs/images/rtl_04_address_mapper.png)](docs/images/rtl_04_address_mapper.png)
+
+</details>
+
+<details>
+<summary><b>5–8 · Follow a transaction through arbitration, storage, scheduling and refresh</b></summary>
+
+**5. AXI4 admission** · The [arbiter](rtl/lpddr4_axi_v1_if.v) holds its turn while the pool is full. The [before/after waveform](docs/images/dv_07_wave_axi_starvation_ab.png) shows how this restores write progress under periodic backpressure.
+
+[![5. AXI4 read and write arbitration with credit checks and registered preference](docs/images/rtl_05_axi_arbitration.png)](docs/images/rtl_05_axi_arbitration.png)
+
+**6. Shared pool and hazard checks** · The [pool](rtl/lpddr4_data_pool.v) tracks transaction age. Each [bank queue](rtl/lpddr4_bank_queue.v) stores up to four 2-bit slot indices, with payloads held centrally.
+
+[![6. Four shared slots, RAW, WAR and WAW hazard checks and eight bank queues](docs/images/rtl_06_data_pool.png)](docs/images/rtl_06_data_pool.png)
+
+**7. Command scheduling** · Compare FCFS and FR-FCFS in the [scheduler](rtl/lpddr4_scheduler.v) and follow the resulting commands in a [multi-bank trace](docs/images/dv_04_wave_multibank_sched.png).
+
+[![7. Command priority, intra-bank hit cap, idle precharge and write draining](docs/images/rtl_07_scheduler.png)](docs/images/rtl_07_scheduler.png)
+
+**8. Refresh and timing** · The [refresh controller](rtl/lpddr4_refresh_ctrl.v) and [timing guard](rtl/lpddr4_timing_guard.v) both observe registered command issue. The [REFpb waveform](docs/images/dv_05_wave_refpb_overlap.png) shows traffic continuing on other banks.
+
+[![8. Refresh deadlines, per-bank and global timing counters and legality signals](docs/images/rtl_08_refresh_timing.png)](docs/images/rtl_08_refresh_timing.png)
+
+</details>
+
+**9. Byte-accurate write-to-read forwarding** · Two masked writes cover one line. The read takes bytes 0–15 from W1 and bytes 16–63 from W2, the newer write. Compare the [merge logic](rtl/lpddr4_data_pool.v) with the [simulated readback](docs/images/dv_06_wave_w2r_fwd.png).
+
+[![9. Overlapping write masks and newest older write selection for each byte](docs/images/rtl_09_w2r_forwarding.png)](docs/images/rtl_09_w2r_forwarding.png)
+
+<details>
+<summary><b>10 · Inspect the RTLIL cell breakdown and reproduce all ten figures</b></summary>
+
+**10. RTLIL cells by module** · [Yosys 0.72](reports/pnr/rtl_p4_c4.json) counted **56,166** cells after `proc` and `opt_clean` with `POOL_LINES=4` and `CQ_DEPTH=4`. These counts describe the intermediate representation before technology mapping. A single cell can operate on many bits. See §5.2 for physical area and standard-cell results.
+
+[![10. Pre-mapping Yosys RTLIL cell counts for all ten modules](docs/images/rtl_10_resources.png)](docs/images/rtl_10_resources.png)
+
+Figures 1 and 5–9 are [annotated diagrams based on the RTL](scripts/render_rtl_arch.py). Figures 2–4 and 10 use [Yosys JSON and statistics](scripts/render_rtl_yosys.py) with curated layouts. The [Yosys script](scripts/rtl_p4_c4.ys) explicitly overrides the default queue depth of two.
+
+Run from the repository root with Python 3.10+, Pillow, DejaVu fonts on Linux or Arial and Consolas on Windows, and `yosys` or `yowasp-yosys` on PATH. The published run used `yowasp-yosys==0.72.0.0.post1310`.
+
+```sh
+python scripts/render_rtl_yosys.py
+python scripts/render_rtl_arch.py
 ```
+
+The first script verifies the [G6 RTL hashes](reports/pnr/g6_rtl_sha256.txt), checks both elaborated parameters and runs the structural and latch checks. Intermediate files stay in `build/rtl_gallery/`.
+
+</details>
 
 - **Logical `x32` Lockstep Memory Geometry:** `1` channel, `1` rank, `8` banks × `32,768` rows × `64` line-cols × `64 B/line` = `1 GiB` (`addr[29:0]`).
 - **`v1.0` Features (`d81d00a`):** 4 bijective address mappers (`RoBaCo`, `RoCoBa`, `RoBaCo-XOR`, `RoBaCo-XOR1`), APB3 lockable CSRs with warm-reset retention, Shared Data Pool (`p4_c4`: `POOL_LINES=4, CQ_DEPTH=4`; note `lpddr4_mc_top.v` parameter default is `CQ_DEPTH=2`, overridden to `4` in all `p4_c4` DV and OpenLane sign-off builds) + global `RAW/WAR/WAW` serialization from `ACCEPT` (including incomplete `AW`), `1–256` beat `SLVERR` handling when `AWLEN`/`ARLEN != 7` (legal transfers are fixed `8×64`-bit), `FCFS` / `FR-FCFS` with `hit_cap` fairness, `REFab` hard deadline + closed-form `min_tREFI` pre-lock check.

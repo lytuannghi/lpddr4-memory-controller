@@ -1,0 +1,12 @@
+# Run from the project root after creating build/rtl_gallery/.
+read_verilog -Irtl rtl/lpddr4_addr_mapper.v rtl/lpddr4_apb_csr.v rtl/lpddr4_axi_v1_if.v rtl/lpddr4_data_pool.v rtl/lpddr4_bank_queue.v rtl/lpddr4_timing_guard.v rtl/lpddr4_refresh_ctrl.v rtl/lpddr4_scheduler.v rtl/lpddr4_dfi_v1_if.v rtl/lpddr4_mc_top.v
+hierarchy -check -top lpddr4_mc_top -chparam POOL_LINES 4 -chparam CQ_DEPTH 4
+proc
+opt_clean
+check -assert
+select -assert-none t:$dlatch
+stat
+tee -o build/rtl_gallery/stat.json stat -json
+# Keep the schematic cones small. Stats above cover the entire design.
+select lpddr4_mc_top lpddr4_addr_mapper *lpddr4_dfi_v1_if*
+write_json -selected build/rtl_gallery/views.json
