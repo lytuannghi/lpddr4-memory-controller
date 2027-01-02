@@ -93,20 +93,23 @@ Use Verilator 5.055+ and an external UVM 1.2 `src/` directory passed via `UVM_SR
 UVM_SRC=/path/to/uvm-1.2/src bash scripts/run_v21_uvm_verilator.sh
 ```
 
-**G10 28-bin observation definitions** (sampled on transaction retirement, never averaged across `cg_cov` %):
-- `dd_w1..4`, `dd_r1..4` (8 bins): write/read retired with observed post-ACCEPT outstanding depth `1..4`
-- `ds_wc`, `ds_ws`, `ds_rc`, `ds_rs` (4 bins): write/read clean vs stalled (`valid && !ready`)
-- `hd_n1`, `hd_nm`, `hd_r2`, `hd_rm`, `hd_w2`, `hd_wm`, `hd_a2`, `hd_am` (8 bins): hazard (`NONE/RAW/WAR/WAW`) × depth (`1` or `2` vs `>=3`)
-- `fm_wf`, `fm_wp`, `fm_rf`, `fm_rd` (4 bins): full/partial write mask + isolated hardware forwarding (`CSR_PERF_W2R_FWD_CNT` > 0, DFI RD == 0) vs DRAM fallback
-- `sk_eq2`, `sk_gt2` (2 bins): `AW -> first W` gap `==2` vs `>2` measured inside the G9b concurrent window
-- `rf_ab`, `rf_pb` (2 bins): `REFab` and `REFpb` command counts observed on DFI
+**G10 28-bin observation definitions** (positive seeds `202604`, `202605`, `914731` -> `V21_UVM_PASS`; negatives -> `V21_UVM_FAIL`, never merged):
+- **Retirement-sampled bins (`dd`, `ds`, `hd`):**
+  - `dd_w1..4`, `dd_r1..4` (8 bins): write/read retired with post-ACCEPT outstanding depth `1..4`
+  - `ds_wc`, `ds_ws`, `ds_rc`, `ds_rs` (4 bins): write/read clean vs stalled (`valid && !ready`)
+  - `hd_n1`, `hd_nm`, `hd_r2`, `hd_rm`, `hd_w2`, `hd_wm`, `hd_a2`, `hd_am` (8 bins): hazard (`NONE` at `1` vs `2..4`; `RAW`/`WAR`/`WAW` at `2` vs `3..4`; `WAR` takes priority over `WAW` if both exist)
+- **Event/delta-counted bins (`fm`, `sk`, `rf`):**
+  - `fm_wf`, `fm_wp` (2 bins): full (`8xFF`) vs partial write mask at retire
+  - `fm_rf`, `fm_rd` (2 bins): isolated Phase 5a/5b `CSR_PERF_W2R_FWD_CNT` and `vif.cov_rd_cnt` delta probes (full-union forward vs DRAM fallback)
+  - `sk_eq2`, `sk_gt2` (2 bins): `AW -> first W` gap `==2` vs `>2` measured inside the G9b concurrent window
+  - `rf_ab`, `rf_pb` (2 bins): `REFab` and `REFpb` command counts observed on DFI
 
 Note: Verilator `UVM_NO_DPI` is 2-state simulation and does not replace Questa 4-state verification.
 
 ## Reproduce `v2.1` Formal `w2r_fwd` and A/B Benchmarks
 
 ```bash
-# Formal 1-byte anyconst w2r_fwd (BMC + cover + MUT_W2R_OLDEST negative)
+# Formal 1-byte anyconst w2r_fwd (depth=26; w2r_fwd_mut.sby expects FAIL rc=0 at w2r_fwd_formal.sv:207)
 ( cd dv/formal && sby -f w2r_fwd.sby && sby -f w2r_fwd_mut.sby )
 
 # Controlled p4_c4 A/B benchmarks (Timeout OFF vs 64, Equal-Budget REFab vs REFpb)

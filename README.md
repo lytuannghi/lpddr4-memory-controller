@@ -9,7 +9,7 @@ This single-clock controller schedules **64-byte AXI4 transfers across eight LPD
 
 | Evidence | Key result |
 |---|---|
-| [Verification (v2.0 + v2.1)](reports/dv/g10_coverage_report.md) | **55/55** cocotb (`p4_c4`), **79/79** Questa (`v2.0`), **143/143 × 3 seeds** Verilator UVM (`v2.1`) |
+| [Verification (v2.0 + v2.1)](reports/dv/g10_coverage_report.md) | **55/55** cocotb tests, **79/79** Questa (`v2.0`), **143/143 × 3 seeds** Verilator UVM (`v2.1`) |
 | [Checkers & Formal](reports/dv/g11_w2r_fwd_sby.log) | **5/5** v2.0 mutants, **2/2** UVM fault injections, **G11** `w2r_fwd` BMC + `MUT_W2R_OLDEST` |
 | [RTL](rtl/lpddr4_mc_top.v) | 10 modules, 4 shared data slots and 8 bank queues (frozen `v2.0` RTL) |
 | [Sky130A](reports/pnr/g6_v2_sta_9corner_summary.md) | **20 MHz** timing met at 9 corners, zero DRC and LVS errors (`v2.0` GDSII) |
@@ -35,9 +35,21 @@ The controller must keep independent banks busy while preserving data dependenci
 
 ## Design verification
 
-The [UVM testbench](dv/uvm/g4_uvm_tb.sv) drives directed and constrained-random traffic through a virtual interface. A passive monitor reconstructs AXI handshakes. The scoreboard maintains its own byte-addressed memory, applies write strobes and checks response ordering and read data independently of the [DRAM model](models/lpddr4_dram_model.v).
+The `v2.1` upgrade adds a reusable active/passive AXI4 UVM 1.2 agent and per-ID scoreboard ([`v21_uvm_tb.sv`](dv/uvm/v21_uvm_tb.sv)), bounded formal verification of `w2r_fwd` ([`w2r_fwd_formal.sv`](dv/formal/w2r_fwd_formal.sv)), and fixed-denominator observation coverage on top of the frozen `v2.0` RTL.
 
-| Check | Observed result |
+| `v2.1` Check | Observed result |
+|---|---|
+| [`v21_uvm_tb.sv`](dv/uvm/v21_uvm_tb.sv) (Verilator 5.055 2-state `UVM_NO_DPI`) | **143/143 × 3 seeds** ([`seed 202604`](reports/dv/g10_verilator_seed202604.log)), replay + diff-seed, plus 2 failing negative checks ([SVA fail](reports/dv/g10_verilator_sva_fail.log), [early BVALID](reports/dv/g10_verilator_early_bvalid_fail.log)) |
+| [Observation coverage](reports/dv/g10_coverage_report.md) | **28/28 (100%)** fixed bins across 3 seeds (`429` transactions; `rf_ab`/`rf_pb` count refresh commands; RTL code coverage not measured) |
+| [Bounded formal (`depth = 26`)](dv/formal/w2r_fwd_formal.sv) | 2 older writes + 1 read, 1-byte `anyconst` index + full 64-bit masks on `lpddr4_data_pool`: [BMC PASS + 3 covers](reports/dv/g11_w2r_fwd_sby.log), [`MUT_W2R_OLDEST` FAIL](reports/dv/g11_w2r_fwd_mut_sby.log) |
+
+Hosted GitHub Actions runs for `v2.1` are pending push.
+
+### Archived `v2.0` verification baseline
+
+The archived [`v2.0` UVM testbench](dv/uvm/g4_uvm_tb.sv) drives directed and constrained-random traffic through a virtual interface. A passive monitor reconstructs AXI handshakes and checks response ordering and read data independently of the [DRAM model](models/lpddr4_dram_model.v).
+
+| `v2.0` Check | Observed result |
 |---|---|
 | [cocotb and Verilator](reports/dv/g6_g4_full_regression.log) | 51 regression cases and [4 AXI fairness cases](reports/dv/g6_axi_fairness_after.log) passed |
 | [Questa UVM and SVA](reports/dv/g6_questa_pass1.log) | 45 writes and 34 reads matched, zero pending, zero assertion failures |
@@ -46,9 +58,9 @@ The [UVM testbench](dv/uvm/g4_uvm_tb.sv) drives directed and constrained-random 
 | [Checker qualification](reports/dv/g6_g4_mutation_summary.md) | 5/5 targeted mutations detected plus 2/2 separate negative tests |
 | [Bounded formal](reports/dv/g6_g4_formal.log) | 4 bounded checks and 4 cover tasks passed, 20 cover hits |
 
-**Coverage scope.** The `v2.0` covergroup (`g4_uvm_tb.sv`) samples read/write direction, two bank groups and one row-address bit. The `v2.1` upgrade ([`v21_uvm_tb.sv`](dv/uvm/v21_uvm_tb.sv)) adds a reusable active/passive AXI4 UVM 1.2 agent, per-ID scoreboard, 4-outstanding concurrent traffic with bounded random stalls, and a **28-bin fixed-denominator observation suite** ([`g10_coverage_report.md`](reports/dv/g10_coverage_report.md), **28/28 = 100%** across 3 Verilator 5.055 2-state `UVM_NO_DPI` seeds: `143/143` × 3 = `429` transactions; `rf_ab`/`rf_pb` count refresh commands; RTL line/toggle code coverage was not measured). [Gate G11 formal](dv/formal/w2r_fwd_formal.sv) proves 1-byte symbolic `anyconst` forwarding with full 64-bit masks across 2 older writes + 1 read on `lpddr4_data_pool` (`BMC` PASS, 3 `cover` witnesses, `MUT_W2R_OLDEST` FAIL as expected). Hosted GitHub Actions runs for `v2.1` are pending push.
+**Coverage scope.** The `v2.0` covergroup samples read/write direction, two bank groups and one row-address bit; the 21 `v2.0` checks have a separate denominator. RTL line and toggle coverage were not measured in `v2.0` or `v2.1`.
 
-> **Note on DV figures below:** Figures DV 1–11 illustrate the archived `v2.0` (`g4_uvm_tb.sv` / Questa 2025.2) verification baseline and are preserved with their original `v2.0` labels.
+> **Note on DV figures below:** Figures DV 1–11 illustrate the archived `v2.0` verification baseline across multiple tools (cocotb/VCD, formal, Questa 2025.2).
 
 <details>
 <summary><b>DV 1–3 · UVM architecture, eight-beat bursts and stalled responses</b></summary>
@@ -277,9 +289,9 @@ On a 64-request producer–consumer trace with overlapping reads and writes, for
 
 ### Controlled `v2.1` A/B benchmarks (`p4_c4`, same `v2.0` RTL)
 
-On identical `p4_c4` traces (`seed 202604`, [`g12_v21_ab_benchmark.md`](reports/dv/g12_v21_ab_benchmark.md)):
-- **Isolated Timeout (`T=64` vs `T=0`):** reduces `random_mix` cycles by **−3.7%** (`2,115 -> 2,037`), but increases `ai_burst` (**+20.4%**, `887 -> 1,068`) and `cpu_mix` (**+6.7%**, `1,639 -> 1,749`) due to premature idle precharges (`hit` drops `36 -> 15` and `22 -> 8`).
-- **Equal-Budget Refresh (`tREFI_per_bank = 1440`, synthetic `tRFCab=24`, `tRFCpb=12`):** `REFpb` reduces mean latency (**−3.7%**, `95.3 -> 91.8` cycles) via bank overlap, while increasing total cycles slightly (`1,683 -> 1,717`, **+2.0%**) and `p95` (`125 -> 160`) across `13` `REFpb` events vs `1` `REFab` event.
+On identical `p4_c4` traces (`cocotb RANDOM_SEED=202604`, generator default seeds `ai_burst=303`, `cpu_mix=404`, `random_mix=505`, `refresh_and_stall_stress=606` in `models/public_workloads.py`, [`g12_v21_ab_benchmark.md`](reports/dv/g12_v21_ab_benchmark.md)):
+- **Isolated Timeout (`T=64` vs `T=0`, `WD=0`, `FWD=0`):** reduces `random_mix` cycles by **−3.7%** (`2,115 -> 2,037`), but increases `ai_burst` (**+20.4%**, `887 -> 1,068`) and `cpu_mix` (**+6.7%**, `1,639 -> 1,749`) with `hit` dropping `36 -> 15` and `22 -> 8`.
+- **Equal-Configured `tREFI` (`1440` per bank, synthetic `tRFCab=24`, `tRFCpb=12`):** `REFpb` measured **−3.7%** lower mean latency (`95.3 -> 91.8` cycles), `+2.0%` total cycles (`1,683 -> 1,717`), and `p95` `125 -> 160` (`lat_sorted[int(0.95*(N-1))]`), with `13` `REFpb` vs `1` `REFab` commands issued.
 
 ### End-to-end workloads (`v2.0` archived)
 
@@ -321,7 +333,7 @@ make -j1 -C dv/unit -f Makefile.axi_fairness POOL_LINES=4 CQ_DEPTH=4
 
 [Windows commands and full reproduction guide](docs/REPRODUCE.md) · [Expected test output](reports/dv/g6_axi_fairness_after.log)
 
-[GitHub Actions](.github/workflows/ci.yml) checks repository hygiene, script syntax, RTL lint and smoke compilation. The full regression, licensed Questa simulations and physical implementation run separately.
+[GitHub Actions](.github/workflows/ci.yml) checks repository hygiene, script syntax, RTL lint, smoke compilation, and **6 cocotb functional smoke cases** (4 AXI fairness + 2 forwarding). The full regression, licensed Questa simulations and physical implementation run separately.
 
 ## Repository map
 
