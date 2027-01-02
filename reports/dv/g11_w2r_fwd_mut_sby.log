@@ -1,0 +1,89 @@
+SBY 23:13:18 [w2r_fwd_mut_bmc] Removing directory '/tmp/g11_formal/dv/formal/w2r_fwd_mut_bmc'.
+SBY 23:13:18 [w2r_fwd_mut_bmc] Copy '/tmp/g11_formal/dv/formal/../../rtl/lpddr4_mc_defs.vh' to '/tmp/g11_formal/dv/formal/w2r_fwd_mut_bmc/src/lpddr4_mc_defs.vh'.
+SBY 23:13:18 [w2r_fwd_mut_bmc] Copy '/tmp/g11_formal/dv/formal/../../rtl/lpddr4_data_pool.v' to '/tmp/g11_formal/dv/formal/w2r_fwd_mut_bmc/src/lpddr4_data_pool.v'.
+SBY 23:13:18 [w2r_fwd_mut_bmc] Copy '/tmp/g11_formal/dv/formal/w2r_fwd_formal.sv' to '/tmp/g11_formal/dv/formal/w2r_fwd_mut_bmc/src/w2r_fwd_formal.sv'.
+SBY 23:13:18 [w2r_fwd_mut_bmc] engine_0: smtbmc bitwuzla
+SBY 23:13:18 [w2r_fwd_mut_bmc] base: starting process "cd w2r_fwd_mut_bmc/src; yosys -ql ../model/design.log ../model/design.ys"
+SBY 23:13:18 [w2r_fwd_mut_bmc] base: Warning: Replacing memory \fwd_src_mask with list of registers. See lpddr4_data_pool.v:190
+SBY 23:13:46 [w2r_fwd_mut_bmc] base: finished (returncode=0)
+SBY 23:13:46 [w2r_fwd_mut_bmc] prep: starting process "cd w2r_fwd_mut_bmc/model; yosys -ql design_prep.log design_prep.ys"
+SBY 23:13:46 [w2r_fwd_mut_bmc] prep: finished (returncode=0)
+SBY 23:13:46 [w2r_fwd_mut_bmc] smt2: starting process "cd w2r_fwd_mut_bmc/model; yosys -ql design_smt2.log design_smt2.ys"
+SBY 23:13:46 [w2r_fwd_mut_bmc] smt2: finished (returncode=0)
+SBY 23:13:46 [w2r_fwd_mut_bmc] engine_0: starting process "cd w2r_fwd_mut_bmc; yosys-smtbmc -s bitwuzla --presat --unroll --noprogress -t 26  --append 0 --dump-vcd engine_0/trace.vcd --dump-yw engine_0/trace.yw --dump-vlogtb engine_0/trace_tb.v --dump-smtc engine_0/trace.smtc model/design_smt2.smt2"
+SBY 23:13:46 [w2r_fwd_mut_bmc] engine_0: ##   0:00:00  Solver: bitwuzla
+SBY 23:13:47 [w2r_fwd_mut_bmc] engine_0: ##   0:00:00  Checking assumptions in step 0..
+SBY 23:13:47 [w2r_fwd_mut_bmc] engine_0: ##   0:00:00  Checking assertions in step 0..
+SBY 23:13:47 [w2r_fwd_mut_bmc] engine_0: ##   0:00:00  Checking assumptions in step 1..
+SBY 23:13:47 [w2r_fwd_mut_bmc] engine_0: ##   0:00:00  Checking assertions in step 1..
+SBY 23:13:47 [w2r_fwd_mut_bmc] engine_0: ##   0:00:00  Checking assumptions in step 2..
+SBY 23:13:47 [w2r_fwd_mut_bmc] engine_0: ##   0:00:00  Checking assertions in step 2..
+SBY 23:13:47 [w2r_fwd_mut_bmc] engine_0: ##   0:00:00  Checking assumptions in step 3..
+SBY 23:13:47 [w2r_fwd_mut_bmc] engine_0: ##   0:00:00  Checking assertions in step 3..
+SBY 23:13:47 [w2r_fwd_mut_bmc] engine_0: ##   0:00:01  Checking assumptions in step 4..
+SBY 23:13:47 [w2r_fwd_mut_bmc] engine_0: ##   0:00:01  Checking assertions in step 4..
+SBY 23:13:48 [w2r_fwd_mut_bmc] engine_0: ##   0:00:01  Checking assumptions in step 5..
+SBY 23:13:48 [w2r_fwd_mut_bmc] engine_0: ##   0:00:01  Checking assertions in step 5..
+SBY 23:13:48 [w2r_fwd_mut_bmc] engine_0: ##   0:00:01  Checking assumptions in step 6..
+SBY 23:13:48 [w2r_fwd_mut_bmc] engine_0: ##   0:00:01  Checking assertions in step 6..
+SBY 23:13:48 [w2r_fwd_mut_bmc] engine_0: ##   0:00:01  Checking assumptions in step 7..
+SBY 23:13:48 [w2r_fwd_mut_bmc] engine_0: ##   0:00:01  Checking assertions in step 7..
+SBY 23:13:48 [w2r_fwd_mut_bmc] engine_0: ##   0:00:02  Checking assumptions in step 8..
+SBY 23:13:48 [w2r_fwd_mut_bmc] engine_0: ##   0:00:02  Checking assertions in step 8..
+SBY 23:13:49 [w2r_fwd_mut_bmc] engine_0: ##   0:00:02  Checking assumptions in step 9..
+SBY 23:13:49 [w2r_fwd_mut_bmc] engine_0: ##   0:00:02  Checking assertions in step 9..
+SBY 23:13:49 [w2r_fwd_mut_bmc] engine_0: ##   0:00:02  Checking assumptions in step 10..
+SBY 23:13:49 [w2r_fwd_mut_bmc] engine_0: ##   0:00:02  Checking assertions in step 10..
+SBY 23:13:49 [w2r_fwd_mut_bmc] engine_0: ##   0:00:02  Checking assumptions in step 11..
+SBY 23:13:49 [w2r_fwd_mut_bmc] engine_0: ##   0:00:02  Checking assertions in step 11..
+SBY 23:13:49 [w2r_fwd_mut_bmc] engine_0: ##   0:00:03  Checking assumptions in step 12..
+SBY 23:13:49 [w2r_fwd_mut_bmc] engine_0: ##   0:00:03  Checking assertions in step 12..
+SBY 23:13:50 [w2r_fwd_mut_bmc] engine_0: ##   0:00:03  Checking assumptions in step 13..
+SBY 23:13:50 [w2r_fwd_mut_bmc] engine_0: ##   0:00:03  Checking assertions in step 13..
+SBY 23:13:50 [w2r_fwd_mut_bmc] engine_0: ##   0:00:03  Checking assumptions in step 14..
+SBY 23:13:50 [w2r_fwd_mut_bmc] engine_0: ##   0:00:03  Checking assertions in step 14..
+SBY 23:13:50 [w2r_fwd_mut_bmc] engine_0: ##   0:00:03  Checking assumptions in step 15..
+SBY 23:13:50 [w2r_fwd_mut_bmc] engine_0: ##   0:00:03  Checking assertions in step 15..
+SBY 23:13:50 [w2r_fwd_mut_bmc] engine_0: ##   0:00:04  Checking assumptions in step 16..
+SBY 23:13:50 [w2r_fwd_mut_bmc] engine_0: ##   0:00:04  Checking assertions in step 16..
+SBY 23:13:51 [w2r_fwd_mut_bmc] engine_0: ##   0:00:04  Checking assumptions in step 17..
+SBY 23:13:51 [w2r_fwd_mut_bmc] engine_0: ##   0:00:04  Checking assertions in step 17..
+SBY 23:13:51 [w2r_fwd_mut_bmc] engine_0: ##   0:00:04  Checking assumptions in step 18..
+SBY 23:13:51 [w2r_fwd_mut_bmc] engine_0: ##   0:00:04  Checking assertions in step 18..
+SBY 23:13:51 [w2r_fwd_mut_bmc] engine_0: ##   0:00:04  Checking assumptions in step 19..
+SBY 23:13:51 [w2r_fwd_mut_bmc] engine_0: ##   0:00:04  Checking assertions in step 19..
+SBY 23:13:51 [w2r_fwd_mut_bmc] engine_0: ##   0:00:05  Checking assumptions in step 20..
+SBY 23:13:51 [w2r_fwd_mut_bmc] engine_0: ##   0:00:05  Checking assertions in step 20..
+SBY 23:13:52 [w2r_fwd_mut_bmc] engine_0: ##   0:00:05  Checking assumptions in step 21..
+SBY 23:13:52 [w2r_fwd_mut_bmc] engine_0: ##   0:00:05  Checking assertions in step 21..
+SBY 23:13:52 [w2r_fwd_mut_bmc] engine_0: ##   0:00:05  Checking assumptions in step 22..
+SBY 23:13:52 [w2r_fwd_mut_bmc] engine_0: ##   0:00:05  Checking assertions in step 22..
+SBY 23:13:52 [w2r_fwd_mut_bmc] engine_0: ##   0:00:05  Checking assumptions in step 23..
+SBY 23:13:52 [w2r_fwd_mut_bmc] engine_0: ##   0:00:05  Checking assertions in step 23..
+SBY 23:13:52 [w2r_fwd_mut_bmc] engine_0: ##   0:00:06  Checking assumptions in step 24..
+SBY 23:13:52 [w2r_fwd_mut_bmc] engine_0: ##   0:00:06  Checking assertions in step 24..
+SBY 23:13:53 [w2r_fwd_mut_bmc] engine_0: ##   0:00:06  BMC failed!
+SBY 23:13:53 [w2r_fwd_mut_bmc] engine_0: ##   0:00:06  Value for anyconst w2r_fwd_formal.r_addr (w2r_fwd_formal.sv:23.31-23.37): 16777215
+SBY 23:13:53 [w2r_fwd_mut_bmc] engine_0: ##   0:00:06  Value for anyconst w2r_fwd_formal.w2_addr (w2r_fwd_formal.sv:22.31-22.38): 16777215
+SBY 23:13:53 [w2r_fwd_mut_bmc] engine_0: ##   0:00:06  Value for anyconst w2r_fwd_formal.w1_addr (w2r_fwd_formal.sv:21.31-21.38): 16777215
+SBY 23:13:53 [w2r_fwd_mut_bmc] engine_0: ##   0:00:06  Value for anyconst w2r_fwd_formal.w1_byte_k (w2r_fwd_formal.sv:17.31-17.40): 191
+SBY 23:13:53 [w2r_fwd_mut_bmc] engine_0: ##   0:00:06  Value for anyconst w2r_fwd_formal.w2_byte_k (w2r_fwd_formal.sv:18.31-18.40): 255
+SBY 23:13:53 [w2r_fwd_mut_bmc] engine_0: ##   0:00:06  Value for anyconst w2r_fwd_formal.w2_complete (w2r_fwd_formal.sv:20.31-20.42): 1
+SBY 23:13:53 [w2r_fwd_mut_bmc] engine_0: ##   0:00:06  Value for anyconst w2r_fwd_formal.w2_strb_full (w2r_fwd_formal.sv:16.31-16.43): 18446744073709551615
+SBY 23:13:53 [w2r_fwd_mut_bmc] engine_0: ##   0:00:06  Value for anyconst w2r_fwd_formal.k_byte (w2r_fwd_formal.sv:14.31-14.37): 54
+SBY 23:13:53 [w2r_fwd_mut_bmc] engine_0: ##   0:00:06  Value for anyconst w2r_fwd_formal.w1_strb_full (w2r_fwd_formal.sv:15.31-15.43): 17817647500761497343
+SBY 23:13:53 [w2r_fwd_mut_bmc] engine_0: ##   0:00:06  Value for anyconst w2r_fwd_formal.w1_complete (w2r_fwd_formal.sv:19.31-19.42): 1
+SBY 23:13:53 [w2r_fwd_mut_bmc] engine_0: ##   0:00:06  Assert failed in w2r_fwd_formal: w2r_fwd_formal.sv:207.17-207.67 (_witness_.check_w2r_fwd_formal_sv_207_assert_136)
+SBY 23:13:53 [w2r_fwd_mut_bmc] engine_0: ##   0:00:06  Writing trace to VCD file: engine_0/trace.vcd
+SBY 23:13:55 [w2r_fwd_mut_bmc] engine_0: ##   0:00:08  Writing trace to Verilog testbench: engine_0/trace_tb.v
+SBY 23:13:55 [w2r_fwd_mut_bmc] engine_0: ##   0:00:08  Writing trace to constraints file: engine_0/trace.smtc
+SBY 23:13:55 [w2r_fwd_mut_bmc] engine_0: ##   0:00:09  Writing trace to Yosys witness file: engine_0/trace.yw
+SBY 23:13:57 [w2r_fwd_mut_bmc] engine_0: ##   0:00:10  Status: failed
+SBY 23:13:57 [w2r_fwd_mut_bmc] engine_0: finished (returncode=1)
+SBY 23:13:57 [w2r_fwd_mut_bmc] engine_0: Status returned by engine: FAIL
+SBY 23:13:57 [w2r_fwd_mut_bmc] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:39 (39)
+SBY 23:13:57 [w2r_fwd_mut_bmc] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:42 (42)
+SBY 23:13:57 [w2r_fwd_mut_bmc] summary: engine_0 (smtbmc bitwuzla) returned FAIL
+SBY 23:13:57 [w2r_fwd_mut_bmc] summary: counterexample trace: w2r_fwd_mut_bmc/engine_0/trace.vcd
+SBY 23:13:57 [w2r_fwd_mut_bmc] summary:   failed assertion w2r_fwd_formal._witness_.check_w2r_fwd_formal_sv_207_assert_136 at w2r_fwd_formal.sv:207.17-207.67 step 24
+SBY 23:13:57 [w2r_fwd_mut_bmc] DONE (FAIL, rc=0)

@@ -1,0 +1,19 @@
+[tasks]
+bmc
+
+[options]
+bmc: mode bmc
+bmc: depth 26
+expect fail
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+read -formal -DMUT_W2R_OLDEST -I. lpddr4_mc_defs.vh lpddr4_data_pool.v w2r_fwd_formal.sv
+prep -top w2r_fwd_formal
+
+[files]
+../../rtl/lpddr4_mc_defs.vh
+../../rtl/lpddr4_data_pool.v
+w2r_fwd_formal.sv
