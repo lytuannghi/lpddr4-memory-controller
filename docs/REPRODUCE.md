@@ -85,6 +85,36 @@ TRACES_DIR=/tmp/dv_gallery_scratch/traces FORMAL_DIR=/tmp/dv_gallery_scratch/for
   python3 scripts/render_g6_dv_views.py
 ```
 
+## Reproduce `v2.1` UVM 1.2 (Verilator 2-state `UVM_NO_DPI`)
+
+Use Verilator 5.055+ and an external UVM 1.2 `src/` directory passed via `UVM_SRC` (not committed in the repo). The script packs `design.sv` + `testbench.sv` into `build/v21_uvm_compact/`, derives `BUILD_TAG` from `build/v21_uvm_compact/sha256.txt`, runs seeds `202604` (twice for replay), `202605`, `914731`, and both negative injections (`+INJECT_SVA_FAIL_RT`, `+INJECT_EARLY_BVALID_RT`), then runs fail-closed log and 28-bin coverage checks:
+
+```bash
+UVM_SRC=/path/to/uvm-1.2/src bash scripts/run_v21_uvm_verilator.sh
+```
+
+**G10 28-bin observation definitions** (sampled on transaction retirement, never averaged across `cg_cov` %):
+- `dd_w1..4`, `dd_r1..4` (8 bins): write/read retired with observed post-ACCEPT outstanding depth `1..4`
+- `ds_wc`, `ds_ws`, `ds_rc`, `ds_rs` (4 bins): write/read clean vs stalled (`valid && !ready`)
+- `hd_n1`, `hd_nm`, `hd_r2`, `hd_rm`, `hd_w2`, `hd_wm`, `hd_a2`, `hd_am` (8 bins): hazard (`NONE/RAW/WAR/WAW`) × depth (`1` or `2` vs `>=3`)
+- `fm_wf`, `fm_wp`, `fm_rf`, `fm_rd` (4 bins): full/partial write mask + isolated hardware forwarding (`CSR_PERF_W2R_FWD_CNT` > 0, DFI RD == 0) vs DRAM fallback
+- `sk_eq2`, `sk_gt2` (2 bins): `AW -> first W` gap `==2` vs `>2` measured inside the G9b concurrent window
+- `rf_ab`, `rf_pb` (2 bins): `REFab` and `REFpb` command counts observed on DFI
+
+Note: Verilator `UVM_NO_DPI` is 2-state simulation and does not replace Questa 4-state verification.
+
+## Reproduce `v2.1` Formal `w2r_fwd` and A/B Benchmarks
+
+```bash
+# Formal 1-byte anyconst w2r_fwd (BMC + cover + MUT_W2R_OLDEST negative)
+( cd dv/formal && sby -f w2r_fwd.sby && sby -f w2r_fwd_mut.sby )
+
+# Controlled p4_c4 A/B benchmarks (Timeout OFF vs 64, Equal-Budget REFab vs REFpb)
+make -j1 -C dv/unit -f Makefile.g4 POOL_LINES=4 CQ_DEPTH=4 COCOTB_TEST_MODULES=test_v21_ab_bench
+```
+
+Hosted GitHub Actions CI runs for `v2.1` (`p4_c4` unification + `4/4` fairness + `2/2` forwarding smoke) are pending push; local VM equivalence is recorded in `reports/dv/g7_ci_smoke_vm.log`.
+
 ## Rebuild the Sky130A hard macro
 
 The recorded run used Linux, Docker with `ghcr.io/efabless/openlane2:2.3.10`, the Sky130A PDK under `$HOME/.volare`, `sky130_fd_sc_hd`, Yosys/ABC and Icarus Verilog 14.0. Start with a fresh run directory. The ECO scripts use the preceding stage as input. Keep run tags consistent across synthesis, routing, equivalence and simulation.

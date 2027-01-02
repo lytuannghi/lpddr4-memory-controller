@@ -9,10 +9,10 @@ This single-clock controller schedules **64-byte AXI4 transfers across eight LPD
 
 | Evidence | Key result |
 |---|---|
-| [Verification](reports/dv/g6_g4_rerun_summary.md) | **55/55** cocotb tests passed and **79/79** UVM transactions matched |
-| [Checkers](reports/dv/g4_critical_bins.md) | **5/5** mutants detected and **2/2** injected faults caught |
-| [RTL](rtl/lpddr4_mc_top.v) | 10 modules, 4 shared data slots and 8 bank queues |
-| [Sky130A](reports/pnr/g6_v2_sta_9corner_summary.md) | **20 MHz** timing met at 9 corners, zero DRC and LVS errors |
+| [Verification (v2.0 + v2.1)](reports/dv/g10_coverage_report.md) | **55/55** cocotb (`p4_c4`), **79/79** Questa (`v2.0`), **143/143 × 3 seeds** Verilator UVM (`v2.1`) |
+| [Checkers & Formal](reports/dv/g11_w2r_fwd_sby.log) | **5/5** v2.0 mutants, **2/2** UVM fault injections, **G11** `w2r_fwd` BMC + `MUT_W2R_OLDEST` |
+| [RTL](rtl/lpddr4_mc_top.v) | 10 modules, 4 shared data slots and 8 bank queues (frozen `v2.0` RTL) |
+| [Sky130A](reports/pnr/g6_v2_sta_9corner_summary.md) | **20 MHz** timing met at 9 corners, zero DRC and LVS errors (`v2.0` GDSII) |
 
 **Debug highlight** · An AXI test exposed write starvation under periodic read backpressure. Before the fix, the controller accepted 1,189 reads and zero writes. [See the waveform and the fix](#axi-admission-starvation).
 
@@ -46,7 +46,9 @@ The [UVM testbench](dv/uvm/g4_uvm_tb.sv) drives directed and constrained-random 
 | [Checker qualification](reports/dv/g6_g4_mutation_summary.md) | 5/5 targeted mutations detected plus 2/2 separate negative tests |
 | [Bounded formal](reports/dv/g6_g4_formal.log) | 4 bounded checks and 4 cover tasks passed, 20 cover hits |
 
-**Coverage scope.** The covergroup samples read/write direction, two bank groups and one row-address bit. The 21 project checks have a separate denominator. RTL line and toggle coverage were not measured.
+**Coverage scope.** The `v2.0` covergroup (`g4_uvm_tb.sv`) samples read/write direction, two bank groups and one row-address bit. The `v2.1` upgrade ([`v21_uvm_tb.sv`](dv/uvm/v21_uvm_tb.sv)) adds a reusable active/passive AXI4 UVM 1.2 agent, per-ID scoreboard, 4-outstanding concurrent traffic with bounded random stalls, and a **28-bin fixed-denominator observation suite** ([`g10_coverage_report.md`](reports/dv/g10_coverage_report.md), **28/28 = 100%** across 3 Verilator 5.055 2-state `UVM_NO_DPI` seeds: `143/143` × 3 = `429` transactions; `rf_ab`/`rf_pb` count refresh commands; RTL line/toggle code coverage was not measured). [Gate G11 formal](dv/formal/w2r_fwd_formal.sv) proves 1-byte symbolic `anyconst` forwarding with full 64-bit masks across 2 older writes + 1 read on `lpddr4_data_pool` (`BMC` PASS, 3 `cover` witnesses, `MUT_W2R_OLDEST` FAIL as expected). Hosted GitHub Actions runs for `v2.1` are pending push.
+
+> **Note on DV figures below:** Figures DV 1–11 illustrate the archived `v2.0` (`g4_uvm_tb.sv` / Questa 2025.2) verification baseline and are preserved with their original `v2.0` labels.
 
 <details>
 <summary><b>DV 1–3 · UVM architecture, eight-beat bursts and stalled responses</b></summary>
@@ -273,7 +275,13 @@ On a 64-request producer–consumer trace with overlapping reads and writes, for
 | Mean request latency in cycles | 103.9 | 75.5 | 27.3% |
 | DFI reads | 32 | 21 | 34.4% |
 
-### End-to-end workloads
+### Controlled `v2.1` A/B benchmarks (`p4_c4`, same `v2.0` RTL)
+
+On identical `p4_c4` traces (`seed 202604`, [`g12_v21_ab_benchmark.md`](reports/dv/g12_v21_ab_benchmark.md)):
+- **Isolated Timeout (`T=64` vs `T=0`):** reduces `random_mix` cycles by **−3.7%** (`2,115 -> 2,037`), but increases `ai_burst` (**+20.4%**, `887 -> 1,068`) and `cpu_mix` (**+6.7%**, `1,639 -> 1,749`) due to premature idle precharges (`hit` drops `36 -> 15` and `22 -> 8`).
+- **Equal-Budget Refresh (`tREFI_per_bank = 1440`, synthetic `tRFCab=24`, `tRFCpb=12`):** `REFpb` reduces mean latency (**−3.7%**, `95.3 -> 91.8` cycles) via bank overlap, while increasing total cycles slightly (`1,683 -> 1,717`, **+2.0%**) and `p95` (`125 -> 160`) across `13` `REFpb` events vs `1` `REFab` event.
+
+### End-to-end workloads (`v2.0` archived)
 
 The integrated configuration used **2.6% fewer cycles** on `random_mix` but **23.0% more** on `ai_burst`. The latter recorded 23 idle precharges. These results compare multiple policy changes together. The driver waits for same-line write responses before issuing reads, so forwarding never triggers.
 
