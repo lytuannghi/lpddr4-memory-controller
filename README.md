@@ -43,7 +43,7 @@ The `v2.1` upgrade adds a reusable active/passive AXI4 UVM 1.2 agent and per-ID 
 | [Observation coverage](reports/dv/g10_coverage_report.md) | **28/28 (100%)** fixed bins across 3 seeds (`429` transactions; `rf_ab`/`rf_pb` count refresh commands; RTL code coverage not measured) |
 | [Bounded formal (`depth = 26`)](dv/formal/w2r_fwd_formal.sv) | 2 older writes + 1 read, 1-byte `anyconst` index + full 64-bit masks on `lpddr4_data_pool`: [BMC PASS + 3 covers](reports/dv/g11_w2r_fwd_sby.log), [`MUT_W2R_OLDEST` FAIL](reports/dv/g11_w2r_fwd_mut_sby.log) |
 
-Hosted GitHub Actions runs for `v2.1` are pending push.
+Hosted CI passed on commit `8e96c5c` in [GitHub Actions run 53332485745](https://github.com/lytuannghi/lpddr4-memory-controller/actions/runs/53332485745) (`p4_c4`, 6/6 functional smoke tests: 4 AXI fairness + 2 forwarding; full UVM runs separately).
 
 ### Archived `v2.0` verification baseline
 

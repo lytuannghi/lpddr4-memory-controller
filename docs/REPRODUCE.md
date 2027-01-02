@@ -116,7 +116,7 @@ Note: Verilator `UVM_NO_DPI` is 2-state simulation and does not replace Questa 4
 make -j1 -C dv/unit -f Makefile.g4 POOL_LINES=4 CQ_DEPTH=4 COCOTB_TEST_MODULES=test_v21_ab_bench
 ```
 
-Hosted GitHub Actions CI runs for `v2.1` (`p4_c4` unification + `4/4` fairness + `2/2` forwarding smoke) are pending push; local VM equivalence is recorded in `reports/dv/g7_ci_smoke_vm.log`.
+Hosted CI passed on commit `8e96c5c` in [GitHub Actions run 53332485745](https://github.com/lytuannghi/lpddr4-memory-controller/actions/runs/53332485745) (`p4_c4` unification + 6/6 functional smoke tests: 4 AXI fairness + 2 forwarding; full UVM runs separately); local VM equivalence is recorded in `reports/dv/g7_ci_smoke_vm.log`.
 
 ## Rebuild the Sky130A hard macro
 
