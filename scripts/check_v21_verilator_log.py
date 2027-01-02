@@ -17,6 +17,15 @@ FOOTER_FAT_RX = re.compile(r"^UVM_FATAL\s*:\s*(\d+)\s*$", re.MULTILINE)
 HASH_RX = re.compile(r"^0x[0-9a-fA-F]{8}$")
 
 
+def parse_kv_strict(text: str, label: str) -> dict[str, str]:
+    kv: dict[str, str] = {}
+    for k, v in KV_RX.findall(text):
+        if k in kv:
+            raise AssertionError(f"{label}: duplicate key {k!r}")
+        kv[k] = v
+    return kv
+
+
 def parse_summary(text: str) -> tuple[dict[str, str], int]:
     if not text.strip():
         raise AssertionError("Empty log")
@@ -24,7 +33,7 @@ def parse_summary(text: str) -> tuple[dict[str, str], int]:
     if len(matches) != 1:
         raise AssertionError(f"Expected exactly 1 [V21_SUMMARY], found {len(matches)}")
     m = matches[0]
-    kv = dict(KV_RX.findall(m.group(1)))
+    kv = parse_kv_strict(m.group(1), "[V21_SUMMARY]")
     return kv, m.end()
 
 
@@ -87,6 +96,7 @@ def run_self_test(sample_pass_path: Path, require_g9: bool) -> None:
         ("missing_sb_pass", good.replace("sb_pass=", "x_sb=").replace("exp_pass=", "x_ep=")),
         ("nonzero_footer_err", good.replace("UVM_ERROR :    0", "UVM_ERROR :    1")),
         ("real_uvm_err", "UVM_ERROR tb.sv(1) @ 10: uvm_test_top [BAD] err\n" + good),
+        ("dup_summary_key", good.replace("sb_pass=", "sb_pass=0 sb_pass=")),
     ]
     for name, txt in bad_cases:
         try:
