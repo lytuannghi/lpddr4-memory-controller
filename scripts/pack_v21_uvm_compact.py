@@ -9,6 +9,7 @@ a SHA-256 manifest to build/v21_uvm_compact/sha256.txt and reports/dv/g8_v21_uvm
 """
 from __future__ import annotations
 
+import argparse
 import hashlib
 import re
 from pathlib import Path
@@ -16,8 +17,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "build" / "v21_uvm_compact"
 OUT.mkdir(parents=True, exist_ok=True)
-REPORT_SHA = ROOT / "reports" / "dv" / "g8_v21_uvm_compact_sha256.txt"
-REPORT_SHA.parent.mkdir(parents=True, exist_ok=True)
 
 DEFS_HDR = ROOT / "rtl" / "lpddr4_mc_defs.vh"
 DUT_FILES = [
@@ -130,6 +129,10 @@ def build_bundle(files: list[str]) -> str:
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser(description="Pack v2.1 UVM TB + DUT into 2 compact SV files (<100 KB each).")
+    ap.add_argument("--gate", default=None, help="Optional gate label to also save reports/dv/<gate>_v21_uvm_compact_sha256.txt")
+    args = ap.parse_args()
+
     manifest: list[str] = []
     for name, files in [("design.sv", DUT_FILES), ("testbench.sv", TB_FILES)]:
         txt = build_bundle(files)
@@ -142,7 +145,11 @@ def main() -> None:
         print(f"{name}: {len(b)} bytes, sha256={h}")
     manifest_txt = "\n".join(manifest) + "\n"
     (OUT / "sha256.txt").write_text(manifest_txt, encoding="utf-8")
-    REPORT_SHA.write_text(manifest_txt, encoding="utf-8")
+    if args.gate:
+        report_sha = ROOT / "reports" / "dv" / f"{args.gate}_v21_uvm_compact_sha256.txt"
+        report_sha.parent.mkdir(parents=True, exist_ok=True)
+        report_sha.write_text(manifest_txt, encoding="utf-8")
+        print(f"Manifest saved: {report_sha}")
 
 
 if __name__ == "__main__":

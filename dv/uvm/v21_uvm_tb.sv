@@ -46,7 +46,6 @@ typedef enum bit [2:0] {
 class axi4_agent_cfg extends uvm_object;
     uvm_active_passive_enum is_active = UVM_ACTIVE;
     int max_outstanding   = 4;
-    int watchdog_cycles   = 2000;
     bit enable_aw_w_skew  = 1'b1;
     bit enable_backpress  = 1'b1;
     `uvm_object_utils(axi4_agent_cfg)
@@ -102,6 +101,7 @@ class axi4_driver extends uvm_driver #(axi4_seq_item);
     `uvm_component_utils(axi4_driver)
     virtual g2a_if vif;
     axi4_agent_cfg cfg;
+    bit            rand_backpress_en = 1'b0;
 
     function new(string name, uvm_component parent); super.new(name, parent); endfunction
 
@@ -139,8 +139,39 @@ class axi4_driver extends uvm_driver #(axi4_seq_item);
         vif.arvalid = 0;
     endtask
 
+    task backpressure_loop();
+        int b_stall_run = 0;
+        int r_stall_run = 0;
+        forever begin
+            @(negedge vif.clk);
+            if (vif.por_rst_n !== 1'b1) begin
+                b_stall_run = 0; r_stall_run = 0;
+                continue;
+            end
+            if (cfg.enable_backpress && rand_backpress_en) begin
+                if (b_stall_run >= 3 || $urandom_range(0, 2) != 0) begin
+                    vif.bready = 1'b1;
+                    b_stall_run = 0;
+                end else begin
+                    vif.bready = 1'b0;
+                    b_stall_run++;
+                end
+                if (r_stall_run >= 3 || $urandom_range(0, 2) != 0) begin
+                    vif.rready = 1'b1;
+                    r_stall_run = 0;
+                end else begin
+                    vif.rready = 1'b0;
+                    r_stall_run++;
+                end
+            end
+        end
+    endtask
+
     task run_phase(uvm_phase phase);
         axi4_seq_item req;
+        fork
+            backpressure_loop();
+        join_none
         forever begin
             seq_item_port.get_next_item(req);
             if (req.raw_aw_only) begin
@@ -179,6 +210,7 @@ endclass
 class axi4_monitor extends uvm_monitor;
     `uvm_component_utils(axi4_monitor)
     virtual g2a_if vif;
+    axi4_agent_cfg cfg;
     uvm_analysis_port #(axi4_obs_item) ap;
 
     int mon_err_cnt  = 0;
@@ -189,9 +221,14 @@ class axi4_monitor extends uvm_monitor;
     int cyc_cnt      = 0;
     int active_outst = 0;
     int max_outst    = 0;
+    bit g9_window_en = 1'b0;
+    int g9_max_outst = 0;
+    int g9_b_stall_cyc = 0;
+    int g9_r_stall_cyc = 0;
+    int g9_skew_cnt    = 0;
     bit bvalid_first_seen = 0;
 
-    typedef struct { bit [3:0] id; bit [29:0] addr; } aw_meta_t;
+    typedef struct { bit [3:0] id; bit [29:0] addr; int aw_cyc; } aw_meta_t;
     aw_meta_t  aw_q[$];
     bit [63:0] w_buf[8];
     bit [7:0]  s_buf[8];
@@ -221,6 +258,8 @@ class axi4_monitor extends uvm_monitor;
         super.build_phase(phase);
         if (!uvm_config_db#(virtual g2a_if)::get(this, "", "vif", vif))
             `uvm_fatal("NOVIF", "axi4_monitor missing g2a_if")
+        if (!uvm_config_db#(axi4_agent_cfg)::get(this, "", "cfg", cfg))
+            cfg = axi4_agent_cfg::type_id::create("cfg");
     endfunction
 
     function void chk_unk(bit unk, string tag);
@@ -258,14 +297,19 @@ class axi4_monitor extends uvm_monitor;
                 bit b_hs  = (vif.bvalid  === 1'b1 && vif.bready  === 1'b1);
                 bit rl_hs = (vif.rvalid  === 1'b1 && vif.rready  === 1'b1 && vif.rlast === 1'b1);
                 active_outst = active_outst + (aw_hs ? 1 : 0) + (ar_hs ? 1 : 0) - (b_hs ? 1 : 0) - (rl_hs ? 1 : 0);
+                if (active_outst < 0 || active_outst > cfg.max_outstanding) begin
+                    mon_err_cnt++;
+                    `uvm_error("OUTST_RANGE", $sformatf("active_outst=%0d out of [0..%0d]", active_outst, cfg.max_outstanding))
+                end
                 if (active_outst > max_outst) max_outst = active_outst;
+                if (g9_window_en && active_outst > g9_max_outst) g9_max_outst = active_outst;
             end
 
             if (vif.awvalid === 1'b1 && vif.awready === 1'b1) begin
                 aw_meta_t m;
                 axi4_obs_item item = axi4_obs_item::type_id::create("obs_aw");
                 chk_unk($isunknown({vif.awid, vif.awaddr}), "AW_PAYLOAD");
-                m.id = vif.awid; m.addr = vif.awaddr[29:0];
+                m.id = vif.awid; m.addr = vif.awaddr[29:0]; m.aw_cyc = cyc_cnt;
                 aw_q.push_back(m);
                 item.kind = OBS_AW_META; item.id = m.id; item.addr = m.addr; item.cyc = cyc_cnt;
                 item.active_outst = active_outst;
@@ -277,6 +321,10 @@ class axi4_monitor extends uvm_monitor;
                 for (int k = 0; k < 8; k++) begin
                     if (vif.wstrb[k] === 1'b1 && $isunknown(vif.wdata[k*8 +: 8]))
                         chk_unk(1'b1, $sformatf("W_DATA_B%0d", k));
+                end
+                if (w_beat_idx == 0 && aw_q.size() > 0) begin
+                    if (g9_window_en && (cyc_cnt > aw_q[0].aw_cyc + 1))
+                        g9_skew_cnt++;
                 end
                 w_buf[w_beat_idx] = vif.wdata;
                 s_buf[w_beat_idx] = vif.wstrb;
@@ -324,6 +372,7 @@ class axi4_monitor extends uvm_monitor;
                     b_hold = 0; bvalid_first_seen = 0;
                 end else begin
                     b_hold = 1; b_id_hold = vif.bid; b_resp_hold = vif.bresp; b_stall_cyc++;
+                    if (g9_window_en) g9_b_stall_cyc++;
                 end
             end else begin
                 b_hold = 0; bvalid_first_seen = 0;
@@ -382,6 +431,7 @@ class axi4_monitor extends uvm_monitor;
                     r_had_stall = 1;
                     r_active = 1; r_id_hold = vif.rid; r_data_hold = vif.rdata;
                     r_resp_hold = vif.rresp; r_last_hold = vif.rlast; r_stall_cyc++;
+                    if (g9_window_en) g9_r_stall_cyc++;
                 end
             end else begin
                 r_active = 0;
@@ -476,16 +526,18 @@ class v21_scoreboard extends uvm_scoreboard;
     endfunction
 
     function void sample_cov(bit is_wr, bit [29:0] addr, int outst, bit stall);
+        if (outst < 0 || outst > 4) begin
+            sb_mismatch++;
+            `uvm_error("OUTST_COV", $sformatf("Observed outst=%0d outside [0..4] (no clamp)", outst))
+        end
         cur_is_wr = is_wr; cur_addr = addr;
-        cur_outst = (outst < 1) ? 1 : ((outst > 4) ? 4 : outst);
+        cur_outst = outst;
         cur_stall = stall;
         cg_axi.sample();
-        if (!stall) begin
-            if (is_wr) bin_wr++; else bin_rd++;
-            if (addr[14:12] <= 3) bin_b0_3++; else bin_b4_7++;
-            if (addr[15] == 1'b0) bin_row0++; else bin_row1++;
-            mix_hash({is_wr, addr[15:0], 15'd0});
-        end
+        if (is_wr) bin_wr++; else bin_rd++;
+        if (addr[14:12] <= 3) bin_b0_3++; else bin_b4_7++;
+        if (addr[15] == 1'b0) bin_row0++; else bin_row1++;
+        mix_hash({is_wr, addr[15:0], 15'd0});
     endfunction
 
     function void apply_write_mem(bit [29:0] addr, bit [63:0] data[8], bit [7:0] strb[8]);
@@ -524,8 +576,8 @@ class v21_scoreboard extends uvm_scoreboard;
                 pw.active_outst = item.active_outst;
                 aw_w_order.push_back(pw);
                 pend_wr[item.id].push_back(pw);
-                sample_cov(1'b1, item.addr, item.active_outst, 1'b0);
-                mix_hash({3'd0, item.id, 2'd0, 23'd0});
+                mix_hash({2'b00, item.addr});
+                mix_hash({28'd0, item.id});
             end
             OBS_WR_DATA: begin
                 if (aw_w_order.size() == 0) begin
@@ -534,6 +586,13 @@ class v21_scoreboard extends uvm_scoreboard;
                 end else begin
                     exp_wr_t pw = aw_w_order.pop_front();
                     apply_write_mem(pw.addr, item.data_beats, item.strb_beats);
+                    mix_hash({2'b01, pw.addr});
+                    mix_hash({28'd1, item.id});
+                    for (int b = 0; b < 8; b++) begin
+                        mix_hash(item.data_beats[b][31:0]);
+                        mix_hash(item.data_beats[b][63:32]);
+                        mix_hash({24'd0, item.strb_beats[b]});
+                    end
                     committed_wr_seq = pw.wr_seq;
                     foreach (pend_wr[wid]) begin
                         for (int j = 0; j < pend_wr[wid].size(); j++) begin
@@ -582,8 +641,8 @@ class v21_scoreboard extends uvm_scoreboard;
                         sb_pass++;
                         mix_hash({3'd2, item.id, item.resp, 23'd0});
                     end
-                    if (item.had_stall)
-                        sample_cov(1'b1, pw.addr, pw.active_outst, 1'b1);
+                    if (item.resp === `AXI_RESP_OKAY && pw.w_ready && pw.b_first_ok)
+                        sample_cov(1'b1, pw.addr, pw.active_outst, item.had_stall);
                 end
             end
             OBS_RD_REQ: begin
@@ -603,7 +662,8 @@ class v21_scoreboard extends uvm_scoreboard;
                     pr.resolved = 0;
                 end
                 pend_rd[item.id].push_back(pr);
-                sample_cov(1'b0, item.addr, item.active_outst, 1'b0);
+                mix_hash({2'b10, item.addr});
+                mix_hash({28'd2, item.id});
             end
             OBS_R_RSP: begin
                 if (!pend_rd.exists(item.id) || pend_rd[item.id].size() == 0) begin
@@ -623,11 +683,14 @@ class v21_scoreboard extends uvm_scoreboard;
                                            item.id, pr.addr, b, pr.exp_beats[b], item.data_beats[b]))
                             end
                             mix_hash(item.data_beats[b][31:0]);
+                            mix_hash(item.data_beats[b][63:32]);
                         end
+                        mix_hash({2'b11, pr.addr});
+                        mix_hash({28'd3, item.id});
                         if (ok) sb_pass++; else sb_mismatch++;
                     end
-                    if (item.had_stall)
-                        sample_cov(1'b0, pr.addr, pr.active_outst, 1'b1);
+                    if (pr.resolved)
+                        sample_cov(1'b0, pr.addr, pr.active_outst, item.had_stall);
                 end
             end
         endcase
@@ -676,11 +739,41 @@ class v21_rand_seq extends uvm_sequence #(axi4_seq_item);
     endtask
 endclass
 
+class v21_g9_concurrent_seq extends uvm_sequence #(axi4_seq_item);
+    `uvm_object_utils(v21_g9_concurrent_seq)
+    int unsigned num_ops = 48;
+
+    function new(string name = "v21_g9_concurrent_seq");
+        super.new(name);
+    endfunction
+
+    task body();
+        bit [29:0] hot_addrs[3] = '{30'h0000_0000, 30'h0000_1000, 30'h0000_2000};
+        for (int i = 0; i < num_ops; i++) begin
+            axi4_seq_item req = axi4_seq_item::type_id::create($sformatf("g9_tx_%0d", i));
+            start_item(req);
+            if (!req.randomize()) `uvm_fatal("RAND", "v21_g9_concurrent_seq randomize failed")
+            if ((i % 3) != 2) begin
+                // Mix hot hazard lines for RAW/WAR/WAW + same-ID/diff-ID ordering
+                req.addr = hot_addrs[i % 3];
+                req.id   = (i % 4 == 0) ? 4'd1 : req.id[2:0];
+            end
+            finish_item(req);
+        end
+    endtask
+endclass
+
 class v21_base_test extends uvm_test;
     `uvm_component_utils(v21_base_test)
     v21_env        env;
     axi4_agent_cfg cfg;
     virtual g2a_if vif;
+
+    bit [31:0] ip_ver, refpb_cnt, w2r_fwd_cnt, wr_drain_cnt, idle_pre_cnt;
+    int p1_refab = 0, p1_sva_fail = 0, p1_proc_fail = 0, p1_dram_err = 0;
+    int expected_pass = 0;
+    bit require_g9_checks = 1'b0;
+    bit g9_ooo_raw_nonblock_ok = 1'b0;
 
     function new(string name, uvm_component parent); super.new(name, parent); endfunction
 
@@ -730,16 +823,12 @@ class v21_base_test extends uvm_test;
                    env.agent.mon.w_beat_idx, env.agent.mon.r_beat_idx))
     endtask
 
-    task run_phase(uvm_phase phase);
+    task run_v20_body();
         bit [63:0] d[8];
         bit [7:0]  s[8];
         bit [29:0] addrs[12];
-        bit [31:0] ip_ver, ctrl_rb, err_rb, refpb_cnt, w2r_fwd_cnt, wr_drain_cnt, idle_pre_cnt;
-        int p1_refab = 0, p1_sva_fail = 0, p1_proc_fail = 0, p1_dram_err = 0;
-        int expected_pass = 0;
+        bit [31:0] ctrl_rb, err_rb;
         axi4_seq_item it;
-        uvm_report_server rs;
-        phase.raise_objection(this);
 
         vif.por_rst_n = 0; vif.warm_rst_n = 1;
         vif.psel = 0; vif.penable = 0; vif.pwrite = 0; vif.paddr = 0; vif.pwdata = 0;
@@ -870,7 +959,10 @@ class v21_base_test extends uvm_test;
             expected_pass += 32;
             wait_drain();
         end
+    endtask
 
+    task emit_summary();
+        uvm_report_server rs;
         repeat (160) @(posedge vif.clk);
         apb_wr(`CSR_PERF_CTRL, 32'd1);
         apb_rd(`CSR_PERF_REFPB_CNT,    refpb_cnt);
@@ -887,11 +979,14 @@ class v21_base_test extends uvm_test;
             int tot_proc_fail = p1_proc_fail + vif.proc_fail_cnt;
             int tot_dram_err  = p1_dram_err  + vif.dram_proto_err;
             int tot_refab     = p1_refab     + vif.cov_refab_cnt;
-            $display("[V21_SUMMARY] ver=0x%08h sb_pass=%0d exp_pass=%0d sb_mismatch=%0d mon_err=%0d pending=%0d aw_q=%0d w_b=%0d r_b=%0d b_stall=%0d r_stall=%0d max_outst=%0d uvm_err=%0d sva_fail=%0d proc_fail=%0d dram_err=%0d cg_cov=%0.2f trace_hash=0x%08h",
+            bit g9_ok         = (!require_g9_checks) || (env.agent.mon.g9_max_outst == 4 && env.agent.mon.g9_b_stall_cyc > 0 && env.agent.mon.g9_r_stall_cyc > 0 && env.agent.mon.g9_skew_cnt > 0 && g9_ooo_raw_nonblock_ok);
+            $display("[V21_SUMMARY] ver=0x%08h sb_pass=%0d exp_pass=%0d sb_mismatch=%0d mon_err=%0d pending=%0d aw_q=%0d w_b=%0d r_b=%0d b_stall=%0d r_stall=%0d max_outst=%0d g9_max_outst=%0d g9_b_stall=%0d g9_r_stall=%0d g9_skew=%0d g9_ooo=%0d uvm_err=%0d sva_fail=%0d proc_fail=%0d dram_err=%0d cg_cov=%0.2f trace_hash=0x%08h",
                      ip_ver, env.sb.sb_pass, expected_pass, env.sb.sb_mismatch, env.agent.mon.mon_err_cnt,
                      pend, env.agent.mon.aw_q.size(), env.agent.mon.w_beat_idx, env.agent.mon.r_beat_idx,
-                     env.agent.mon.b_stall_cyc, env.agent.mon.r_stall_cyc, env.agent.mon.max_outst, uvm_errs,
-                     tot_sva_fail, tot_proc_fail, tot_dram_err,
+                     env.agent.mon.b_stall_cyc, env.agent.mon.r_stall_cyc, env.agent.mon.max_outst,
+                     env.agent.mon.g9_max_outst, env.agent.mon.g9_b_stall_cyc, env.agent.mon.g9_r_stall_cyc,
+                     env.agent.mon.g9_skew_cnt, g9_ooo_raw_nonblock_ok,
+                     uvm_errs, tot_sva_fail, tot_proc_fail, tot_dram_err,
                      env.sb.cg_axi.get_coverage(), env.sb.trace_hash);
             $display("[V21_BINS] wr=%0d rd=%0d b0_3=%0d b4_7=%0d row0=%0d row1=%0d refab=%0d refpb=%0d cov_act=%0d cov_wr=%0d cov_rd=%0d cov_refab=%0d cov_refpb=%0d csr_refpb=%0d csr_fwd=%0d csr_wd=%0d csr_idle_pre=%0d",
                      env.sb.bin_wr, env.sb.bin_rd, env.sb.bin_b0_3, env.sb.bin_b4_7,
@@ -905,11 +1000,88 @@ class v21_base_test extends uvm_test;
                 env.agent.mon.b_stall_cyc > 0 && env.agent.mon.r_stall_cyc > 0 &&
                 uvm_errs == 0 && tot_sva_fail == 0 && tot_proc_fail == 0 &&
                 tot_dram_err == 0 && tot_refab > 0 &&
-                vif.cov_refpb_cnt > 0 && refpb_cnt > 0 && w2r_fwd_cnt > 0)
+                vif.cov_refpb_cnt > 0 && refpb_cnt > 0 && w2r_fwd_cnt > 0 && g9_ok)
                 $display("V21_UVM_PASS");
             else
                 $display("V21_UVM_FAIL");
         end
+    endtask
+
+    task run_phase(uvm_phase phase);
+        phase.raise_objection(this);
+        run_v20_body();
+        emit_summary();
+        phase.drop_objection(this);
+    endtask
+endclass
+
+class v21_g9_test extends v21_base_test;
+    `uvm_component_utils(v21_g9_test)
+    function new(string name, uvm_component parent); super.new(name, parent); endfunction
+
+    task run_phase(uvm_phase phase);
+        bit [63:0] d[8];
+        bit [7:0]  s[8];
+        axi4_seq_item it;
+        int sb_before;
+        phase.raise_objection(this);
+        require_g9_checks = 1'b1;
+
+        run_v20_body();
+
+        // G9a: Prove AR(Y) completes BEFORE W of AW(X) when AW(X) is missing W (Y != X)
+        for (int b = 0; b < 8; b++) begin d[b] = 64'hDEAD_BEEF_0000_0000 + b; s[b] = 8'hFF; end
+        it = axi4_seq_item::type_id::create("g9_pre_y");
+        it.is_write = 1; it.addr = 30'h0000_0040; it.id = 4'd6; it.aw_w_skew = 0;
+        it.data_beats = d; it.strb_beats = s;
+        send_item(it);
+        wait_drain();
+        expected_pass++;
+
+        sb_before = env.sb.sb_pass;
+        it = axi4_seq_item::type_id::create("g9_aw_x_no_w");
+        it.raw_aw_only = 1; it.addr = 30'h0000_0000; it.id = 4'd1;
+        send_item(it);
+        it = axi4_seq_item::type_id::create("g9_ar_y_before_w");
+        it.is_write = 0; it.addr = 30'h0000_0040; it.id = 4'd2;
+        send_item(it);
+        for (int c = 0; c < 500; c++) begin
+            if (env.sb.sb_pass == sb_before + 1) begin
+                g9_ooo_raw_nonblock_ok = 1'b1;
+                break;
+            end
+            @(posedge vif.clk);
+        end
+        if (!g9_ooo_raw_nonblock_ok)
+            `uvm_error("G9_OOO_RAW_BLOCKED", "AR(Y) did not complete before W of AW(X)")
+        for (int b = 0; b < 8; b++) begin d[b] = 64'hBEEF_CAFE_1111_0000 + b; s[b] = 8'hFF; end
+        it = axi4_seq_item::type_id::create("g9_w_x");
+        it.raw_w_only = 1; it.data_beats = d; it.strb_beats = s;
+        send_item(it);
+        wait_drain();
+        expected_pass += 2;
+
+        // G9b: Concurrent 1..4 outstanding traffic + real AW/W skew + random B/R stalls + same-ID/diff-ID + RAW/WAR/WAW
+        env.agent.mon.g9_max_outst   = 0;
+        env.agent.mon.g9_b_stall_cyc = 0;
+        env.agent.mon.g9_r_stall_cyc = 0;
+        env.agent.mon.g9_skew_cnt    = 0;
+        env.agent.mon.g9_window_en   = 1'b1;
+        env.agent.drv.rand_backpress_en = 1'b1;
+        begin
+            v21_g9_concurrent_seq g9_seq = v21_g9_concurrent_seq::type_id::create("g9_seq");
+            g9_seq.num_ops = 48;
+            g9_seq.start(env.agent.sqr);
+            expected_pass += 48;
+        end
+        env.agent.drv.rand_backpress_en = 1'b0;
+        @(negedge vif.clk);
+        vif.bready = 1'b1;
+        vif.rready = 1'b1;
+        wait_drain(2000);
+        env.agent.mon.g9_window_en   = 1'b0;
+
+        emit_summary();
         phase.drop_objection(this);
     endtask
 endclass
@@ -1073,6 +1245,6 @@ module tb_v21_uvm;
 
     initial begin
         uvm_config_db#(virtual g2a_if)::set(null, "*", "vif", vif);
-        run_test("v21_base_test");
+        run_test("v21_g9_test");
     end
 endmodule
