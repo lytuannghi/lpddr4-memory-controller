@@ -59,7 +59,7 @@ def check_positive_text(text: str, label: str, require_g9: bool) -> dict[str, st
     exp_pass = int(kv["exp_pass"])
     if sb_pass <= 0 or sb_pass != exp_pass:
         raise AssertionError(f"{label}: invalid sb_pass={sb_pass} exp_pass={exp_pass}")
-    for zero_k in ("sb_mismatch", "mon_err", "pending", "uvm_err", "sva_fail", "proc_fail", "dram_err"):
+    for zero_k in ("sb_mismatch", "mon_err", "pending", "aw_q", "w_b", "r_b", "uvm_err", "sva_fail", "proc_fail", "dram_err"):
         if zero_k not in kv or int(kv[zero_k]) != 0:
             raise AssertionError(f"{label}: {zero_k}={kv.get(zero_k)} != 0")
     if not HASH_RX.match(kv.get("trace_hash", "")):

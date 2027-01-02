@@ -226,6 +226,8 @@ class axi4_monitor extends uvm_monitor;
     int g9_b_stall_cyc = 0;
     int g9_r_stall_cyc = 0;
     int g9_skew_cnt    = 0;
+    int bin_skew_eq2   = 0;
+    int bin_skew_gt2   = 0;
     bit bvalid_first_seen = 0;
 
     typedef struct { bit [3:0] id; bit [29:0] addr; int aw_cyc; } aw_meta_t;
@@ -322,9 +324,11 @@ class axi4_monitor extends uvm_monitor;
                     if (vif.wstrb[k] === 1'b1 && $isunknown(vif.wdata[k*8 +: 8]))
                         chk_unk(1'b1, $sformatf("W_DATA_B%0d", k));
                 end
-                if (w_beat_idx == 0 && aw_q.size() > 0) begin
-                    if (g9_window_en && (cyc_cnt > aw_q[0].aw_cyc + 1))
-                        g9_skew_cnt++;
+                if (g9_window_en && w_beat_idx == 0 && aw_q.size() > 0) begin
+                    int gap = cyc_cnt - aw_q[0].aw_cyc;
+                    if (gap == 2) bin_skew_eq2++;
+                    else if (gap > 2) bin_skew_gt2++;
+                    if (gap > 1) g9_skew_cnt++;
                 end
                 w_buf[w_beat_idx] = vif.wdata;
                 s_buf[w_beat_idx] = vif.wstrb;
@@ -479,6 +483,8 @@ class v21_scoreboard extends uvm_scoreboard;
         bit        b_first_ok;
         int        wr_seq;
         int        active_outst;
+        bit [1:0]  haz_kind;
+        bit        full_mask;
     } exp_wr_t;
 
     typedef struct {
@@ -486,6 +492,7 @@ class v21_scoreboard extends uvm_scoreboard;
         bit        resolved;
         int        wait_wr_seq;
         int        active_outst;
+        bit [1:0]  haz_kind;
         bit [63:0] exp_beats[8];
     } exp_rd_t;
 
@@ -494,6 +501,16 @@ class v21_scoreboard extends uvm_scoreboard;
     exp_wr_t   aw_w_order[$];
     exp_wr_t   pend_wr[bit [3:0]][$];
     exp_rd_t   pend_rd[bit [3:0]][$];
+
+    // G10 fixed-denominator (28 bins) observation-based coverage counters
+    int cov_dd_wr[4];   // depth 1..4
+    int cov_dd_rd[4];   // depth 1..4
+    int cov_ds_wc = 0, cov_ds_ws = 0, cov_ds_rc = 0, cov_ds_rs = 0;
+    int cov_hd_n1 = 0, cov_hd_nm = 0; // NONE x {1, 2..4}
+    int cov_hd_r2 = 0, cov_hd_rm = 0; // RAW  x {2, 3..4}
+    int cov_hd_w2 = 0, cov_hd_wm = 0; // WAR  x {2, 3..4}
+    int cov_hd_a2 = 0, cov_hd_am = 0; // WAW  x {2, 3..4}
+    int cov_fm_wf = 0, cov_fm_wp = 0, cov_fm_rf = 0, cov_fm_rd = 0;
 
     int sb_pass = 0, sb_mismatch = 0;
     int bin_wr = 0, bin_rd = 0, bin_b0_3 = 0, bin_b4_7 = 0;
@@ -568,12 +585,21 @@ class v21_scoreboard extends uvm_scoreboard;
         case (item.kind)
             OBS_AW_META: begin
                 exp_wr_t pw;
+                bit has_war = 1'b0, has_waw = 1'b0;
+                foreach (pend_rd[rid])
+                    for (int j = 0; j < pend_rd[rid].size(); j++)
+                        if (pend_rd[rid][j].addr == item.addr) has_war = 1'b1;
+                foreach (pend_wr[wid])
+                    for (int j = 0; j < pend_wr[wid].size(); j++)
+                        if (pend_wr[wid][j].addr == item.addr) has_waw = 1'b1;
                 pw.addr         = item.addr;
                 pw.w_ready      = 0;
                 pw.w7_cyc       = -1;
                 pw.b_first_ok   = 0;
                 pw.wr_seq       = next_wr_seq++;
                 pw.active_outst = item.active_outst;
+                pw.haz_kind     = has_war ? 2'd2 : (has_waw ? 2'd3 : 2'd0);
+                pw.full_mask    = 1'b0;
                 aw_w_order.push_back(pw);
                 pend_wr[item.id].push_back(pw);
                 mix_hash({2'b00, item.addr});
@@ -585,10 +611,12 @@ class v21_scoreboard extends uvm_scoreboard;
                     `uvm_error("WR_ORDER", "W data arrived with empty aw_w_order")
                 end else begin
                     exp_wr_t pw = aw_w_order.pop_front();
+                    bit is_full = 1'b1;
                     apply_write_mem(pw.addr, item.data_beats, item.strb_beats);
                     mix_hash({2'b01, pw.addr});
                     mix_hash({28'd1, item.id});
                     for (int b = 0; b < 8; b++) begin
+                        if (item.strb_beats[b] !== 8'hFF) is_full = 1'b0;
                         mix_hash(item.data_beats[b][31:0]);
                         mix_hash(item.data_beats[b][63:32]);
                         mix_hash({24'd0, item.strb_beats[b]});
@@ -597,8 +625,9 @@ class v21_scoreboard extends uvm_scoreboard;
                     foreach (pend_wr[wid]) begin
                         for (int j = 0; j < pend_wr[wid].size(); j++) begin
                             if (pend_wr[wid][j].wr_seq == pw.wr_seq) begin
-                                pend_wr[wid][j].w_ready = 1;
-                                pend_wr[wid][j].w7_cyc  = item.cyc;
+                                pend_wr[wid][j].w_ready   = 1;
+                                pend_wr[wid][j].w7_cyc    = item.cyc;
+                                pend_wr[wid][j].full_mask = is_full;
                             end
                         end
                     end
@@ -641,19 +670,36 @@ class v21_scoreboard extends uvm_scoreboard;
                         sb_pass++;
                         mix_hash({3'd2, item.id, item.resp, 23'd0});
                     end
-                    if (item.resp === `AXI_RESP_OKAY && pw.w_ready && pw.b_first_ok)
+                    if (item.resp === `AXI_RESP_OKAY && pw.w_ready && pw.b_first_ok) begin
+                        int d_idx = (pw.active_outst >= 1 && pw.active_outst <= 4) ? (pw.active_outst - 1) : 0;
                         sample_cov(1'b1, pw.addr, pw.active_outst, item.had_stall);
+                        cov_dd_wr[d_idx]++;
+                        if (item.had_stall) cov_ds_ws++; else cov_ds_wc++;
+                        if (pw.haz_kind == 2'd0) begin
+                            if (pw.active_outst == 1) cov_hd_n1++; else cov_hd_nm++;
+                        end else if (pw.haz_kind == 2'd2) begin
+                            if (pw.active_outst == 2) cov_hd_w2++; else if (pw.active_outst >= 3) cov_hd_wm++;
+                        end else if (pw.haz_kind == 2'd3) begin
+                            if (pw.active_outst == 2) cov_hd_a2++; else if (pw.active_outst >= 3) cov_hd_am++;
+                        end
+                        if (pw.full_mask) cov_fm_wf++; else cov_fm_wp++;
+                    end
                 end
             end
             OBS_RD_REQ: begin
                 exp_rd_t pr;
                 int max_dep = 0;
+                bit has_wr_inflight = 1'b0;
                 pr.addr         = item.addr;
                 pr.active_outst = item.active_outst;
                 for (int i = 0; i < aw_w_order.size(); i++) begin
                     if (aw_w_order[i].addr == item.addr && aw_w_order[i].wr_seq > max_dep)
                         max_dep = aw_w_order[i].wr_seq;
                 end
+                foreach (pend_wr[wid])
+                    for (int j = 0; j < pend_wr[wid].size(); j++)
+                        if (pend_wr[wid][j].addr == item.addr) has_wr_inflight = 1'b1;
+                pr.haz_kind = (max_dep > 0 || has_wr_inflight) ? 2'd1 : 2'd0;
                 pr.wait_wr_seq = max_dep;
                 if (max_dep == 0) begin
                     snapshot_read_mem(item.addr, pr.exp_beats);
@@ -689,8 +735,17 @@ class v21_scoreboard extends uvm_scoreboard;
                         mix_hash({28'd3, item.id});
                         if (ok) sb_pass++; else sb_mismatch++;
                     end
-                    if (pr.resolved)
+                    if (pr.resolved && item.resp === `AXI_RESP_OKAY) begin
+                        int d_idx = (pr.active_outst >= 1 && pr.active_outst <= 4) ? (pr.active_outst - 1) : 0;
                         sample_cov(1'b0, pr.addr, pr.active_outst, item.had_stall);
+                        cov_dd_rd[d_idx]++;
+                        if (item.had_stall) cov_ds_rs++; else cov_ds_rc++;
+                        if (pr.haz_kind == 2'd0) begin
+                            if (pr.active_outst == 1) cov_hd_n1++; else cov_hd_nm++;
+                        end else begin
+                            if (pr.active_outst == 2) cov_hd_r2++; else if (pr.active_outst >= 3) cov_hd_rm++;
+                        end
+                    end
                 end
             end
         endcase
@@ -923,33 +978,51 @@ class v21_base_test extends uvm_test;
             `uvm_error("LOCK_ERR", $sformatf("Phase 5 lock failed! ctrl=0x%08h err=0x%08h", ctrl_rb, err_rb))
         @(negedge vif.clk);
 
-        // 5a) Directed overlapping W1 -> W2 -> R (W2R forwarding)
-        @(negedge vif.clk); vif.bready = 0;
-        for (int b = 0; b < 8; b++) begin d[b] = 64'h1111_2222_3333_4400 + b; s[b] = 8'hF0; end
-        it = axi4_seq_item::type_id::create("fwd_w1");
-        it.is_write = 1; it.addr = 30'h0000_1000; it.id = 4'd1; it.aw_w_skew = 0; it.data_beats = d; it.strb_beats = s;
-        send_item(it);
-        for (int b = 0; b < 8; b++) begin d[b] = 64'hAAAA_BBBB_CCCC_DD00 + b; s[b] = 8'hAF; end
-        it = axi4_seq_item::type_id::create("fwd_w2");
-        it.is_write = 1; it.addr = 30'h0000_1000; it.id = 4'd2; it.aw_w_skew = 0; it.data_beats = d; it.strb_beats = s;
-        send_item(it);
-        it = axi4_seq_item::type_id::create("fwd_r");
-        it.is_write = 0; it.addr = 30'h0000_1000; it.id = 4'd3;
-        send_item(it);
-        @(negedge vif.clk); vif.bready = 1;
-        wait_drain();
-        expected_pass += 3;
+        // 5a) Directed overlapping W1 -> W2 -> R (actual full-union W2R forwarding)
+        begin
+            bit [31:0] fwd_pre, fwd_post;
+            int dfi_rd_pre, dfi_rd_post;
+            apb_rd(`CSR_PERF_W2R_FWD_CNT, fwd_pre);
+            dfi_rd_pre = vif.cov_rd_cnt;
+            @(negedge vif.clk); vif.bready = 0;
+            for (int b = 0; b < 8; b++) begin d[b] = 64'h1111_2222_3333_4400 + b; s[b] = 8'hF0; end
+            it = axi4_seq_item::type_id::create("fwd_w1");
+            it.is_write = 1; it.addr = 30'h0000_1000; it.id = 4'd1; it.aw_w_skew = 0; it.data_beats = d; it.strb_beats = s;
+            send_item(it);
+            for (int b = 0; b < 8; b++) begin d[b] = 64'hAAAA_BBBB_CCCC_DD00 + b; s[b] = 8'hAF; end
+            it = axi4_seq_item::type_id::create("fwd_w2");
+            it.is_write = 1; it.addr = 30'h0000_1000; it.id = 4'd2; it.aw_w_skew = 0; it.data_beats = d; it.strb_beats = s;
+            send_item(it);
+            it = axi4_seq_item::type_id::create("fwd_r");
+            it.is_write = 0; it.addr = 30'h0000_1000; it.id = 4'd3;
+            send_item(it);
+            @(negedge vif.clk); vif.bready = 1;
+            wait_drain();
+            expected_pass += 3;
+            apb_rd(`CSR_PERF_W2R_FWD_CNT, fwd_post);
+            dfi_rd_post = vif.cov_rd_cnt;
+            if ((fwd_post > fwd_pre) && (dfi_rd_post == dfi_rd_pre)) env.sb.cov_fm_rf++;
+        end
 
-        // 5b) Directed partial W -> R (safe fallback to DRAM)
-        for (int b = 0; b < 8; b++) begin d[b] = 64'h5555_6666_7777_8800 + b; s[b] = 8'h0F; end
-        it = axi4_seq_item::type_id::create("fb_w");
-        it.is_write = 1; it.addr = 30'h0000_2000; it.id = 4'd4; it.aw_w_skew = 0; it.data_beats = d; it.strb_beats = s;
-        send_item(it);
-        it = axi4_seq_item::type_id::create("fb_r");
-        it.is_write = 0; it.addr = 30'h0000_2000; it.id = 4'd5;
-        send_item(it);
-        wait_drain();
-        expected_pass += 2;
+        // 5b) Directed partial W -> R (actual safe fallback to DRAM)
+        begin
+            bit [31:0] fwd_pre, fwd_post;
+            int dfi_rd_pre, dfi_rd_post;
+            apb_rd(`CSR_PERF_W2R_FWD_CNT, fwd_pre);
+            dfi_rd_pre = vif.cov_rd_cnt;
+            for (int b = 0; b < 8; b++) begin d[b] = 64'h5555_6666_7777_8800 + b; s[b] = 8'h0F; end
+            it = axi4_seq_item::type_id::create("fb_w");
+            it.is_write = 1; it.addr = 30'h0000_2000; it.id = 4'd4; it.aw_w_skew = 0; it.data_beats = d; it.strb_beats = s;
+            send_item(it);
+            it = axi4_seq_item::type_id::create("fb_r");
+            it.is_write = 0; it.addr = 30'h0000_2000; it.id = 4'd5;
+            send_item(it);
+            wait_drain();
+            expected_pass += 2;
+            apb_rd(`CSR_PERF_W2R_FWD_CNT, fwd_post);
+            dfi_rd_post = vif.cov_rd_cnt;
+            if ((fwd_post == fwd_pre) && (dfi_rd_post > dfi_rd_pre)) env.sb.cov_fm_rd++;
+        end
 
         // 5c) 32 constrained-random ops under v2.0 via uvm_sequence (start_item/finish_item)
         begin
@@ -993,6 +1066,22 @@ class v21_base_test extends uvm_test;
                      env.sb.bin_row0, env.sb.bin_row1, env.agent.mon.refab_seen, env.agent.mon.refpb_seen,
                      vif.cov_act_cnt, vif.cov_wr_cnt, vif.cov_rd_cnt, tot_refab, vif.cov_refpb_cnt,
                      refpb_cnt, w2r_fwd_cnt, wr_drain_cnt, idle_pre_cnt);
+            begin
+                string build_tag = "local";
+                int    seed_tag  = 0;
+                void'($value$plusargs("BUILD_TAG=%s", build_tag));
+                void'($value$plusargs("ntb_random_seed=%d", seed_tag));
+                $display("[V21_G10_COV] build_tag=%s seed=%0d dd_w1=%0d dd_w2=%0d dd_w3=%0d dd_w4=%0d dd_r1=%0d dd_r2=%0d dd_r3=%0d dd_r4=%0d ds_wc=%0d ds_ws=%0d ds_rc=%0d ds_rs=%0d hd_n1=%0d hd_nm=%0d hd_r2=%0d hd_rm=%0d hd_w2=%0d hd_wm=%0d hd_a2=%0d hd_am=%0d fm_wf=%0d fm_wp=%0d fm_rf=%0d fm_rd=%0d sk_eq2=%0d sk_gt2=%0d rf_ab=%0d rf_pb=%0d",
+                         build_tag, seed_tag,
+                         env.sb.cov_dd_wr[0], env.sb.cov_dd_wr[1], env.sb.cov_dd_wr[2], env.sb.cov_dd_wr[3],
+                         env.sb.cov_dd_rd[0], env.sb.cov_dd_rd[1], env.sb.cov_dd_rd[2], env.sb.cov_dd_rd[3],
+                         env.sb.cov_ds_wc, env.sb.cov_ds_ws, env.sb.cov_ds_rc, env.sb.cov_ds_rs,
+                         env.sb.cov_hd_n1, env.sb.cov_hd_nm, env.sb.cov_hd_r2, env.sb.cov_hd_rm,
+                         env.sb.cov_hd_w2, env.sb.cov_hd_wm, env.sb.cov_hd_a2, env.sb.cov_hd_am,
+                         env.sb.cov_fm_wf, env.sb.cov_fm_wp, env.sb.cov_fm_rf, env.sb.cov_fm_rd,
+                         env.agent.mon.bin_skew_eq2, env.agent.mon.bin_skew_gt2,
+                         tot_refab, vif.cov_refpb_cnt);
+            end
             if (ip_ver == 32'h0002_0004 &&
                 env.sb.sb_pass == expected_pass && env.sb.sb_mismatch == 0 &&
                 env.agent.mon.mon_err_cnt == 0 && pend == 0 && env.agent.mon.aw_q.size() == 0 &&
@@ -1019,12 +1108,11 @@ class v21_g9_test extends v21_base_test;
     `uvm_component_utils(v21_g9_test)
     function new(string name, uvm_component parent); super.new(name, parent); endfunction
 
-    task run_phase(uvm_phase phase);
+    task run_g9_body();
         bit [63:0] d[8];
         bit [7:0]  s[8];
         axi4_seq_item it;
         int sb_before;
-        phase.raise_objection(this);
         require_g9_checks = 1'b1;
 
         run_v20_body();
@@ -1080,6 +1168,70 @@ class v21_g9_test extends v21_base_test;
         vif.rready = 1'b1;
         wait_drain(2000);
         env.agent.mon.g9_window_en   = 1'b0;
+    endtask
+
+    task run_phase(uvm_phase phase);
+        phase.raise_objection(this);
+        run_g9_body();
+        emit_summary();
+        phase.drop_objection(this);
+    endtask
+endclass
+
+class v21_g10_test extends v21_g9_test;
+    `uvm_component_utils(v21_g10_test)
+    function new(string name, uvm_component parent); super.new(name, parent); endfunction
+
+    task send_wr(bit [3:0] id, bit [29:0] addr, int skew, bit full_m, bit [63:0] base);
+        axi4_seq_item it = axi4_seq_item::type_id::create("g10_wr");
+        it.is_write = 1; it.id = id; it.addr = addr; it.aw_w_skew = skew;
+        for (int b = 0; b < 8; b++) begin
+            it.data_beats[b] = base + b;
+            it.strb_beats[b] = full_m ? 8'hFF : 8'h0F;
+        end
+        send_item(it);
+        expected_pass++;
+    endtask
+
+    task send_rd(bit [3:0] id, bit [29:0] addr);
+        axi4_seq_item it = axi4_seq_item::type_id::create("g10_rd");
+        it.is_write = 0; it.id = id; it.addr = addr;
+        send_item(it);
+        expected_pass++;
+    endtask
+
+    task run_phase(uvm_phase phase);
+        phase.raise_objection(this);
+        run_g9_body();
+
+        // G10 targeted hazard x depth + skew > 2 closure bursts
+        // 1) WAR x d2: AR(A) then AW(A) with skew=2
+        send_rd(4'd1, 30'h0000_0080);
+        send_wr(4'd2, 30'h0000_0080, 2, 1'b1, 64'hC100_0000_0000_0000);
+        wait_drain();
+
+        // 2) WAR x d3..4: AR(A), AR(B), AW(A) with skew=2
+        send_rd(4'd1, 30'h0000_0080);
+        send_rd(4'd2, 30'h0000_1080);
+        send_wr(4'd3, 30'h0000_0080, 2, 1'b1, 64'hC200_0000_0000_0000);
+        wait_drain();
+
+        // 3) WAW x d2: AW(A), AW(A)
+        send_wr(4'd1, 30'h0000_00C0, 1, 1'b1, 64'hC300_0000_0000_0000);
+        send_wr(4'd2, 30'h0000_00C0, 2, 1'b1, 64'hC400_0000_0000_0000);
+        wait_drain();
+
+        // 4) WAW x d3..4: AW(A), AR(B), AW(A)
+        send_wr(4'd1, 30'h0000_00C0, 1, 1'b1, 64'hC500_0000_0000_0000);
+        send_rd(4'd2, 30'h0000_10C0);
+        send_wr(4'd3, 30'h0000_00C0, 2, 1'b1, 64'hC600_0000_0000_0000);
+        wait_drain();
+
+        // 5) RAW x d3..4: AW(A), AR(B), AR(A)
+        send_wr(4'd1, 30'h0000_0100, 2, 1'b1, 64'hC700_0000_0000_0000);
+        send_rd(4'd2, 30'h0000_1100);
+        send_rd(4'd3, 30'h0000_0100);
+        wait_drain();
 
         emit_summary();
         phase.drop_objection(this);
@@ -1245,6 +1397,6 @@ module tb_v21_uvm;
 
     initial begin
         uvm_config_db#(virtual g2a_if)::set(null, "*", "vif", vif);
-        run_test("v21_g9_test");
+        run_test("v21_g10_test");
     end
 endmodule
