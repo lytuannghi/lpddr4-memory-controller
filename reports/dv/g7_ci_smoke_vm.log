@@ -1,0 +1,219 @@
+=== 1. PYTHON & SHELL SYNTAX ===
+SYNTAX_OK
+=== 2. RTL LINT & p4_c4 SMOKE COMPILE ===
+- V e r i l a t i o n   R e p o r t: Verilator 5.055 devel rev v5.054-695-gbc9a26663 (mod)
+- Verilator: Built from 0.878 MB sources in 12 modules, into 2.655 MB in 6 C++ files needing 0.000 MB
+- Verilator: Walltime 0.604 s (elab=0.027, cvt=0.518, bld=0.000); cpu 0.603 s on 1 threads; allocated 72.973 MB
+rtl/lpddr4_axi_v1_if.v:267: warning: @* is sensitive to all 4 words in array 'berr_id'.
+rtl/lpddr4_axi_v1_if.v:272: warning: @* is sensitive to all 4 words in array 'rerr_id'.
+rtl/lpddr4_data_pool.v:160: warning: @* is sensitive to all 4 words in array 'age_q'.
+rtl/lpddr4_data_pool.v:161: warning: @* is sensitive to all 4 words in array 'slot_bank'.
+rtl/lpddr4_data_pool.v:161: warning: @* is sensitive to all 4 words in array 'slot_bank'.
+rtl/lpddr4_data_pool.v:162: warning: @* is sensitive to all 4 words in array 'slot_row'.
+rtl/lpddr4_data_pool.v:162: warning: @* is sensitive to all 4 words in array 'slot_row'.
+rtl/lpddr4_data_pool.v:163: warning: @* is sensitive to all 4 words in array 'slot_col'.
+rtl/lpddr4_data_pool.v:163: warning: @* is sensitive to all 4 words in array 'slot_col'.
+rtl/lpddr4_data_pool.v:164: warning: @* is sensitive to all 4 words in array 'slot_id'.
+rtl/lpddr4_data_pool.v:164: warning: @* is sensitive to all 4 words in array 'slot_id'.
+rtl/lpddr4_data_pool.v:192: warning: @* is sensitive to all 4 words in array 'age_q'.
+rtl/lpddr4_data_pool.v:193: warning: @* is sensitive to all 4 words in array 'slot_bank'.
+rtl/lpddr4_data_pool.v:193: warning: @* is sensitive to all 4 words in array 'slot_bank'.
+rtl/lpddr4_data_pool.v:194: warning: @* is sensitive to all 4 words in array 'slot_row'.
+rtl/lpddr4_data_pool.v:194: warning: @* is sensitive to all 4 words in array 'slot_row'.
+rtl/lpddr4_data_pool.v:195: warning: @* is sensitive to all 4 words in array 'slot_col'.
+rtl/lpddr4_data_pool.v:195: warning: @* is sensitive to all 4 words in array 'slot_col'.
+rtl/lpddr4_data_pool.v:198: warning: @* is sensitive to all 4 words in array 'slot_strb'.
+rtl/lpddr4_data_pool.v:226: warning: @* is sensitive to all 4 words in array 'age_q'.
+rtl/lpddr4_data_pool.v:249: warning: @* is sensitive to all 4 words in array 'fwd_src_mask'.
+rtl/lpddr4_data_pool.v:253: warning: @* is sensitive to all 4 words in array 'slot_strb'.
+rtl/lpddr4_data_pool.v:256: warning: @* is sensitive to all 4 words in array 'slot_strb'.
+rtl/lpddr4_data_pool.v:262: warning: @* is sensitive to all 4 words in array 'age_q'.
+rtl/lpddr4_data_pool.v:268: warning: @* is sensitive to all 4 words in array 'slot_data'.
+rtl/lpddr4_data_pool.v:291: warning: @* is sensitive to all 4 words in array 'age_q'.
+rtl/lpddr4_data_pool.v:297: warning: @* is sensitive to all 4 words in array 'slot_id'.
+rtl/lpddr4_data_pool.v:305: warning: @* is sensitive to all 4 words in array 'age_q'.
+rtl/lpddr4_data_pool.v:306: warning: @* is sensitive to all 4 words in array 'slot_id'.
+rtl/lpddr4_data_pool.v:306: warning: @* is sensitive to all 4 words in array 'slot_id'.
+rtl/lpddr4_data_pool.v:312: warning: @* is sensitive to all 4 words in array 'slot_id'.
+rtl/lpddr4_bank_queue.v:55: warning: @* is sensitive to all 8 words in array 'bq_valid'.
+rtl/lpddr4_bank_queue.v:57: warning: @* is sensitive to all 32 words in array 'bq_slot'.
+rtl/lpddr4_bank_queue.v:67: warning: @* is sensitive to all 8 words in array 'bq_valid'.
+rtl/lpddr4_bank_queue.v:67: warning: @* is sensitive to all 32 words in array 'bq_slot'.
+rtl/lpddr4_bank_queue.v:74: warning: @* is sensitive to all 8 words in array 'bq_valid'.
+rtl/lpddr4_bank_queue.v:76: warning: @* is sensitive to all 32 words in array 'bq_slot'.
+rtl/lpddr4_timing_guard.v:144: warning: @* is sensitive to all 8 words in array 't_act_to_pre'.
+rtl/lpddr4_timing_guard.v:145: warning: @* is sensitive to all 8 words in array 't_rd_to_pre'.
+rtl/lpddr4_timing_guard.v:146: warning: @* is sensitive to all 8 words in array 't_wr_to_pre'.
+rtl/lpddr4_scheduler.v:220: warning: @* is sensitive to all 4 words in array 's_bank'.
+rtl/lpddr4_scheduler.v:220: warning: @* is sensitive to all 4 words in array 's_row'.
+rtl/lpddr4_scheduler.v:220: warning: @* is sensitive to all 8 words in array 'b_row'.
+rtl/lpddr4_scheduler.v:245: warning: @* is sensitive to all 4 words in array 's_row'.
+rtl/lpddr4_scheduler.v:245: warning: @* is sensitive to all 8 words in array 'b_row'.
+rtl/lpddr4_scheduler.v:255: warning: @* is sensitive to all 4 words in array 's_row'.
+rtl/lpddr4_scheduler.v:255: warning: @* is sensitive to all 8 words in array 'b_row'.
+rtl/lpddr4_scheduler.v:264: warning: @* is sensitive to all 4 words in array 's_row'.
+rtl/lpddr4_scheduler.v:264: warning: @* is sensitive to all 8 words in array 'b_row'.
+rtl/lpddr4_scheduler.v:276: warning: @* is sensitive to all 8 words in array 'hit_streak_q'.
+rtl/lpddr4_scheduler.v:277: warning: @* is sensitive to all 4 words in array 's_row'.
+rtl/lpddr4_scheduler.v:277: warning: @* is sensitive to all 8 words in array 'b_row'.
+rtl/lpddr4_scheduler.v:291: warning: @* is sensitive to all 4 words in array 's_row'.
+rtl/lpddr4_scheduler.v:291: warning: @* is sensitive to all 8 words in array 'b_row'.
+rtl/lpddr4_scheduler.v:300: warning: @* is sensitive to all 8 words in array 'hit_streak_q'.
+rtl/lpddr4_scheduler.v:301: warning: @* is sensitive to all 4 words in array 's_row'.
+rtl/lpddr4_scheduler.v:301: warning: @* is sensitive to all 8 words in array 'b_row'.
+rtl/lpddr4_scheduler.v:314: warning: @* is sensitive to all 4 words in array 's_row'.
+rtl/lpddr4_scheduler.v:314: warning: @* is sensitive to all 8 words in array 'b_row'.
+rtl/lpddr4_scheduler.v:323: warning: @* is sensitive to all 8 words in array 'hit_streak_q'.
+rtl/lpddr4_scheduler.v:324: warning: @* is sensitive to all 4 words in array 's_row'.
+rtl/lpddr4_scheduler.v:324: warning: @* is sensitive to all 8 words in array 'b_row'.
+rtl/lpddr4_scheduler.v:337: warning: @* is sensitive to all 4 words in array 's_row'.
+rtl/lpddr4_scheduler.v:337: warning: @* is sensitive to all 8 words in array 'b_row'.
+rtl/lpddr4_scheduler.v:401: warning: @* is sensitive to all 4 words in array 's_bank'.
+rtl/lpddr4_scheduler.v:401: warning: @* is sensitive to all 8 words in array 'bk_has_cand'.
+rtl/lpddr4_scheduler.v:401: warning: @* is sensitive to all 4 words in array 's_bank'.
+rtl/lpddr4_scheduler.v:401: warning: @* is sensitive to all 8 words in array 'bk_cand_slot'.
+rtl/lpddr4_scheduler.v:404: warning: @* is sensitive to all 4 words in array 's_bank'.
+rtl/lpddr4_scheduler.v:404: warning: @* is sensitive to all 8 words in array 'bk_has_cand'.
+rtl/lpddr4_scheduler.v:404: warning: @* is sensitive to all 4 words in array 's_bank'.
+rtl/lpddr4_scheduler.v:404: warning: @* is sensitive to all 8 words in array 'bk_cand_slot'.
+rtl/lpddr4_scheduler.v:405: warning: @* is sensitive to all 4 words in array 'age_m'.
+rtl/lpddr4_scheduler.v:409: warning: @* is sensitive to all 4 words in array 's_bank'.
+rtl/lpddr4_scheduler.v:409: warning: @* is sensitive to all 8 words in array 'bk_cand_hit'.
+rtl/lpddr4_scheduler.v:409: warning: @* is sensitive to all 4 words in array 's_bank'.
+rtl/lpddr4_scheduler.v:410: warning: @* is sensitive to all 4 words in array 's_bank'.
+rtl/lpddr4_scheduler.v:412: warning: @* is sensitive to all 4 words in array 's_bank'.
+rtl/lpddr4_scheduler.v:415: warning: @* is sensitive to all 4 words in array 's_bank'.
+rtl/lpddr4_scheduler.v:415: warning: @* is sensitive to all 8 words in array 'bk_cand_emp'.
+rtl/lpddr4_scheduler.v:415: warning: @* is sensitive to all 4 words in array 's_bank'.
+rtl/lpddr4_scheduler.v:417: warning: @* is sensitive to all 4 words in array 's_bank'.
+rtl/lpddr4_scheduler.v:420: warning: @* is sensitive to all 4 words in array 's_bank'.
+rtl/lpddr4_scheduler.v:420: warning: @* is sensitive to all 8 words in array 'bk_cand_miss'.
+rtl/lpddr4_scheduler.v:420: warning: @* is sensitive to all 4 words in array 's_bank'.
+rtl/lpddr4_scheduler.v:422: warning: @* is sensitive to all 4 words in array 's_bank'.
+rtl/lpddr4_scheduler.v:432: warning: @* is sensitive to all 8 words in array 'bk_has_cand'.
+rtl/lpddr4_scheduler.v:432: warning: @* is sensitive to all 8 words in array 'bk_cand_hit'.
+rtl/lpddr4_scheduler.v:433: warning: @* is sensitive to all 8 words in array 'bk_cand_slot'.
+rtl/lpddr4_scheduler.v:442: warning: @* is sensitive to all 8 words in array 'bk_has_cand'.
+rtl/lpddr4_scheduler.v:442: warning: @* is sensitive to all 8 words in array 'bk_cand_emp'.
+rtl/lpddr4_scheduler.v:445: warning: @* is sensitive to all 8 words in array 'bk_cand_slot'.
+rtl/lpddr4_scheduler.v:448: warning: @* is sensitive to all 8 words in array 'bk_has_cand'.
+rtl/lpddr4_scheduler.v:448: warning: @* is sensitive to all 8 words in array 'bk_cand_miss'.
+rtl/lpddr4_scheduler.v:451: warning: @* is sensitive to all 8 words in array 'bk_cand_slot'.
+rtl/lpddr4_scheduler.v:458: warning: @* is sensitive to all 8 words in array 'bk_wr_has'.
+rtl/lpddr4_scheduler.v:458: warning: @* is sensitive to all 8 words in array 'bk_wr_hit'.
+rtl/lpddr4_scheduler.v:461: warning: @* is sensitive to all 8 words in array 'bk_wr_slot'.
+rtl/lpddr4_scheduler.v:464: warning: @* is sensitive to all 8 words in array 'bk_wr_has'.
+rtl/lpddr4_scheduler.v:464: warning: @* is sensitive to all 8 words in array 'bk_wr_emp'.
+rtl/lpddr4_scheduler.v:467: warning: @* is sensitive to all 8 words in array 'bk_wr_slot'.
+rtl/lpddr4_scheduler.v:470: warning: @* is sensitive to all 8 words in array 'bk_wr_has'.
+rtl/lpddr4_scheduler.v:470: warning: @* is sensitive to all 8 words in array 'bk_wr_miss'.
+rtl/lpddr4_scheduler.v:473: warning: @* is sensitive to all 8 words in array 'bk_wr_slot'.
+rtl/lpddr4_scheduler.v:480: warning: @* is sensitive to all 8 words in array 'bk_wr_has'.
+rtl/lpddr4_scheduler.v:480: warning: @* is sensitive to all 8 words in array 'bk_rd_has'.
+rtl/lpddr4_scheduler.v:480: warning: @* is sensitive to all 8 words in array 'bk_rd_emp'.
+rtl/lpddr4_scheduler.v:483: warning: @* is sensitive to all 8 words in array 'bk_rd_slot'.
+rtl/lpddr4_scheduler.v:486: warning: @* is sensitive to all 8 words in array 'bk_wr_has'.
+rtl/lpddr4_scheduler.v:486: warning: @* is sensitive to all 8 words in array 'bk_rd_has'.
+rtl/lpddr4_scheduler.v:486: warning: @* is sensitive to all 8 words in array 'bk_rd_miss'.
+rtl/lpddr4_scheduler.v:489: warning: @* is sensitive to all 8 words in array 'bk_rd_slot'.
+rtl/lpddr4_scheduler.v:497: warning: @* is sensitive to all 8 words in array 'bk_rd_has'.
+rtl/lpddr4_scheduler.v:497: warning: @* is sensitive to all 8 words in array 'bk_rd_hit'.
+rtl/lpddr4_scheduler.v:500: warning: @* is sensitive to all 8 words in array 'bk_rd_slot'.
+rtl/lpddr4_scheduler.v:503: warning: @* is sensitive to all 8 words in array 'bk_rd_has'.
+rtl/lpddr4_scheduler.v:503: warning: @* is sensitive to all 8 words in array 'bk_rd_emp'.
+rtl/lpddr4_scheduler.v:506: warning: @* is sensitive to all 8 words in array 'bk_rd_slot'.
+rtl/lpddr4_scheduler.v:509: warning: @* is sensitive to all 8 words in array 'bk_rd_has'.
+rtl/lpddr4_scheduler.v:509: warning: @* is sensitive to all 8 words in array 'bk_rd_miss'.
+rtl/lpddr4_scheduler.v:512: warning: @* is sensitive to all 8 words in array 'bk_rd_slot'.
+rtl/lpddr4_scheduler.v:519: warning: @* is sensitive to all 8 words in array 'bk_rd_has'.
+rtl/lpddr4_scheduler.v:519: warning: @* is sensitive to all 8 words in array 'bk_wr_has'.
+rtl/lpddr4_scheduler.v:519: warning: @* is sensitive to all 8 words in array 'bk_wr_emp'.
+rtl/lpddr4_scheduler.v:522: warning: @* is sensitive to all 8 words in array 'bk_wr_slot'.
+rtl/lpddr4_scheduler.v:531: warning: @* is sensitive to all 8 words in array 'bk_wr_has'.
+rtl/lpddr4_scheduler.v:531: warning: @* is sensitive to all 8 words in array 'bk_wr_hit'.
+rtl/lpddr4_scheduler.v:534: warning: @* is sensitive to all 8 words in array 'bk_wr_slot'.
+rtl/lpddr4_scheduler.v:537: warning: @* is sensitive to all 8 words in array 'bk_wr_has'.
+rtl/lpddr4_scheduler.v:537: warning: @* is sensitive to all 8 words in array 'bk_wr_emp'.
+rtl/lpddr4_scheduler.v:540: warning: @* is sensitive to all 8 words in array 'bk_wr_slot'.
+rtl/lpddr4_scheduler.v:543: warning: @* is sensitive to all 8 words in array 'bk_wr_has'.
+rtl/lpddr4_scheduler.v:543: warning: @* is sensitive to all 8 words in array 'bk_wr_miss'.
+rtl/lpddr4_scheduler.v:546: warning: @* is sensitive to all 8 words in array 'bk_wr_slot'.
+rtl/lpddr4_scheduler.v:555: warning: @* is sensitive to all 8 words in array 'bk_has_ready_hit'.
+rtl/lpddr4_scheduler.v:555: warning: @* is sensitive to all 8 words in array 'idle_cnt_q'.
+rtl/lpddr4_scheduler.v:586: warning: @* is sensitive to all 4 words in array 's_row'.
+rtl/lpddr4_scheduler.v:587: warning: @* is sensitive to all 4 words in array 's_col'.
+rtl/lpddr4_scheduler.v:602: warning: @* is sensitive to all 4 words in array 's_row'.
+rtl/lpddr4_scheduler.v:603: warning: @* is sensitive to all 4 words in array 's_col'.
+rtl/lpddr4_scheduler.v:614: warning: @* is sensitive to all 4 words in array 's_row'.
+rtl/lpddr4_scheduler.v:615: warning: @* is sensitive to all 4 words in array 's_col'.
+LINT_P4_C4_OK
+=== 3. FUNCTIONAL SMOKE (COCOTB + ICARUS p4_c4) ===
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/lib/x86_64-linux-gnu/libpython3.10.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '/home/student/eda_venv/lib/python3.10/site-packages/cocotb/simulator.cpython-310-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.10.19 interpreter at /home/student/eda_venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 202604
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /home/student/eda_venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 14.0 (devel)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_axi_adm_fairness.test_axi_adm_r_fill_rready_alt_starvation (1/4)
+                                                            (a) AR fills 4-slot pool, then RREADY=1,0,1,0... for 20k CK with competing AWVALID=1.
+   400.00ns INFO     cocotb.g2a_sim_top                 INIT_DONE status=0x00000000
+200500.00ns INFO     cocotb.g2a_sim_top                 CASE_A_R_FILL_ALT phase=0 rlast=141 opp=276 aw_cnt=138 ar_cnt=138 max_aw_gap=1
+400500.00ns INFO     cocotb.g2a_sim_top                 CASE_A_R_FILL_ALT phase=1 rlast=135 opp=271 aw_cnt=136 ar_cnt=135 max_aw_gap=1
+400500.00ns INFO     cocotb.regression                  test_axi_adm_fairness.test_axi_adm_r_fill_rready_alt_starvation passed
+400500.00ns INFO     cocotb.regression                  running test_axi_adm_fairness.test_axi_adm_w_fill_bready_alt_starvation (2/4)
+                                                            (b) AW+W fills 4-slot pool, then BREADY=0,1,0,1... for 20k CK with competing ARVALID=1.
+400910.00ns INFO     cocotb.g2a_sim_top                 INIT_DONE status=0x00000000
+601000.00ns INFO     cocotb.g2a_sim_top                 CASE_B_W_FILL_ALT phase=0 b_hs=139 opp=276 aw_cnt=138 ar_cnt=138 max_ar_gap=1
+801000.00ns INFO     cocotb.g2a_sim_top                 CASE_B_W_FILL_ALT phase=1 b_hs=136 opp=271 aw_cnt=135 ar_cnt=136 max_ar_gap=1
+801000.00ns INFO     cocotb.regression                  test_axi_adm_fairness.test_axi_adm_w_fill_bready_alt_starvation passed
+801000.00ns INFO     cocotb.regression                  running test_axi_adm_fairness.test_axi_adm_single_requester_and_phases (3/4)
+                                                            (c) Single-requester AW-only & AR-only (no hang) + both RREADY/BREADY phases.
+801410.00ns INFO     cocotb.g2a_sim_top                 INIT_DONE status=0x00000000
+803650.00ns INFO     cocotb.g2a_sim_top                 SINGLE_REQ_PASS aw=8 w=64 ar=8
+803650.00ns INFO     cocotb.regression                  test_axi_adm_fairness.test_axi_adm_single_requester_and_phases passed
+803650.00ns INFO     cocotb.regression                  running test_axi_adm_fairness.test_axi_adm_backpressure_slverr_reset (4/4)
+                                                            (d) WVALID=0 gaps, SLVERR (LEN!=7) on both channels, and reset recovery.
+804060.00ns INFO     cocotb.g2a_sim_top                 INIT_DONE status=0x00000000
+804840.00ns INFO     cocotb.g2a_sim_top                 SLVERR_AND_RESET_PASS
+804840.00ns INFO     cocotb.regression                  test_axi_adm_fairness.test_axi_adm_backpressure_slverr_reset passed
+804840.00ns INFO     cocotb.regression                  *************************************************************************************************************************
+                                                        ** TEST                                                             STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        *************************************************************************************************************************
+                                                        ** test_axi_adm_fairness.test_axi_adm_r_fill_rready_alt_starvation   PASS      400500.00          10.23      39160.70  **
+                                                        ** test_axi_adm_fairness.test_axi_adm_w_fill_bready_alt_starvation   PASS      400500.00           9.34      42882.45  **
+                                                        ** test_axi_adm_fairness.test_axi_adm_single_requester_and_phases    PASS        2650.00           0.11      23838.06  **
+                                                        ** test_axi_adm_fairness.test_axi_adm_backpressure_slverr_reset      PASS        1190.00           0.05      25930.32  **
+                                                        *************************************************************************************************************************
+                                                        ** TESTS=4 PASS=4 FAIL=0 SKIP=0                                                804840.00          19.73      40802.15  **
+                                                        *************************************************************************************************************************
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/lib/x86_64-linux-gnu/libpython3.10.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '/home/student/eda_venv/lib/python3.10/site-packages/cocotb/simulator.cpython-310-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.10.19 interpreter at /home/student/eda_venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 202603
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /home/student/eda_venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 14.0 (devel)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_g3d_w2r_fwd.test_g3d_newest_older_write_overlapping_masks (1/2)
+                                                            2-way & 3-way overlapping partial writes + mask==0; raises OVERLAP_BYTE_MISMATCH for Mutation #5.
+  2090.00ns INFO     cocotb.g2a_sim_top                 OVERLAP_2WAY_OK: newest-older-write bytes [16..47] matched, fwd=1 dfi_rd=0
+  3130.00ns INFO     cocotb.g2a_sim_top                 OVERLAP_3WAY_OK: newest-older-write across 3 slots matched, fwd=1 dfi_rd=0
+  5080.00ns INFO     cocotb.g2a_sim_top                 MASK0_OK: mask0_alone fallback=1, full_then_mask0 fwd=1
+  5080.00ns INFO     cocotb.regression                  test_g3d_w2r_fwd.test_g3d_newest_older_write_overlapping_masks passed
+  5080.00ns INFO     cocotb.regression                  running test_g3d_w2r_fwd.test_g3d_partial_union_safe_fallback (2/2)
+                                                            Union missing >=1 byte (byte 32 absent) MUST fall back safely to DRAM read.
+  7980.00ns INFO     cocotb.g2a_sim_top                 PARTIAL_FALLBACK_OK: byte[32]=0x97==seed, fwd=0 dfi_rd=1
+  7980.00ns INFO     cocotb.regression                  test_g3d_w2r_fwd.test_g3d_partial_union_safe_fallback passed
+  7980.00ns INFO     cocotb.regression                  ************************************************************************************************************************
+                                                        ** TEST                                                            STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        ************************************************************************************************************************
+                                                        ** test_g3d_w2r_fwd.test_g3d_newest_older_write_overlapping_masks   PASS        5080.00           0.13      40633.44  **
+                                                        ** test_g3d_w2r_fwd.test_g3d_partial_union_safe_fallback            PASS        2900.00           0.07      41685.47  **
+                                                        ************************************************************************************************************************
+                                                        ** TESTS=2 PASS=2 FAIL=0 SKIP=0                                                 7980.00           0.20      40859.18  **
+                                                        ************************************************************************************************************************
+COCOTB_RESULTS_OK module=test_axi_adm_fairness tests=4 expected=4 skipped=0 failed=0
+COCOTB_RESULTS_OK module=test_g3d_w2r_fwd tests=2 expected=2 skipped=0 failed=0
+G7_CI_EQUIVALENT_PASS

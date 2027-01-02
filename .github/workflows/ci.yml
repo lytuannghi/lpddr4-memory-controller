@@ -44,19 +44,106 @@ jobs:
             bash -n "$f"
           done
 
-      - name: Install Verilator & Icarus Verilog
+      - name: Install Verilator, Icarus Verilog & Cocotb
         run: |
           sudo apt-get update
-          sudo apt-get install -y iverilog verilator
+          sudo apt-get install -y iverilog verilator python3-venv python3-pip
+          python3 -m venv /tmp/ci_cocotb_venv
+          /tmp/ci_cocotb_venv/bin/pip install --no-cache-dir "cocotb>=2.0,<3.0"
+          echo "/tmp/ci_cocotb_venv/bin" >> "$GITHUB_PATH"
 
-      - name: RTL Lint (Verilator -Wall & Icarus -Wall -g2005) and Smoke Compile
+      - name: RTL Lint (Verilator -Wall & Icarus -Wall -g2005) and p4_c4 Smoke Compile
         run: |
           verilator --lint-only -Wall -Irtl --top-module lpddr4_mc_top -GPOOL_LINES=4 -GCQ_DEPTH=4 \
             rtl/lpddr4_addr_mapper.v rtl/lpddr4_apb_csr.v rtl/lpddr4_axi_v1_if.v \
             rtl/lpddr4_data_pool.v rtl/lpddr4_bank_queue.v rtl/lpddr4_timing_guard.v \
             rtl/lpddr4_refresh_ctrl.v rtl/lpddr4_scheduler.v rtl/lpddr4_dfi_v1_if.v rtl/lpddr4_mc_top.v
-          iverilog -Wall -g2005 -Irtl -s lpddr4_mc_top -o /tmp/mc_lint.vvp \
+          iverilog -Wall -g2005 -Irtl -P lpddr4_mc_top.POOL_LINES=4 -P lpddr4_mc_top.CQ_DEPTH=4 \
+            -s lpddr4_mc_top -o /tmp/mc_lint.vvp \
             rtl/lpddr4_addr_mapper.v rtl/lpddr4_apb_csr.v rtl/lpddr4_axi_v1_if.v \
             rtl/lpddr4_data_pool.v rtl/lpddr4_bank_queue.v rtl/lpddr4_timing_guard.v \
             rtl/lpddr4_refresh_ctrl.v rtl/lpddr4_scheduler.v rtl/lpddr4_dfi_v1_if.v rtl/lpddr4_mc_top.v
           rm -f /tmp/mc_lint.vvp
+
+      - name: "Functional Smoke (Cocotb + Icarus p4_c4: AXI Fairness 4/4 & G3d Forwarding 2/2)"
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, pathlib, shutil, sys, xml.etree.ElementTree as ET
+          from cocotb_tools.runner import get_runner
+
+          root = pathlib.Path.cwd()
+          rtl = root / "rtl"
+          sources = [
+              rtl / "lpddr4_addr_mapper.v",
+              rtl / "lpddr4_apb_csr.v",
+              rtl / "lpddr4_axi_v1_if.v",
+              rtl / "lpddr4_data_pool.v",
+              rtl / "lpddr4_bank_queue.v",
+              rtl / "lpddr4_timing_guard.v",
+              rtl / "lpddr4_refresh_ctrl.v",
+              rtl / "lpddr4_scheduler.v",
+              rtl / "lpddr4_dfi_v1_if.v",
+              rtl / "lpddr4_mc_top.v",
+              root / "models" / "lpddr4_dram_model.v",
+              root / "dv" / "unit" / "g2a_sim_top.v",
+          ]
+          build_dir = root / "dv" / "unit" / "sim_build_ci"
+          shutil.rmtree(build_dir, ignore_errors=True)
+
+          runner = get_runner("icarus")
+          runner.build(
+              sources=sources,
+              hdl_toplevel="g2a_sim_top",
+              includes=[rtl],
+              parameters={"POOL_LINES": 4, "CQ_DEPTH": 4},
+              build_args=["-g2005"],
+              build_dir=build_dir,
+              always=True,
+          )
+
+          def run_and_check(test_module, expected_names, test_filter=None, seed=202604):
+              sys.path[:0] = [str(root / "dv" / "unit"), str(root / "models")]
+              kwargs = dict(
+                  hdl_toplevel="g2a_sim_top",
+                  test_module=test_module,
+                  build_dir=build_dir,
+                  test_dir=build_dir,
+                  seed=seed,
+                  extra_env={"PYTHONPATH": f"{root / 'models'}:{root / 'dv' / 'unit'}"},
+              )
+              if test_filter:
+                  kwargs["test_filter"] = test_filter
+              res_xml = runner.test(**kwargs)
+              tree = ET.parse(res_xml).getroot()
+              tcs = tree.findall(".//testcase")
+              seen = {tc.attrib.get("name", "") for tc in tcs}
+              skips = tree.findall(".//skipped")
+              fails = tree.findall(".//failure") + tree.findall(".//error")
+              missing = [x for x in expected_names if x not in seen]
+              assert not missing, f"{test_module}: missing tests {missing} (seen={sorted(seen)})"
+              assert not skips, f"{test_module}: skipped tests forbidden ({len(skips)})"
+              assert not fails, f"{test_module}: failed/errored tests ({len(fails)})"
+              print(f"COCOTB_RESULTS_OK module={test_module} tests={len(tcs)} expected={len(expected_names)} skipped=0 failed=0")
+
+          run_and_check(
+              "test_axi_adm_fairness",
+              [
+                  "test_axi_adm_r_fill_rready_alt_starvation",
+                  "test_axi_adm_w_fill_bready_alt_starvation",
+                  "test_axi_adm_single_requester_and_phases",
+                  "test_axi_adm_backpressure_slverr_reset",
+              ],
+              seed=202604,
+          )
+          run_and_check(
+              "test_g3d_w2r_fwd",
+              [
+                  "test_g3d_newest_older_write_overlapping_masks",
+                  "test_g3d_partial_union_safe_fallback",
+              ],
+              test_filter="test_g3d_newest_older_write_overlapping_masks|test_g3d_partial_union_safe_fallback",
+              seed=202603,
+          )
+          shutil.rmtree(build_dir, ignore_errors=True)
+          PY
